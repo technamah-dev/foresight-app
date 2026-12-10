@@ -1,0 +1,451 @@
+# Foresight: Prediction Market App — Project Context
+
+**Last updated:** 10 December 2026
+**Owner:** Ansh Ramani, TechNamah LLP (Surat, India) · ansh@technamah.com · +91 9925130479
+**Stage:** research done, partner talks started, play-money build is next
+
+> This file collects everything decided and learned while planning the app. Give it to any teammate or AI coding assistant before they start work. Pair it with `Foresight_Flutter_Build_Prompt.md` for the build itself.
+>
+> Nothing here is legal or financial advice. Have counsel confirm anything legal before you rely on it.
+
+---
+
+## 1. Summary
+
+TechNamah LLP plans **Foresight** (working name, check the trademark before launch). It is a mobile app for **event contracts**, also called prediction markets. Users buy "Yes" or "No" on real-world events, and each contract pays $1 if the event happens and $0 if it doesn't.
+
+The app focuses on **non-sports markets**: economy, crypto, culture and weather.
+
+Real-money prediction markets are **banned in India** and **licensed by the CFTC in the US**. TechNamah will not hold a licence itself. The plan has two phases:
+
+1. **Phase 1: free play-money app.** It shows live Kalshi market data under Kalshi's free **data-only licence**. Users trade with free practice points that can't be bought or cashed out.
+2. **Phase 2: real-money trading.** This runs through Kalshi's **TSV (technology service vendor) route**, but only after Kalshi's compliance review, a lawyer's review of the TSV agreement and a decision on which legal entity signs it. **Alpaca** (broker infrastructure) is a parallel option.
+
+---
+
+## 2. Status (10 December 2026)
+
+| Item | Status |
+| --- | --- |
+| Email to Kalshi (institutional@kalshi.com) | Sent 9 Dec 2026, ~23:35 IST, from ansh@technamah.com |
+| Kalshi reply (Yessica, Brokers & Institutions) | Received 10 Dec. Data licence is free, TSV route is open. See section 8 |
+| Our reply to Kalshi | **Sent** 10 Dec 2026 by the team directly (based on the draft in section 9.3). Waiting for Kalshi's answer |
+| Email to Alpaca (sales@alpaca.markets) | Sent 9 Dec 2026, ~23:36 IST, from ansh@technamah.com |
+| Alpaca reply (Brendan) | Received 10 Dec. Asks for timezone, first jurisdiction and timeline |
+| Our reply to Alpaca | Two drafts (section 9.2), **not sent**, waiting on the jurisdiction decision |
+| Crypto.com partner form | Drafted (section 9.4), **not submitted**, by choice |
+| Kalshi data-only application | **To do next** |
+| Wireframes (26 screens + flow map) | Done (section 6) |
+| Industry report | Done (section 5) |
+
+Emails were sent from the Gmail account contact@technamah.com using the "send as" address ansh@technamah.com. The display name recipients see is "TechNamah LLP".
+
+---
+
+## 3. Legal and regulatory landscape
+
+### India
+
+- The **Promotion and Regulation of Online Gaming Act, 2025** bans online real-money games, whether skill or chance. Lawyers say Polymarket- and Kalshi-style platforms fall under it.
+- **Probo**, India's largest opinion-trading app, stopped real-money operations on 22 August 2025 when the bill passed. Its FY24 revenue was ₹459 crore with ₹92 crore profit. The Enforcement Directorate had frozen ₹284.5 crore of its assets in July 2025.
+- Foreign platforms can be blocked under **Section 69A of the IT Act**, and the IT ministry has warned these services are illegal.
+- **Rules for us:**
+  - No real-money product for users in India, ever.
+  - Before Phase 2, ask Indian counsel whether an Indian LLP may act as the technology vendor for real-money trading by overseas users.
+
+### United States
+
+- Event contracts are regulated by the **CFTC**. These are the ways in, using KPMG's ballpark figures:
+
+| Route | What you are | Timeline | Capital |
+| --- | --- | --- | --- |
+| Technology service provider (TSP/TSV) | App or tech layer on a licensed exchange | 1–3 months | No CFTC minimum |
+| Introducing broker (IB) | Customer-facing broker that routes to an exchange | 60–90 days | $45K net capital, or none if guaranteed by an FCM |
+| Futures commission merchant (FCM) | Holds customer funds | 6–12 months | ~$1M+ |
+| Designated contract market (DCM) | Your own exchange | 12–24+ months | ~$5M+ |
+
+- **State pushback:**
+  - Kalshi is under court orders that stop its sports contracts in Nevada and Michigan.
+  - A Maryland federal judge sided with the state.
+  - Minnesota passed a ban that requires geo-blocking.
+  - Whether federal law overrides state gambling law is still unsettled.
+- Sports made up about 80% of Kalshi's volume and 39% of Polymarket's (Pew, May 2026). Sports also carry most of the legal risk, so **Foresight stays non-sports**.
+
+### App stores
+
+- **Google Play** (real-money apps):
+  - The app must be free to download.
+  - It must not use Play in-app billing for funds.
+  - It must block minors and users in locations where it isn't allowed.
+  - Apps with real-money prediction-market features had to enrol in Google's prediction-market pilot by 1 June 2026.
+- **Apple:**
+  - Guideline **5.3.4** (gambling) applies.
+  - Apple rejected a Polymarket front-end app, and a free football prediction app with prizes.
+  - Prediction content tied to real money can force a Gambling age rating.
+- **Avoid sweepstakes or prize mechanics.** Courts have generally treated casino-style sweepstakes as illegal gambling, and Manifold ended its sweepstakes in March 2025.
+- **Phase 1 rules:** no cash prizes, no purchasable points, no cash-out.
+
+---
+
+## 4. Partners and contacts
+
+| Partner | What it is | How to engage | Contact | Notes |
+| --- | --- | --- | --- | --- |
+| **Kalshi** | CFTC exchange (DCM) and clearinghouse (DCO) | Data-only licence (free) for display; TSV/ISV agreement for real money | institutional@kalshi.com · [Data-only application](https://institutional.kalshi.com/application?type=data-only) · [TSV application](https://institutional.kalshi.com/application?type=isv) · [TSV agreement](https://institutional.kalshi.com/docs/kalshi-tsv-msa-exchange.pdf) · [API docs](https://docs.kalshi.com/) | No revenue share. The TSV may charge its own user fee. Builder grants have ended. The "Tell us about it" form on kalshi.com/builders is not an application |
+| **Alpaca** | API brokerage; Alpaca Derivatives LLC is a registered FCM; offers Kalshi contracts through its Broker API, including outside the US where local regulators allow | Broker API partnership | sales@alpaca.markets (new partners) · customersuccess@alpaca.markets (existing) · [Prediction markets docs](https://docs.alpaca.markets/us/docs/prediction-markets) | Every Alpaca account can paper-trade event contracts, which helps prototyping |
+| **Crypto.com (CDNA)** | DCM and DCO (formerly Nadex), rented to brands; also runs its own OG app | Widget, API, partner programme | [Partner form](https://crypto.com/en/prediction/partners) (no email listed) · [Widget builder](https://widgets.crypto.com) | Powers Fanatics and Truth Social; FanDuel is moving sports contracts to it |
+| **Polymarket** | US exchange through QCEX (bought for $112M); Builder Program for apps that route orders | Builder Program | [Builder docs](https://docs.polymarket.com/builders/overview.md) | Apple rejected one Polymarket front-end app |
+
+**Others from the research:**
+- **Broker guarantors and infrastructure:** OG Broker (Foris DAX FCM), Kinetic Markets, Apex Fintech, DriveWealth.
+- **White-label vendors:** Plaee, Matchbook B2B, Shift Markets, ProphetX, Leverate, Match-Trade, SOFTSWISS, Mrkts.com.
+- **Data APIs:** Dome, Tatum, Jupiter.
+
+---
+
+## 5. Industry research (summary)
+
+Full report: [Prediction Markets Industry Report 2023-2026](https://claude.ai/artifact/4uHvc9pseNAD1yNZUmEnxj)
+
+- **Volume:** about $15.8B in 2024, about $63.5B in 2025, and $409.7B in 2026 up to mid-October. Kalshi and Polymarket handled 89% of 2026 volume.
+- **Kalshi revenue:** ~$1.8M (2023), ~$24M (2024), $263.5M (2025). PitchBook estimates ~$3.7B gross for 2026. Valuation was $40B in October 2026.
+- **Polymarket:** no fee revenue until 2026, then an estimated ~$842M gross. Valuation was $15B in April 2026, with talks above $20B.
+- **Robinhood:** $433M from event contracts in the first nine months of 2026. It bought its own exchange (MIAXdx, ~$79M for 90%) to keep the whole fee.
+- **Costs:**
+  - Marketing is about a third of Kalshi's revenue.
+  - DraftKings is spending $650–700M and FanDuel $250–300M on prediction markets in 2026.
+  - Polymarket returned 55% of its first fees to traders as rewards.
+- **Lesson:** buying users is the biggest cost, and licences are bought or rented, not built. A studio should rent a licence, pick a niche and sell B2B development services.
+
+---
+
+## 6. Product concept: Foresight
+
+### Positioning
+
+- **What it is:** a clean, trustworthy, beginner-friendly app for non-sports event contracts.
+- **Categories:** Trending, Economy, Crypto, Culture, Weather.
+- **Users:** adults only (18+, or 21+ where required).
+- **Regions:**
+  - **Practice mode:** decide per region with counsel and store policy.
+  - **Real money:** only where the partner and the law allow. Never in India.
+
+### Revenue model (updated after Kalshi's reply)
+
+Kalshi pays TSVs **nothing**, so all income is ours to create:
+
+1. **Our own per-trade fee**, added on top of Kalshi's exchange fee and always shown before the user confirms. It must not be set up in a way that works against Kalshi or its contracts.
+2. **Foresight Pro subscription** for alerts, AI market briefs and screeners. The wireframe uses placeholder prices ($9.99 a month, $79.99 a year). Bill it through Apple and Google subscriptions; this is allowed because it isn't trading money.
+3. **Practice mode** as the free funnel that builds the audience.
+4. **Referrals**, with rewards that follow partner and CFTC marketing rules.
+5. **B2B development services**: building apps and dashboards for other prediction-market brands.
+
+> The TSV agreement **forbids redistributing, sublicensing or selling Kalshi data**. Don't plan paid data widgets or feeds built on Kalshi data.
+
+### Wireframes
+
+Design canvas: https://claude.ai/artifact/JPtCMcLHmTGGuCeFpdDaFB
+
+- **Main board:** the five key screens (eligibility gate, home, market detail, trade sheet, portfolio) plus the revenue legend.
+- **Flow board:** a 14-step application flow from download to payout, with the blocked-user branches.
+- **21 more screens:** one per step. The primary buttons are linked, so the Welcome screen can be played as a prototype.
+
+| # | Screen | Phase |
+| --- | --- | --- |
+| 01 | Welcome | 1 |
+| 02 | Sign up (phone + email, Apple/Google sign-in) | 1 |
+| 03 | Verify code (OTP) | 1 |
+| 04 | Region not eligible: offers practice mode and "notify me" | 1 |
+| 05 | Age and risk (how contracts work, date of birth, 18+, risk disclosure) | 1 |
+| — | Eligibility gate (location check, KYC, consents) | 2 |
+| 06 | Identity verification (KYC: ID, selfie, address) | 2* |
+| 07 | Verified | 2* |
+| 08 | Deposit (ACH or debit card, weekly limit shown) | 2* |
+| 09 | Deposit done | 2* |
+| — | Home / discover (featured market, trending, Pro banner) | 1 |
+| 10 | Markets list (search, categories, Yes/No prices) | 1 |
+| — | Market detail (probability chart, rules, resolution source, AI brief teaser, Buy Yes/No) | 1 |
+| — | Trade sheet (amount, shares, max payout, max loss, fee) | 1 (points) / 2 (money) |
+| 11 | Alerts (price moves, results, closing soon, limit check) | 1 |
+| 12 | AI brief (Pro) | 1 |
+| 13 | Withdraw | 2* |
+| 14 | Order filled | 1 |
+| 15 | Position (value, P/L, sell early or buy more) | 1 |
+| 16 | Resolved payout | 1 |
+| 17 | Activity (trades, payouts, transfers, statements) | 1 |
+| — | Portfolio (value, open positions, forecast score, invite) | 1 |
+| 18 | Pro paywall | 1 |
+| 19 | Invite friends (code, friends leaderboard) | 1 |
+| 20 | Profile and settings | 1 |
+| 21 | Trading limits (deposit cap, max per trade, reminders, break, self-exclusion) | 1 (reminders) / 2 (all) |
+
+\* Under the Kalshi TSV agreement, users trade as **Kalshi members** or through a Kalshi member broker. KYC, deposits and withdrawals may therefore run through Kalshi's own flows, not ours. Redesign these screens once Kalshi confirms how the integration works.
+
+### App flow (14 steps)
+
+1. Download.
+2. Sign up.
+3. Region check. Not eligible → practice mode.
+4. Age and risk.
+5. KYC. If it fails → retry or support.
+6. Fund the account.
+7. Home.
+8. Market detail.
+9. Trade sheet.
+10. Order sent to the exchange.
+11. Position open.
+12. Event resolves.
+13. Payout.
+14. Withdraw, or trade again.
+
+### Design tokens (from the wireframes)
+
+| Token | Value |
+| --- | --- |
+| Ink (text, primary buttons) | `#0F172A` |
+| Yes (accent) | `#1D4ED8` on `#E0E9FF` |
+| No | `#C2410C` on `#FFEBDD` |
+| Pro | `#5B21B6` on `#F1ECFF` / `#F6F2FF` |
+| Muted text | `#64748B` / `#475569` |
+| Borders | `#E2E8F0` / `#CBD5E1` |
+| Surfaces | `#FFFFFF`, `#F8FAFC`, `#F1F5F9` |
+| Warning / blocked | `#9A3412` on `#FFF1E8` |
+| Font | Inter (400–800) |
+| Radius | Cards 14, buttons 12, pills 999 |
+| Button height | 52–54; touch targets 44 minimum |
+| Phone frame | 390 × 844 |
+
+---
+
+## 7. Technical plan
+
+### Stack
+
+| Part | Choice |
+| --- | --- |
+| Mobile app | Flutter, MVVM with GetX (see the build prompt) |
+| Backend (backend-for-frontend) | Node.js (NestJS), PostgreSQL, Redis |
+| Auth | Firebase Auth or Supabase (phone OTP, email, Apple, Google) |
+| Push | Firebase Cloud Messaging and APNs |
+| AI brief | Claude API on the backend, plus news and official data sources |
+| Subscriptions | RevenueCat over StoreKit and Play Billing (Pro only) |
+| Analytics and crashes | Mixpanel or Amplitude, plus Sentry or Crashlytics |
+| Location | Device GPS plus server-side IP checks; GeoComply if a partner requires it |
+
+### Kalshi API facts (checked on docs.kalshi.com, 10 Dec 2026)
+
+- **REST, production:** `https://external-api.kalshi.com/trade-api/v2`. The older host `https://api.elections.kalshi.com/trade-api/v2` also works and serves all markets.
+- **REST, demo:** `https://external-api.demo.kalshi.co/trade-api/v2`.
+- **WebSocket, production:** `wss://external-api-ws.kalshi.com/trade-api/ws/v2`. **Demo:** `wss://external-api-ws.demo.kalshi.co/trade-api/ws/v2`.
+- Demo keys work only on demo hosts, and production keys only on production hosts.
+- **Public market data over REST needs no authentication.** Endpoints:
+  - `GET /series/{ticker}`
+  - `GET /markets?series_ticker=…&status=open`
+  - `GET /events/{event_ticker}`
+  - `GET /markets/{ticker}/orderbook`
+  - Trades and candlesticks endpoints
+- **Hierarchy and fields:**
+  - Data is organised as Series → Events → Markets.
+  - Prices use dollar fields (e.g. `yes_bid_dollars`), and quantities use `_fp` fields.
+  - The orderbook returns **bids only**, for Yes and No, because the two sides mirror each other.
+  - Results are paginated with a cursor.
+- **The WebSocket always needs authentication**, even for public channels (`ticker`, `orderbook_delta`, `trade`).
+  - Subscribe with `{"id":1,"cmd":"subscribe","params":{"channels":["ticker"],"market_tickers":[…]}}`.
+- **Authentication** for private endpoints and the WebSocket:
+  - Headers: `KALSHI-ACCESS-KEY` (key ID), `KALSHI-ACCESS-TIMESTAMP` (milliseconds) and `KALSHI-ACCESS-SIGNATURE`.
+  - The signature is base64 of a signature over `timestamp + METHOD + path`, with the path signed without its query string.
+  - Ed25519 keys are recommended; RSA-PSS SHA-256 is also supported.
+- **Rate limits:**
+  - Read and write use separate token budgets. Most requests cost 10 tokens.
+  - The Basic tier allows 200 read and 100 write tokens a second.
+  - Going over returns HTTP 429 with no Retry-After header, so back off exponentially.
+- **Architecture consequences:**
+  - The app **never** holds Kalshi keys.
+  - Our backend holds them, caches market data, opens the Kalshi WebSocket and relays updates to the app.
+  - Kalshi's builder rules also forbid sharing API keys or asking users for theirs.
+
+---
+
+## 8. Kalshi's reply and the TSV agreement
+
+### Reply from Yessica, Brokers & Institutions at Kalshi (10 December 2026)
+
+> For the play-money version in the interim, you can fill out https://institutional.kalshi.com/application?type=data-only. We currently do not charge for display data licensing.
+>
+> For the real-money app, check out https://institutional.kalshi.com/application?type=isv. It contains the materials we request and review, as well as the agreement (https://institutional.kalshi.com/docs/kalshi-tsv-msa-exchange.pdf). The TSV application covers data display rights as well. Eligibility is contingent on Compliance review of policies, procedures, and business model, as requested in the form. Non-US founders are generally not a blocker. The typical review process is 1-2 days on our end.
+>
+> Your questions surrounding KYC, geolocation, and customer funds responsibilities are described in the TSV agreement.
+>
+> Kalshi does not provide transaction-based compensation or rev share for TSVs, but TSVs are permitted to charge users an additional user-facing fee. Integration is currently free.
+>
+> Our API docs are at https://docs.kalshi.com/.
+
+### Key terms of the TSV agreement (draft; have counsel review it)
+
+- **Users:** they trade as Kalshi members under Kalshi's rules, or through a Kalshi member FCM or IB.
+- **Our role:** we must **not** act as a registered IB, FCM or commodity trading adviser. We are a technology provider only.
+- **Fees:** we may charge our own user fee, with no cap. We must give notice of material changes where the law requires it, and can't structure the fee in a way that works against Kalshi. Kalshi charges its standard exchange fee and **pays us nothing**.
+- **Data:** a limited, revocable licence to display market data and route orders. No redistribution, sublicensing, selling or material modification.
+- **Marketing:**
+  - Kalshi drafts a joint launch announcement for our approval.
+  - We share Kalshi's posts and use its approved assets.
+  - Neither side may imply that the other endorses a third-party product.
+- **Gaps for us to cover:** the agreement doesn't cover KYC, AML, geolocation, age limits or country bans. These come from Kalshi's rules and our own compliance, so blocking India is our job.
+- **Records:** keep accurate records for the term and at least one year after. Report material proceedings and outages. Carry customary insurance.
+- **Term:** two years, then automatic one-year renewals.
+  - Either side can end the deal for an uncured breach (30 business days to fix), regulatory reasons or insolvency.
+  - Kalshi can also end it at any time with 90 days' notice, or immediately if we change owners.
+- **Liability:** capped at $1M per party, with the usual exceptions. Delaware law applies, and disputes go to JAMS arbitration in Wilmington.
+- **Sports:** Kalshi won't defend or indemnify us against claims about the legality of sports contracts. This is one more reason to stay non-sports.
+
+### Application forms (data-only and TSV share the first step)
+
+- **Basic information:**
+  - Full legal name of the entity, and whether it's a disregarded entity.
+  - The real place of business (no registered-agent or PO box address).
+  - State and country of incorporation.
+  - Account email.
+  - Mobile number, used for two-factor login (no landline).
+- **Documents:** up to five files proving the entity exists (e.g. the LLP incorporation certificate and LLP agreement), in English or with a certified translation.
+- **Later tabs:** Business Purpose, Funding, Account Users and Compliance (beneficial owners, compliance acknowledgements).
+- **Binding terms:** submitting binds the entity to Kalshi's rulebook, member agreement, privacy policy and trading prohibitions, and to Kalshi Klear's rulebook and member agreement. Read them first.
+- **Scope:** the forms are not for FCM or IB applicants. Incomplete applications are not reviewed.
+
+---
+
+## 9. Outreach log and drafts
+
+### 9.1 Emails sent on 9 December 2026
+
+**To Kalshi (institutional@kalshi.com).** Subject: *ISV and data licence enquiry: TechNamah (non-sports prediction app)*
+
+> Hi Kalshi Institutional team,
+>
+> I'm Ansh Ramani from TechNamah LLP, a product design and engineering studio (Flutter, React, Node.js) working with clients in the US, UAE, UK and Australia.
+>
+> We're planning a consumer mobile app for event contracts focused on non-sports markets: economics, crypto, weather and culture. Other people would trade through our app, so we understand this falls under your ISV route. Before that, we'd like to launch a free, play-money practice version that shows Kalshi market prices.
+>
+> Could you help with these questions?
+>
+> 1. ISV route: what the application requires, what due diligence involves, the typical timeline, and whether you accept companies with non-US founders. We plan to set up a US entity.
+> 2. Data: does a free play-money app that displays Kalshi prices need a data licence, and what are the terms?
+> 3. Under the ISV model, who handles KYC, geolocation and customer funds?
+> 4. What fees or revenue share apply to ISV partners?
+>
+> We will not offer real-money trading to users in India or any other restricted region. Our wireframes and full app flow are ready, and we'd be glad to walk you through them on a short call.
+>
+> Thanks,
+> Ansh Ramani
+> TechNamah LLP | technamah.com | +91 9925130479
+
+**To Alpaca (sales@alpaca.markets).** Subject: *Partnership enquiry: event contracts through Alpaca's Broker API*
+
+> Hi Alpaca Sales team,
+>
+> I'm Ansh Ramani from TechNamah LLP, a product design and engineering studio based in India (Flutter, React, Node.js). We work with clients in the US, UAE, UK and Australia.
+>
+> We're building a consumer app for event contracts focused on non-sports markets. We saw that Alpaca now offers Kalshi event contracts through its brokerage infrastructure. Rather than hold a licence ourselves, we'd like to explore building on your Broker API.
+>
+> Could you help with these questions?
+>
+> 1. Can a company with non-US founders become a Broker API partner for event contracts, and which countries can our end users be in?
+> 2. Does Alpaca handle KYC, custody and payouts for end users, and what would we handle as the partner?
+> 3. What fees, minimums and revenue share apply to partners?
+> 4. Can we prototype with paper trading on event contracts first, and what do we need before going live?
+>
+> We will not offer real-money trading to users in India or any other restricted region. Our wireframes and full app flow are ready to share on a short call.
+>
+> Thanks,
+> Ansh Ramani
+> TechNamah LLP | technamah.com | +91 9925130479
+
+### 9.2 Alpaca's reply and our drafts (not sent)
+
+**Brendan (Alpaca), 10 December 2026:**
+
+> Thanks for reaching out to Alpaca. I'd love to have a chat about what you're building. Please provide short details on the following: your timezone so I can offer suitable meeting options; the country, region, or jurisdiction you plan to target first; your intended timeline for launching the solution.
+
+**Draft A, "US first":** IST (UTC+5:30), available 8:30 PM–12:30 AM IST (10 AM–2 PM ET / 7–11 AM PT). First target is the United States, where Kalshi's contracts are CFTC-regulated, and we plan a US entity. Timeline: a paper-trading prototype in Q1 2027 and a real-money launch in Q2–Q3 2027, subject to approvals. No users in India.
+
+**Draft B, "ask their guidance":** same timezone and timeline. First target is whichever market Alpaca can support soonest, and we ask which jurisdictions that includes today. The US follows once a US entity exists. No users in India.
+
+> Decide the first jurisdiction, check the meeting window and dates against your real availability, then send.
+
+### 9.3 Reply to Kalshi (sent 10 December 2026)
+
+The team sent this reply directly, not from the planning chat. Below is the draft it was based on; the sent wording may differ, so check the Sent folder for the final version.
+
+Subject: *Re: ISV and data licence enquiry: TechNamah (non-sports prediction app)*
+
+> Hi Yessica,
+>
+> Thank you for the quick and clear reply. It's very helpful.
+>
+> We'll submit the data-only application this week so we can start building the play-money version. In parallel, we'll prepare our compliance materials for the TSV application.
+>
+> Three quick questions before we apply for the TSV route:
+>
+> 1. Can TechNamah LLP, our Indian entity, act as the TSV, or would you prefer that we contract through a US entity?
+> 2. Under the TSV model, does each end user open their own Kalshi account, with Kalshi handling identity checks? And how is our user-facing fee collected?
+> 3. Are there any countries or user groups we can't onboard through a TSV integration?
+>
+> Thanks again,
+> Ansh Ramani
+> TechNamah LLP | technamah.com | +91 9925130479
+
+### 9.4 Crypto.com partner form (not submitted)
+
+The message asks about Crypto.com's partner models (widget, API, introducing broker, white label), whether it accepts non-US founders, who handles KYC, location checks and customer funds, fees and revenue share, and what documents it provides for store review. It also offers TechNamah as a development partner.
+
+---
+
+## 10. Decisions and open questions
+
+**Decided**
+- Never offer real money in India.
+- Start with play money on Kalshi data. Real money comes later through a licensed partner (Kalshi TSV first; Alpaca is the alternative).
+- Focus on non-sports markets.
+- Build in Flutter, using MVVM with GetX and a backend-for-frontend that holds every partner key.
+- Get revenue from our own fee, Pro and B2B services. There is no partner revenue share.
+
+**Open**
+1. First real-money jurisdiction: the US, or whichever market Alpaca or Kalshi supports first?
+2. Which entity signs the agreements: TechNamah LLP (India) or a new US entity?
+3. Indian counsel's view on running a real-money front end from an Indian LLP.
+4. Pricing: our per-trade fee, and final Pro prices.
+5. How Kalshi integrates TSV users in practice: Kalshi accounts, KYC, deposits, fee collection. Raised in our reply to Kalshi (section 9.3); waiting for the answer.
+6. Practice-mode availability by region, including India, given store and legal advice.
+7. The final app name and a trademark check.
+
+---
+
+## 11. Next steps, in order
+
+1. **Submit the Kalshi data-only application.** You need the legal name, Surat business address, LLP documents in English, ansh@technamah.com and a mobile for two-factor login.
+2. **Send the reply to Alpaca** (9.2) once the first jurisdiction is decided. The reply to Kalshi went out on 10 Dec, so don't send it again; watch for Yessica's answer.
+3. **Build Phase 1** with `Foresight_Flutter_Build_Prompt.md`, using the backend for Kalshi data and an in-house practice-points ledger.
+4. **Prepare the TSV compliance package:**
+   - Business model description.
+   - KYC reliance and geolocation policy (block India).
+   - Responsible-trading policy.
+   - Complaints process.
+   - Marketing compliance.
+   - Privacy policy (India DPDP Act 2023, GDPR and CCPA as relevant).
+   - Records retention.
+   - Funding details.
+5. **Legal review:** a US lawyer for the TSV agreement and Indian counsel for the gaming law. Then decide the entity.
+6. **Apply for TSV**, integrate trading behind a feature flag, then submit for store review.
+7. **In parallel,** pitch TechNamah's development services to prediction-market brands.
+
+---
+
+## 12. Sources
+
+- Kalshi: [API docs](https://docs.kalshi.com/) · [API environments](https://docs.kalshi.com/getting_started/api_environments.md) · [API keys](https://docs.kalshi.com/getting_started/api_keys.md) · [Rate limits](https://docs.kalshi.com/getting_started/rate_limits.md) · [Market data quick start](https://docs.kalshi.com/getting_started/quick_start_market_data.md) · [WebSocket connection](https://docs.kalshi.com/websockets/websocket-connection.md) · [Builders page](https://kalshi.com/builders) · [TSV agreement](https://institutional.kalshi.com/docs/kalshi-tsv-msa-exchange.pdf)
+- Alpaca: [FCM registration post](https://alpaca.markets/blog/alpaca-registers-as-futures-commission-merchant-with-the-cftc-and-nfa-to-advance-launch-of-prediction-markets/) · [Kalshi partnership](https://alpaca.markets/blog/alpaca-partners-with-kalshi-to-expand-prediction-market-access-through-its-global-brokerage-infrastructure/) · [Prediction markets docs](https://docs.alpaca.markets/us/docs/prediction-markets)
+- Crypto.com: [Partners page](https://crypto.com/en/prediction/partners)
+- Licence routes: [KPMG, prediction markets path to entry](https://kpmg.com/us/en/articles/2026/prediction-markets-path-entry.html)
+- Polymarket US launch: [Casino.org](https://www.casino.org/news/polymarket-drops-waitlist-goes-live-in-us-for-select-users/) · [Yogonet](https://www.yogonet.com/international/news/2026/05/14/120500-polymarket-moves-forward-with-us-comeback-as-ios-rollout-begins)
+- State fights: [Bloomberg Law](https://news.bloomberglaw.com/crypto/cftc-fights-setbacks-in-quest-to-lock-down-prediction-markets)
+- India: [Entrackr, Probo FY24](https://entrackr.com/fintrackr/probo-posts-rs-450-cr-revenue-and-rs-92-cr-profit-in-fy24-8692772) · [Indian Startup News, Probo shutdown](https://indianstartupnews.com/news/probo-shuts-down-real-money-gaming-business-ceo-says-everyone-advised-me-against-this-idea-9687756)
+- Full industry report with all its sources: [Prediction Markets Industry Report 2023-2026](https://claude.ai/artifact/4uHvc9pseNAD1yNZUmEnxj)
