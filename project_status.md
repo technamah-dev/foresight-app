@@ -157,7 +157,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | Piece | State | Where |
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
-| Sprint 1, core and security | **In progress** (A1 and A2 done) | branch `sprint-1-core-security` |
+| Sprint 1, core and security | **In progress** (A1 to A3 done) | branch `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Paused mid-build; not deployed** | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -246,7 +246,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
   - API client (dio) with interceptors: auth header, single-flight token refresh, retry with backoff, and `ErrorMapper` → `AppFailure`.
   - Configuration-driven certificate pinning. It is enforced for staging and prod once pins exist, and a test proves a wrong certificate is rejected.
   - Secure storage wrapper, and the real `SessionService` with secure token persistence and refresh.
-- [ ] **A3. Finish the "device" owner's files.**
+- [x] **A3. Finish the "device" owner's files.** Done 2026-12-11: every device test (App Check, RASP, screen protection service, widget and middleware, biometrics, app lock service, view model and view, privacy cover). Fixes found on the way: the app now locks in the same instant it resumes after the timeout (no frame of content first) and lifts the lock again if the device can no longer authenticate; a pause while locked (the Android passcode screen) starts no timer; the lock screen drops a stale error when the lock lifts by itself. Coverage: `modules/app_lock` 100%; the device files are fully covered except the two platform one-liner gateways (App Check, freeRASP) and the privacy cover's `detached` branch.
   - App Check service: Android only. It is safely disabled on iOS and wherever Firebase is not configured.
   - RASP service (freeRASP). It reports "not configured" until the owner accepts its terms (see open questions).
   - Screen protection (FLAG_SECURE on sensitive routes).

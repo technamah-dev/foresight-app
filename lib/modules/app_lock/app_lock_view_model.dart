@@ -16,6 +16,24 @@ class AppLockViewModel extends GetxController {
   /// Translation key of the last error, or null.
   final errorKey = RxnString();
 
+  Worker? _clearErrorOnUnlock;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // The lock can also lift without a prompt (sign-out, session expiry); a
+    // stale error must not greet the next lock.
+    _clearErrorOnUnlock = ever<bool>(isLocked, (locked) {
+      if (!locked) errorKey.value = null;
+    });
+  }
+
+  @override
+  void onClose() {
+    _clearErrorOnUnlock?.dispose();
+    super.onClose();
+  }
+
   Future<void> unlock() async {
     if (isBusy.value) return;
     isBusy.value = true;
