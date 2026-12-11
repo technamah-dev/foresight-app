@@ -157,7 +157,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | Piece | State | Where |
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
-| Sprint 1, core and security | **In progress** (A1 done: compiles, Sprint 0 tests pass) | branch `sprint-1-core-security` |
+| Sprint 1, core and security | **In progress** (A1 and A2 done) | branch `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Paused mid-build; not deployed** | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -242,7 +242,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
   - Apply the Google Services Gradle plugin (version per the spec).
   - Add the spec's translation keys.
   - Make sure the ten shared interface files match the spec exactly.
-- [ ] **A2. Finish the "network" owner's files.**
+- [x] **A2. Finish the "network" owner's files.** Done 2026-12-11: `DioApiClient`, `DioAuthTokenApi`, `FlutterSecureStorageService`, `SecureSessionService` (single-flight refresh, a sign-out during a refresh cannot sign back in, logout waits at most 5 s) and every network test. A wrong certificate is rejected before any request byte (local TLS test). Line coverage: `core/network` 99.6%, `core/errors` 100%.
   - API client (dio) with interceptors: auth header, single-flight token refresh, retry with backoff, and `ErrorMapper` → `AppFailure`.
   - Configuration-driven certificate pinning. It is enforced for staging and prod once pins exist, and a test proves a wrong certificate is rejected.
   - Secure storage wrapper, and the real `SessionService` with secure token persistence and refresh.

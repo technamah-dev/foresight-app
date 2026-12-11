@@ -1,3 +1,7 @@
+import 'package:dio/dio.dart';
+import 'package:foresight/core/errors/app_exception.dart';
+import 'package:foresight/core/errors/error_mapper.dart';
+
 /// The only way feature code talks to our backend (never to a partner).
 ///
 /// Paths start with '/' and are relative to `Env.apiBaseUrl` (which ends in
@@ -51,4 +55,107 @@ abstract final class ApiExtras {
 
   /// Number of retries the retry interceptor has made so far.
   static const retryAttempt = 'foresight.retry_attempt';
+}
+
+/// [ApiClient] over a Dio instance built by `DioFactory.createApiDio`.
+final class DioApiClient implements ApiClient {
+  DioApiClient(this._dio);
+
+  final Dio _dio;
+
+  @override
+  Future<Object?> get(
+    String path, {
+    Map<String, Object?> query = const <String, Object?>{},
+    bool authenticated = true,
+  }) => _send(
+    () => _dio.get<Object?>(
+      path,
+      queryParameters: _withoutNulls(query),
+      options: _options(authenticated: authenticated),
+    ),
+  );
+
+  @override
+  Future<Object?> post(
+    String path, {
+    Object? body,
+    String? idempotencyKey,
+    bool authenticated = true,
+  }) => _send(
+    () => _dio.post<Object?>(
+      path,
+      data: body,
+      options: _options(
+        authenticated: authenticated,
+        idempotencyKey: idempotencyKey,
+      ),
+    ),
+  );
+
+  @override
+  Future<Object?> put(String path, {Object? body, bool authenticated = true}) =>
+      _send(
+        () => _dio.put<Object?>(
+          path,
+          data: body,
+          options: _options(authenticated: authenticated),
+        ),
+      );
+
+  @override
+  Future<Object?> patch(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+  }) => _send(
+    () => _dio.patch<Object?>(
+      path,
+      data: body,
+      options: _options(authenticated: authenticated),
+    ),
+  );
+
+  @override
+  Future<Object?> delete(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+  }) => _send(
+    () => _dio.delete<Object?>(
+      path,
+      data: body,
+      options: _options(authenticated: authenticated),
+    ),
+  );
+
+  Future<Object?> _send(Future<Response<Object?>> Function() request) async {
+    final Response<Object?> response;
+    try {
+      response = await request();
+    } on DioException catch (error) {
+      throw ErrorMapper.fromDio(error);
+    }
+    return switch (response.data) {
+      null || '' => null,
+      final Map<Object?, Object?> map => map,
+      final List<Object?> list => list,
+      // A body Dio did not decode as JSON, e.g. an HTML page from a captive
+      // portal or a proxy. Its text is never passed on.
+      _ => throw const UnknownException(),
+    };
+  }
+
+  static Options _options({
+    required bool authenticated,
+    String? idempotencyKey,
+  }) => Options(
+    extra: <String, Object?>{if (!authenticated) ApiExtras.skipAuth: true},
+    headers: <String, Object?>{ApiHeaders.idempotencyKey: ?idempotencyKey},
+  );
+
+  static Map<String, Object?> _withoutNulls(Map<String, Object?> query) =>
+      <String, Object?>{
+        for (final MapEntry(:key, :value) in query.entries) key: ?value,
+      };
 }
