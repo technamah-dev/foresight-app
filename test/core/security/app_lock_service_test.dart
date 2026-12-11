@@ -52,6 +52,8 @@ void main() {
   late FakeSecureStorageService storage;
   late RecordingLogger logger;
   late DateTime now;
+  // The boot clock; null (unreadable) unless a test sets it.
+  Duration? boot;
   late List<DefaultAppLockService> created;
 
   setUp(() {
@@ -60,6 +62,7 @@ void main() {
     storage = FakeSecureStorageService();
     logger = RecordingLogger();
     now = DateTime.utc(2026, 12, 11, 9);
+    boot = null;
     created = <DefaultAppLockService>[];
   });
 
@@ -81,6 +84,7 @@ void main() {
       storage: storage,
       logger: logger,
       now: () => now,
+      bootClock: () => boot,
       defaultTimeout: defaultTimeout,
       listenToLifecycle: listenToLifecycle,
     );
@@ -259,6 +263,69 @@ void main() {
       now = now.add(const Duration(minutes: 10));
       send(service, _foreground);
       expect(service.isLocked.value, isFalse);
+    });
+
+    test('a wall clock set back locks', () async {
+      final service = await unlocked();
+
+      send(service, _background);
+      now = now.subtract(const Duration(days: 1));
+      send(service, _foreground);
+
+      expect(service.isLocked.value, isTrue);
+    });
+
+    test(
+      'the boot clock locks when the wall clock hides the absence',
+      () async {
+        boot = const Duration(hours: 3);
+        final service = await unlocked();
+
+        send(service, _background);
+        // Ten minutes pass, but the wall clock is set to show only one.
+        boot = boot! + const Duration(minutes: 10);
+        now = now.add(const Duration(minutes: 1));
+        send(service, _foreground);
+
+        expect(service.isLocked.value, isTrue);
+      },
+    );
+
+    test('a short absence on both clocks does not lock', () async {
+      boot = const Duration(hours: 3);
+      final service = await unlocked();
+
+      send(service, _background);
+      boot = boot! + const Duration(minutes: 4);
+      now = now.add(const Duration(minutes: 4));
+      send(service, _foreground);
+      await pumpEventQueue();
+
+      expect(service.isLocked.value, isFalse);
+    });
+
+    test('a boot clock unreadable on resume leaves the wall clock', () async {
+      boot = const Duration(hours: 3);
+      final service = await unlocked();
+
+      send(service, _background);
+      boot = null;
+      now = now.add(const Duration(minutes: 4));
+      send(service, _foreground);
+      await pumpEventQueue();
+
+      expect(service.isLocked.value, isFalse);
+    });
+
+    test('a boot clock that goes backwards locks', () async {
+      boot = const Duration(hours: 3);
+      final service = await unlocked();
+
+      send(service, _background);
+      boot = const Duration(hours: 1);
+      send(service, _foreground);
+
+      expect(service.isLocked.value, isTrue);
     });
 
     test('times from the first background state', () async {

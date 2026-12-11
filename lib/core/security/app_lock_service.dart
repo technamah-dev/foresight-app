@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart'
     show AppLifecycleListener, AppLifecycleState;
 import 'package:foresight/core/security/biometric_service.dart';
+import 'package:foresight/core/security/boot_clock.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
@@ -45,10 +46,12 @@ final class DefaultAppLockService implements AppLockService {
     required this._storage,
     this._logger = const SilentLogger(),
     DateTime Function()? now,
+    Duration? Function()? bootClock,
     Duration defaultTimeout = const Duration(minutes: 5),
     // false in tests, which call handleLifecycle directly.
     this._listenToLifecycle = true,
   }) : _now = now ?? DateTime.now,
+       _bootClock = bootClock ?? readBootClock,
        _timeout = defaultTimeout,
        _defaultTimeout = defaultTimeout;
 
@@ -57,6 +60,7 @@ final class DefaultAppLockService implements AppLockService {
   final SecureStorageService _storage;
   final AppLogger _logger;
   final DateTime Function() _now;
+  final Duration? Function() _bootClock;
   final Duration _defaultTimeout;
   final bool _listenToLifecycle;
 
@@ -65,7 +69,7 @@ final class DefaultAppLockService implements AppLockService {
 
   bool _enabled = true;
   Duration _timeout;
-  DateTime? _backgroundedAt;
+  ({DateTime wall, Duration? boot})? _backgroundedAt;
   StreamSubscription<SessionEvent>? _sessionEvents;
   AppLifecycleListener? _lifecycle;
   Future<BiometricResult>? _unlocking;
@@ -108,13 +112,13 @@ final class DefaultAppLockService implements AppLockService {
         // Keep the first timestamp: hidden is followed by paused. A locked
         // app needs no timer, and the unlock prompt itself can pause the app
         // (the Android passcode screen is a separate activity).
-        if (!isLocked.value) _backgroundedAt ??= _now();
+        if (!isLocked.value) {
+          _backgroundedAt ??= (wall: _now(), boot: _bootClock());
+        }
       case AppLifecycleState.resumed:
         final since = _backgroundedAt;
         _backgroundedAt = null;
-        if (since != null && _now().difference(since) >= _timeout) {
-          _lockOnResume();
-        }
+        if (since != null && _timeoutPassedSince(since)) _lockOnResume();
       case AppLifecycleState.inactive:
       case AppLifecycleState.detached:
         // Inactive alone (notification shade, system dialogs, the biometric
@@ -164,6 +168,22 @@ final class DefaultAppLockService implements AppLockService {
       isLocked.value = false;
     }
     return result;
+  }
+
+  // Either clock can call for the lock. Anyone holding the phone can set the
+  // wall clock back to hide an absence, so a wall clock that went backwards
+  // counts as a timeout, and the boot clock, which nobody can set, decides
+  // too wherever it can be read.
+  bool _timeoutPassedSince(({DateTime wall, Duration? boot}) since) {
+    final wallNow = _now();
+    if (wallNow.isBefore(since.wall) ||
+        wallNow.difference(since.wall) >= _timeout) {
+      return true;
+    }
+    final bootThen = since.boot;
+    final bootNow = bootThen == null ? null : _bootClock();
+    if (bootThen == null || bootNow == null) return false;
+    return bootNow < bootThen || bootNow - bootThen >= _timeout;
   }
 
   // Locks at once, before the first frame after resume, so the content never

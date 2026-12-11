@@ -320,6 +320,34 @@ void main() {
       expect(storage.values, isEmpty);
     });
 
+    test('a refresh asked for during sign-out is refused', () async {
+      tokenApi.logoutGate = Completer<void>();
+      final signingOut = session.signOut();
+
+      final refreshed = await session.refreshTokens();
+      tokenApi.logoutGate!.complete();
+      await signingOut;
+
+      expect(refreshed, isFalse);
+      expect(tokenApi.refreshCalls, isEmpty);
+      expect(session.isAuthenticated, isFalse);
+      expect(storage.values, isEmpty);
+    });
+
+    test('a sign-out while new tokens are saved leaves none stored', () async {
+      storage.writeGate = Completer<void>();
+      final refresh = session.refreshTokens();
+      await pumpEventQueue();
+
+      await session.signOut();
+      storage.writeGate!.complete();
+
+      expect(await refresh, isFalse);
+      expect(tokenApi.logoutCalls.single.refreshToken, 'refresh-2');
+      expect(session.isAuthenticated, isFalse);
+      expect(storage.values, isEmpty);
+    });
+
     test('a rejection that ends after sign-out emits nothing more', () async {
       tokenApi
         ..refreshGate = Completer<void>()
@@ -362,6 +390,19 @@ void main() {
       expect(session.isAuthenticated, isFalse);
       await pumpEventQueue();
       expect(events.last, SessionEvent.signedOut);
+    });
+
+    test('is signed out from the moment it starts', () async {
+      tokenApi.logoutGate = Completer<void>();
+      final signingOut = session.signOut();
+
+      expect(session.isAuthenticated, isFalse);
+      expect(session.accessToken, isNull);
+      expect(session.accessTokenExpiresWithin(Duration.zero), isFalse);
+
+      tokenApi.logoutGate!.complete();
+      await signingOut;
+      expect(tokenApi.logoutCalls.single.refreshToken, 'refresh-1');
     });
 
     test('allDevices calls logout-all', () async {

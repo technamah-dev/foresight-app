@@ -124,8 +124,9 @@ final class SecureSessionService implements SessionManager {
   @override
   Future<void> signOut({bool allDevices = false}) async {
     final refresh = _refreshToken;
-    _generation++;
-    _refreshing = null;
+    // Ended before the first await: nothing can refresh this session while
+    // the logout call runs.
+    _endSession();
     if (refresh != null) {
       try {
         await _tokenApi
@@ -138,7 +139,8 @@ final class SecureSessionService implements SessionManager {
     // TODO(sprint-5): unregister the push token.
     // TODO(sprint-3): wipe the offline cache.
     await _storage.wipe();
-    _clearMemory();
+    // Whatever raced the logout call is ended too.
+    _endSession();
     _logger.info('signed out${allDevices ? ' on all devices' : ''}');
     _events.add(SessionEvent.signedOut);
   }
@@ -183,6 +185,12 @@ final class SecureSessionService implements SessionManager {
       // refresh token is rejected and the user signs in again.
       _logger.warning('refreshed tokens not saved: ${error.runtimeType}');
     }
+    if (generation != _generation) {
+      // The session ended while these were being saved, and its wipe may
+      // have run first. Nothing may outlive the session, so take them out.
+      await _deleteTokens();
+      return false;
+    }
     _logger.info('tokens refreshed');
     return true;
   }
@@ -192,11 +200,18 @@ final class SecureSessionService implements SessionManager {
       (error is ServerException && error.statusCode == 403);
 
   Future<void> _expire() async {
-    _generation++;
+    _endSession();
     await _storage.wipe();
-    _clearMemory();
     _logger.info('session expired');
     _events.add(SessionEvent.expired);
+  }
+
+  /// Ends the session in memory at once. A refresh still in flight sees the
+  /// new generation and drops its tokens.
+  void _endSession() {
+    _generation++;
+    _refreshing = null;
+    _clearMemory();
   }
 
   void _setTokens(AuthTokens tokens) {

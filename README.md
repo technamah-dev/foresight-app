@@ -188,6 +188,9 @@ disk when the code under test uses `rootBundle`.
 
 - A signed-in user who leaves the app for 5 minutes, or restarts it, must unlock it with
   biometrics or the device passcode. Devices with neither are never locked.
+- The 5 minutes are timed with the device's boot clock as well as the wall clock, so moving the
+  date back does not skip the lock. `lib/core/security/boot_clock.dart` reads it through
+  `dart:ffi`: `CLOCK_BOOTTIME` on Android, `CLOCK_MONOTONIC` on iOS.
 - The trade sheet, profile and account deletion pages block screenshots and screen recording on
   Android. On iOS the app is covered in the app switcher.
 

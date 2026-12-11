@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-11. **Status: Sprint 1 in progress** (resumed by the owner on 2026-12-11).
+Last updated: 2026-12-12. **Status: Sprint 1 in progress** (resumed by the owner on 2026-12-11).
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -157,7 +157,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | Piece | State | Where |
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
-| Sprint 1, core and security | **In progress** (A1 to A6 done) | branch `sprint-1-core-security` |
+| Sprint 1, core and security | **In progress** (A1 to A7 done) | branch `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Paused mid-build; not deployed** | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -263,11 +263,16 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
   flutter build apk --debug --flavor prod -t lib/main_prod.dart
   ```
   Then run on the Android phone (dev) and check that the app still starts.
-- [ ] **A7.** Independent review against build prompt §3 and §9, then fix the findings and rerun `tool/check.sh`.
+- [x] **A7.** Done 2026-12-12. An independent review against build prompt §3 and §9 found two Medium issues. Both are fixed, with tests that fail on the old code:
+  - **Sign-out could be undone.** A token refresh that started while the logout call ran could write fresh tokens back after sign-out. `SecureSessionService.signOut` now ends the session before its first `await`. A refresh whose session ended while it was saving deletes what it wrote.
+  - **The app lock could be skipped by moving the date back.** It also reads the boot clock now (`lib/core/security/boot_clock.dart`, `dart:ffi`, no new package; checked on the emulator against `/proc/uptime`), and a wall clock that runs backwards locks.
+  - Nothing else met the bar: pinning, refresh, logging and redaction, the dev-only mock layer and the Android config were checked.
+  - Known and not fixed: Android back while locked pops the route under the lock. The lock stays up, so it is not a bypass. The fix is a `WidgetsBindingObserver` that swallows back while locked.
+  - `tool/check.sh` ended with `All checks passed.` (715 tests).
 - [ ] **A8.** Commit and push, then open the PR "Sprint 1: core and security" with `gh pr create`. Update this file. Wait for the owner's review.
 
 ### B. Backend staging deploy (repo `foresight-backend`; can run in parallel with A)
-- [ ] **B1.** Make `tool/check.sh` pass locally, then commit and push.
+- [x] **B1.** Done 2026-12-12: `tool/check.sh` passes on `main` as committed (79 tests, 91.6% of lines covered; OSV scan skipped, `osv-scanner` not installed). Nothing needed changing, and `main` was already pushed.
 - [ ] **B2.** Create GCP project `foresight-tn-bff-staging`.
   - Link billing account `017517-4E0C3E-BAD535`.
   - Create a budget with an alert at about $1. This needs the Cloud Billing Budget API enabled.
