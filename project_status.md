@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 2 in progress** on `sprint-2-onboarding`, stacked on Sprint 1 (in review, PR #2). The staging backend is deployed.
+Last updated: 2026-12-12. **Status: Sprint 2 in progress** on `sprint-2-onboarding`, stacked on Sprint 1 (in review, PR #2): code and tests done (about 950 tests pass); left: README, full check, security review, PR (D7, D8). The staging backend is deployed.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -287,16 +287,20 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
+**Resume here (2026-12-12, usage checkpoint):** on branch `sprint-2-onboarding`, finish D7 (README and spec notes), then D8: run `tool/check.sh` (full), run a security review of the Sprint 2 diff against `sprint-1-core-security`, fix what it finds, open the PR "Sprint 2: onboarding" with `gh pr create --base sprint-1-core-security`, tick D7 and D8 here, and update the Sprint 2 row of the table. Then start Sprint 3 (markets and realtime) on a branch stacked on this one: spec first (`docs/sprints/SPRINT3_SPEC.md`).
+
+Known: the Inter font files are not in the repo (see `assets/fonts/README.md`); downloading them needs the owner's go-ahead. The backend does not implement the Sprint 2 contract yet (spec §3): staging builds will fail onboarding until it does; dev uses the mock API.
+
 ### D. Sprint 2, onboarding (branch `sprint-2-onboarding`; the spec is the contract)
 Work through these in order. Commit and push after each, with `tool/check.sh` passing. Update this list as you go. Owner's standing instruction (2026-12-12): keep going until the app is complete; before a usage limit hits (about 95%), write the state here, commit and push.
 - [x] **D0.** Spec: `docs/sprints/SPRINT2_SPEC.md` (committed 2026-12-12).
 - [x] **D1.** Core: `Validators`, `DialogService`, `AnalyticsService`, with tests (commit `b0e67b5`, 20 tests).
 - [x] **D2.** (commit `2010751`; `OnboardingFlow` too) Data: models, remote data sources, repositories with caches, the new fixture (`account/consents.json`) and the fixture changes, mock routes (`PATCH /me`, `POST /me/consents`, `DELETE /me`); update `fixtures_contract_test.dart`; tests.
 - [x] **D3.** (commit `6104e15`) `OnboardingFlow` and the launch module, which becomes the initial route; keep `redirect_walk_test.dart` passing; tests.
-- [ ] **D4.** Shared widgets (`PrimaryButton`, `PracticeDisclaimer`, `LoadingView`, `ErrorView`, `OtpCodeField`) with golden tests. *Widgets done in `6104e15`; widget and golden tests still to write.*
-- [ ] **D5.** Welcome, Sign up and OTP modules (binding, view model, view), with view model and widget tests. *Modules done in `6104e15`; tests still to write.*
-- [ ] **D6.** Region check, Age and risk and Account deletion modules, with tests. *Modules done in `6104e15` (deletion also asks for biometrics or the passcode, build prompt §9); tests still to write. Server step-up (a fresh code) before deletion moves to Sprint 5 with contact-detail changes: it needs a backend contract.*
-- [ ] **D7.** Wiring: `InitialBinding`, `TestInitialBinding`, translations, README; the onboarding flow test with mock data. *Wiring and translations done in `6104e15` (`DataLayer` registers the repositories and the flow); still to do: README, the flow test, a test that every translation key used in `lib/` exists.*
+- [x] **D4.** Shared widgets with widget tests and goldens (`test/app/widgets/goldens/`, test font until Inter is added) (commit `beabe29`).
+- [x] **D5.** Welcome, Sign up and OTP: modules (`6104e15`), view model and screen tests (`beabe29`).
+- [x] **D6.** Region check, Age and risk and Account deletion: modules (`6104e15`), tests (`beabe29`). Deletion also asks for biometrics or the passcode (build prompt §9). Server step-up (a fresh code) before deletion moves to Sprint 5 with contact-detail changes: it needs a backend contract.
+- [ ] **D7.** Wiring, translations, the whole-flow test (`test/flows/onboarding_flow_test.dart`) and the translation-key test are done (`6104e15`, `beabe29`). **Left:** README (Sprint 2 status, screens, Launch route, mock behaviour) and `docs/sprints/SPRINT2_SPEC.md` notes (deletion biometrics; step-up moved to Sprint 5; Launch also follows a verified code).
 - [ ] **D8.** Full `tool/check.sh`, a security review of the sprint, then the PR "Sprint 2: onboarding" with base `sprint-1-core-security`. Update this file.
 
 ### C. Next sprints (stacked; see build prompt §13)
