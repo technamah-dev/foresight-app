@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 1 in progress** (resumed by the owner on 2026-12-11).
+Last updated: 2026-12-12. **Status: Sprint 1 in review**, PR #2, waiting for the owner.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -157,7 +157,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | Piece | State | Where |
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
-| Sprint 1, core and security | **In progress** (A1 to A7 done) | branch `sprint-1-core-security` |
+| Sprint 1, core and security | **In review**, [PR #2](https://github.com/technamah-dev/foresight-app/pull/2) | branch `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Paused mid-build; not deployed** | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -177,7 +177,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 - **Theme:** tokens from the context doc, plus type and spacing measured from the wireframes. Light theme only, built so a dark theme can be added.
 - **Quality:** en_US translations and 233 tests. Verified running on an Android phone (dev flavour).
 
-### Sprint 1 (paused): what exists on `sprint-1-core-security`
+### Sprint 1 (in review, PR #2): what exists on `sprint-1-core-security`
 - **Spec:** [`docs/sprints/SPRINT1_SPEC.md`](docs/sprints/SPRINT1_SPEC.md) is complete and binding. It holds:
   - The phase order: Phase 0 is integrator setup, Phase 1 is three owners in parallel, Phase 2 is wiring and the gate.
   - Every file with its owner.
@@ -269,7 +269,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
   - Nothing else met the bar: pinning, refresh, logging and redaction, the dev-only mock layer and the Android config were checked.
   - Known and not fixed: Android back while locked pops the route under the lock. The lock stays up, so it is not a bypass. The fix is a `WidgetsBindingObserver` that swallows back while locked.
   - `tool/check.sh` ended with `All checks passed.` (715 tests).
-- [ ] **A8.** Commit and push, then open the PR "Sprint 1: core and security" with `gh pr create`. Update this file. Wait for the owner's review.
+- [x] **A8.** Done 2026-12-12: [PR #2](https://github.com/technamah-dev/foresight-app/pull/2) "Sprint 1: core and security" is open. `main` was merged into the branch first: both had added this file, and the branch's copy, which already held `main`'s text, was kept. The merged code is identical to the commit that passed `tool/check.sh` (715 tests). Waiting for the owner's review.
 
 ### B. Backend staging deploy (repo `foresight-backend`; can run in parallel with A)
 - [x] **B1.** Done 2026-12-12: `tool/check.sh` passes on `main` as committed (79 tests, 91.6% of lines covered; OSV scan skipped, `osv-scanner` not installed). Nothing needed changing, and `main` was already pushed.
