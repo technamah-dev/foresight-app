@@ -291,12 +291,12 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 Work through these in order. Commit and push after each, with `tool/check.sh` passing. Update this list as you go. Owner's standing instruction (2026-12-12): keep going until the app is complete; before a usage limit hits (about 95%), write the state here, commit and push.
 - [x] **D0.** Spec: `docs/sprints/SPRINT2_SPEC.md` (committed 2026-12-12).
 - [x] **D1.** Core: `Validators`, `DialogService`, `AnalyticsService`, with tests (commit `b0e67b5`, 20 tests).
-- [ ] **D2.** Data: models, remote data sources, repositories with caches, the new fixture (`account/consents.json`) and the fixture changes, mock routes (`PATCH /me`, `POST /me/consents`, `DELETE /me`); update `fixtures_contract_test.dart`; tests.
-- [ ] **D3.** `OnboardingFlow` and the launch module, which becomes the initial route; keep `redirect_walk_test.dart` passing; tests.
-- [ ] **D4.** Shared widgets (`PrimaryButton`, `PracticeDisclaimer`, `LoadingView`, `ErrorView`, `OtpCodeField`) with golden tests.
-- [ ] **D5.** Welcome, Sign up and OTP modules (binding, view model, view), with view model and widget tests.
-- [ ] **D6.** Region check, Age and risk and Account deletion modules, with tests.
-- [ ] **D7.** Wiring: `InitialBinding`, `TestInitialBinding`, translations, README; the onboarding flow test with mock data.
+- [x] **D2.** (commit `2010751`; `OnboardingFlow` too) Data: models, remote data sources, repositories with caches, the new fixture (`account/consents.json`) and the fixture changes, mock routes (`PATCH /me`, `POST /me/consents`, `DELETE /me`); update `fixtures_contract_test.dart`; tests.
+- [x] **D3.** (commit `6104e15`) `OnboardingFlow` and the launch module, which becomes the initial route; keep `redirect_walk_test.dart` passing; tests.
+- [ ] **D4.** Shared widgets (`PrimaryButton`, `PracticeDisclaimer`, `LoadingView`, `ErrorView`, `OtpCodeField`) with golden tests. *Widgets done in `6104e15`; widget and golden tests still to write.*
+- [ ] **D5.** Welcome, Sign up and OTP modules (binding, view model, view), with view model and widget tests. *Modules done in `6104e15`; tests still to write.*
+- [ ] **D6.** Region check, Age and risk and Account deletion modules, with tests. *Modules done in `6104e15` (deletion also asks for biometrics or the passcode, build prompt §9); tests still to write. Server step-up (a fresh code) before deletion moves to Sprint 5 with contact-detail changes: it needs a backend contract.*
+- [ ] **D7.** Wiring: `InitialBinding`, `TestInitialBinding`, translations, README; the onboarding flow test with mock data. *Wiring and translations done in `6104e15` (`DataLayer` registers the repositories and the flow); still to do: README, the flow test, a test that every translation key used in `lib/` exists.*
 - [ ] **D8.** Full `tool/check.sh`, a security review of the sprint, then the PR "Sprint 2: onboarding" with base `sprint-1-core-security`. Update this file.
 
 ### C. Next sprints (stacked; see build prompt §13)
