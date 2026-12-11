@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "717764187036",
+    "project_id": "foresight-tn-prod",
+    "storage_bucket": "foresight-tn-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:717764187036:android:f7c7f04f1d1e54ee62ee59",
+        "android_client_info": {
+          "package_name": "com.technamah.foresight"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBAB8wYconvr4vLOfsqSxyZ0uQQNM0Qec"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
