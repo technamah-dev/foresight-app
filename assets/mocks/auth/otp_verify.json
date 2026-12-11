@@ -1,0 +1,6 @@
+{
+  "accessToken": "mock-access-token-1",
+  "refreshToken": "mock-refresh-token-1",
+  "expiresIn": 900,
+  "isNewUser": true
+}

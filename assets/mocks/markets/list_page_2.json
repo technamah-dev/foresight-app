@@ -1,0 +1,28 @@
+{
+  "markets": [
+    {
+      "ticker": "SAMPLE-NYC-SNOW-27JAN",
+      "eventTicker": "SAMPLE-NYC-SNOW-27JAN",
+      "seriesTicker": "SAMPLE-NYC-SNOW",
+      "category": "weather",
+      "title": "[Sample] Will New York City get 6 inches of snow in January?",
+      "subtitle": "[Sample] Sample monthly snowfall total, January 2027",
+      "status": "open",
+      "yesBid": "0.63",
+      "yesAsk": "0.66",
+      "noBid": "0.34",
+      "noAsk": "0.37",
+      "lastPrice": "0.65",
+      "volume": 2980,
+      "openInterest": 1460,
+      "openTime": "2026-12-10T12:00:00Z",
+      "closeTime": "2027-01-31T23:59:00Z",
+      "expirationTime": "2027-02-01T15:00:00Z",
+      "rulesPrimary": "[Sample rules] Resolves Yes if the sample snowfall total for January reaches 6 inches.",
+      "rulesSecondary": "[Sample rules] Sample text only. The real rules come from the market data provider.",
+      "resolutionSource": "[Sample] Sample weather station report",
+      "canCloseEarly": true
+    }
+  ],
+  "cursor": null
+}

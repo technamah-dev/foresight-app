@@ -1,0 +1,610 @@
+// The fixtures are the app's expectation of the backend (build spec 7 and
+// Sprint 1 spec 4.3.5). This test pins their shapes and keeps them obviously
+// sample data.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/core/security/redactor.dart';
+import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/data/datasources/mock/fixture_loader.dart';
+
+typedef _Json = Map<String, Object?>;
+
+const _tickers = <String>[
+  'SAMPLE-CPI-27JAN',
+  'SAMPLE-BTC-27JAN-100K',
+  'SAMPLE-FILM-27-BESTPIC',
+  'SAMPLE-NYC-SNOW-27JAN',
+];
+
+const _marketFields = <String>{
+  'ticker',
+  'eventTicker',
+  'seriesTicker',
+  'category',
+  'title',
+  'subtitle',
+  'status',
+  'yesBid',
+  'yesAsk',
+  'noBid',
+  'noAsk',
+  'lastPrice',
+  'volume',
+  'openInterest',
+  'openTime',
+  'closeTime',
+  'expirationTime',
+  'rulesPrimary',
+  'rulesSecondary',
+  'resolutionSource',
+  'canCloseEarly',
+};
+
+final RegExp _decimal = RegExp(r'^-?\d+\.\d{2}$');
+final RegExp _timestamp = RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$');
+final RegExp _lowerSnake = RegExp(r'^[a-z]+(?:_[a-z0-9]+)*$');
+final RegExp _camelCase = RegExp(r'^[a-z][a-zA-Z0-9]*$');
+final RegExp _email = RegExp(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+');
+
+_Json _read(String relativePath) =>
+    jsonDecode(File('${FixtureLoader.root}/$relativePath').readAsStringSync())
+        as _Json;
+
+List<_Json> _list(Object? value, String field) {
+  expect(value, isA<List<Object?>>(), reason: field);
+  return <_Json>[for (final item in value! as List<Object?>) item! as _Json];
+}
+
+void _hasKeys(_Json json, Set<String> keys, String where) =>
+    expect(json.keys.toSet(), keys, reason: where);
+
+/// A decimal string with two places, in cents.
+int _cents(Object? value, String field) {
+  expect(value, isA<String>(), reason: field);
+  final text = value! as String;
+  expect(_decimal.hasMatch(text), isTrue, reason: '$field: $text');
+  final cents = int.parse(text.replaceAll('-', '').replaceAll('.', ''));
+  return text.startsWith('-') ? -cents : cents;
+}
+
+/// A contract price, 0.01 to 0.99, in cents.
+int _price(Object? value, String field) {
+  final cents = _cents(value, field);
+  expect(cents, inInclusiveRange(1, 99), reason: field);
+  return cents;
+}
+
+DateTime _time(Object? value, String field) {
+  expect(value, isA<String>(), reason: field);
+  expect(
+    _timestamp.hasMatch(value! as String),
+    isTrue,
+    reason: '$field: $value',
+  );
+  return DateTime.parse(value as String);
+}
+
+int _count(Object? value, String field, {int min = 0}) {
+  expect(value, isA<int>(), reason: field);
+  expect(value! as int, greaterThanOrEqualTo(min), reason: field);
+  return value as int;
+}
+
+void _checkMarket(_Json market, {required bool detail}) {
+  final where = '${market['ticker']}';
+  _hasKeys(market, <String>{
+    ..._marketFields,
+    if (detail) 'previousYesPrice',
+  }, where);
+  for (final key in <String>['ticker', 'eventTicker', 'seriesTicker']) {
+    expect(market[key], isA<String>(), reason: '$where $key');
+    expect(market[key]! as String, startsWith('SAMPLE-'), reason: where);
+  }
+  expect(
+    market['category'],
+    isIn(<String>['economy', 'crypto', 'culture', 'weather']),
+  );
+  expect(market['status'], isIn(<String>['open', 'closed', 'settled']));
+  expect(market['title'], isA<String>());
+  expect(market['title']! as String, startsWith('[Sample] '));
+  expect(market['subtitle'], isA<String>());
+
+  final yesBid = _price(market['yesBid'], '$where yesBid');
+  final yesAsk = _price(market['yesAsk'], '$where yesAsk');
+  final noBid = _price(market['noBid'], '$where noBid');
+  final noAsk = _price(market['noAsk'], '$where noAsk');
+  _price(market['lastPrice'], '$where lastPrice');
+  // The book has bids only: each ask is the other side's bid.
+  expect(yesAsk, 100 - noBid, reason: '$where yesAsk = 1 - noBid');
+  expect(noAsk, 100 - yesBid, reason: '$where noAsk = 1 - yesBid');
+  expect(yesBid, lessThanOrEqualTo(yesAsk), reason: where);
+
+  _count(market['volume'], '$where volume');
+  _count(market['openInterest'], '$where openInterest');
+
+  final open = _time(market['openTime'], '$where openTime');
+  final close = _time(market['closeTime'], '$where closeTime');
+  final expiration = _time(market['expirationTime'], '$where expirationTime');
+  expect(open.isBefore(close), isTrue, reason: '$where open < close');
+  expect(close.isAfter(expiration), isFalse, reason: '$where close <= exp');
+
+  expect(market['rulesPrimary']! as String, startsWith('[Sample rules] '));
+  expect(market['rulesSecondary'], isA<String>());
+  expect(market['resolutionSource']! as String, startsWith('[Sample] '));
+  expect(market['canCloseEarly'], isA<bool>());
+  if (detail) _price(market['previousYesPrice'], '$where previousYesPrice');
+}
+
+/// Every (key, value) pair at any depth. Scalars inside a list carry the
+/// list's key.
+Iterable<(String, Object?)> _pairs(Object? json, [String key = '']) sync* {
+  switch (json) {
+    case final Map<String, Object?> map:
+      for (final MapEntry(key: name, :value) in map.entries) {
+        yield (name, value);
+        yield* _pairs(value, name);
+      }
+    case final List<Object?> list:
+      for (final item in list) {
+        if (item is! Map && item is! List) yield (key, item);
+        yield* _pairs(item, key);
+      }
+  }
+}
+
+Map<String, _Json> _allFixtures() => <String, _Json>{
+  for (final entity in Directory(FixtureLoader.root).listSync(recursive: true))
+    if (entity is File && entity.path.endsWith('.json'))
+      entity.path: jsonDecode(entity.readAsStringSync()) as _Json,
+};
+
+void main() {
+  group('auth', () {
+    test('OTP request', () {
+      expect(_read('auth/otp_request.json'), <String, Object?>{
+        'resendAfterSeconds': 30,
+      });
+    });
+
+    test('OTP verify and refresh parse as session tokens', () {
+      final receivedAt = DateTime.utc(2026, 12, 11, 9);
+      final cases = <String, (String, String)>{
+        'auth/otp_verify.json': ('mock-access-token-1', 'mock-refresh-token-1'),
+        'auth/refresh.json': ('mock-access-token-2', 'mock-refresh-token-2'),
+      };
+
+      for (final MapEntry(key: file, value: (access, refresh))
+          in cases.entries) {
+        final tokens = AuthTokens.fromJson(_read(file), receivedAt: receivedAt);
+
+        expect(tokens.accessToken, access, reason: file);
+        expect(tokens.refreshToken, refresh, reason: file);
+        expect(
+          tokens.accessTokenExpiresAt,
+          receivedAt.add(const Duration(seconds: 900)),
+        );
+      }
+      expect(_read('auth/otp_verify.json')['isNewUser'], isTrue);
+      expect(_read('auth/refresh.json').containsKey('isNewUser'), isFalse);
+    });
+  });
+
+  test('account', () {
+    expect(_read('account/me.json'), <String, Object?>{
+      'id': 'usr_sample_1',
+      'displayName': 'Sample Trader',
+      'email': 'sample.trader@example.com',
+      'phone': null,
+      'region': 'IN',
+      'isPro': false,
+      'disclosures': <String, Object?>{
+        'currentVersion': '[TODO: legal version]',
+        'acceptedVersion': null,
+        'acceptedAt': null,
+      },
+      'createdAt': '2026-12-01T09:00:00Z',
+    });
+  });
+
+  test('config keeps real money off and has no Pro products', () {
+    expect(_read('config/config.json'), <String, Object?>{
+      'featureFlags': <String, Object?>{'realMoneyTrading': false},
+      'minAppVersion': '0.1.0',
+      'attributionText': '[TODO: market data attribution copy]',
+      'proProductIds': <Object?>[],
+    });
+  });
+
+  test('eligibility allows practice only', () {
+    expect(_read('eligibility/check.json'), <String, Object?>{
+      'practiceAllowed': true,
+      'realMoneyAllowed': false,
+      'region': 'IN',
+      'reasons': <Object?>['real_money_not_available_in_region'],
+    });
+  });
+
+  group('markets', () {
+    final page1 = _read('markets/list.json');
+    final page2 = _read('markets/list_page_2.json');
+    // Read while the group is declared, so no expect() here.
+    final listed = <_Json>[
+      for (final page in <_Json>[page1, page2])
+        for (final market in page['markets']! as List<Object?>)
+          market! as _Json,
+    ];
+
+    test('two pages: three markets, then the last one', () {
+      _hasKeys(page1, <String>{'markets', 'cursor'}, 'page 1');
+      _hasKeys(page2, <String>{'markets', 'cursor'}, 'page 2');
+      expect(_list(page1['markets'], 'page 1'), hasLength(3));
+      expect(page1['cursor'], 'page_2');
+      expect(_list(page2['markets'], 'page 2'), hasLength(1));
+      expect(page2['cursor'], isNull);
+    });
+
+    test('exactly the four sample tickers, one per category', () {
+      expect(listed.map((market) => market['ticker']), _tickers);
+      expect(listed.map((market) => market['category']).toSet(), <String>{
+        'economy',
+        'crypto',
+        'culture',
+        'weather',
+      });
+    });
+
+    test('every listed market has every field, type and invariant', () {
+      for (final market in listed) {
+        _checkMarket(market, detail: false);
+      }
+    });
+
+    test('each detail is its list entry plus previousYesPrice', () {
+      for (final market in listed) {
+        final detail = _read('markets/detail/${market['ticker']}.json');
+
+        _checkMarket(detail, detail: true);
+        expect(
+          <String, Object?>{...detail}..remove('previousYesPrice'),
+          market,
+          reason: '${market['ticker']}',
+        );
+      }
+    });
+
+    test('orderbook: bids only, best first, matching its market', () {
+      final book = _read('markets/orderbook.json');
+      _hasKeys(book, <String>{'ticker', 'yes', 'no'}, 'orderbook');
+      final market = _read('markets/detail/${book['ticker']}.json');
+
+      for (final side in <String>['yes', 'no']) {
+        final levels = _list(book[side], side);
+        expect(levels, isNotEmpty);
+        var previous = 100;
+        for (final level in levels) {
+          _hasKeys(level, <String>{'price', 'quantity'}, side);
+          final price = _price(level['price'], '$side price');
+          _count(level['quantity'], '$side quantity', min: 1);
+          expect(price, lessThan(previous), reason: '$side sorted');
+          previous = price;
+        }
+        expect(
+          levels.first['price'],
+          market[side == 'yes' ? 'yesBid' : 'noBid'],
+          reason: '$side best bid',
+        );
+      }
+    });
+
+    test('candles: a day of them, in order, each within its range', () {
+      final chart = _read('markets/candles.json');
+      _hasKeys(chart, <String>{'ticker', 'range', 'candles'}, 'candles');
+      expect(chart['ticker']! as String, startsWith('SAMPLE-'));
+      expect(chart['range'], '1d');
+      final candles = _list(chart['candles'], 'candles');
+      expect(candles.length, greaterThanOrEqualTo(24));
+
+      DateTime? previous;
+      for (final (index, candle) in candles.indexed) {
+        final where = 'candle $index';
+        _hasKeys(candle, <String>{
+          'start',
+          'open',
+          'high',
+          'low',
+          'close',
+          'volume',
+        }, where);
+        final start = _time(candle['start'], where);
+        if (previous != null) expect(start.isAfter(previous), isTrue);
+        previous = start;
+        final open = _price(candle['open'], '$where open');
+        final high = _price(candle['high'], '$where high');
+        final low = _price(candle['low'], '$where low');
+        final close = _price(candle['close'], '$where close');
+        expect(low, lessThanOrEqualTo(open < close ? open : close));
+        expect(high, greaterThanOrEqualTo(open > close ? open : close));
+        _count(candle['volume'], '$where volume');
+      }
+    });
+  });
+
+  group('practice', () {
+    final position = _read('practice/position.json');
+
+    test('position: cost, value, profit and payout add up', () {
+      _hasKeys(position, <String>{
+        'ticker',
+        'side',
+        'contracts',
+        'averagePrice',
+        'currentPrice',
+        'cost',
+        'marketValue',
+        'unrealizedPnl',
+        'maxPayout',
+        'status',
+        'openedAt',
+      }, 'position');
+      expect(position['side'], isIn(<String>['yes', 'no']));
+      expect(position['status'], 'open');
+      _time(position['openedAt'], 'openedAt');
+      final contracts = _count(position['contracts'], 'contracts', min: 1);
+      final average = _price(position['averagePrice'], 'averagePrice');
+      final current = _price(position['currentPrice'], 'currentPrice');
+      final cost = _cents(position['cost'], 'cost');
+      final value = _cents(position['marketValue'], 'marketValue');
+
+      expect(cost, contracts * average);
+      expect(value, contracts * current);
+      expect(_cents(position['unrealizedPnl'], 'unrealizedPnl'), value - cost);
+      expect(_cents(position['maxPayout'], 'maxPayout'), contracts * 100);
+    });
+
+    test('portfolio: balance, score and the value of its positions', () {
+      final portfolio = _read('practice/portfolio.json');
+      _hasKeys(portfolio, <String>{
+        'balance',
+        'unit',
+        'openPositionsValue',
+        'forecastScore',
+        'positions',
+      }, 'portfolio');
+      expect(_cents(portfolio['balance'], 'balance'), 1000000);
+      expect(portfolio['unit'], 'practice_points');
+
+      final score = portfolio['forecastScore']! as _Json;
+      _hasKeys(score, <String>{'brier', 'resolvedCount'}, 'forecastScore');
+      expect(_cents(score['brier'], 'brier'), inInclusiveRange(0, 100));
+      _count(score['resolvedCount'], 'resolvedCount');
+
+      final positions = _list(portfolio['positions'], 'positions');
+      expect(positions, <_Json>[position]);
+      expect(
+        _cents(portfolio['openPositionsValue'], 'openPositionsValue'),
+        positions.fold<int>(
+          0,
+          (sum, item) => sum + _cents(item['marketValue'], 'marketValue'),
+        ),
+      );
+    });
+
+    test('order filled: cost, payout and loss add up; no fee', () {
+      final order = _read('practice/order_filled.json');
+      _hasKeys(order, <String>{
+        'orderId',
+        'status',
+        'ticker',
+        'side',
+        'contracts',
+        'averagePrice',
+        'cost',
+        'fee',
+        'maxPayout',
+        'maxLoss',
+        'filledAt',
+      }, 'order');
+      expect(order['orderId']! as String, startsWith('ord_'));
+      expect(order['status'], 'filled');
+      expect(order['side'], isIn(<String>['yes', 'no']));
+      _time(order['filledAt'], 'filledAt');
+      final contracts = _count(order['contracts'], 'contracts', min: 1);
+      final cost = _cents(order['cost'], 'cost');
+      final fee = _cents(order['fee'], 'fee');
+
+      expect(fee, 0);
+      expect(cost, contracts * _price(order['averagePrice'], 'averagePrice'));
+      expect(_cents(order['maxPayout'], 'maxPayout'), contracts * 100);
+      expect(_cents(order['maxLoss'], 'maxLoss'), cost + fee);
+    });
+
+    test('position closed: proceeds and profit add up; no fee', () {
+      final closed = _read('practice/position_closed.json');
+      _hasKeys(closed, <String>{
+        'ticker',
+        'side',
+        'contracts',
+        'exitPrice',
+        'proceeds',
+        'realizedPnl',
+        'fee',
+        'closedAt',
+      }, 'closed');
+      final contracts = _count(closed['contracts'], 'contracts', min: 1);
+      final proceeds = _cents(closed['proceeds'], 'proceeds');
+      final fee = _cents(closed['fee'], 'fee');
+
+      expect(fee, 0);
+      expect(
+        proceeds,
+        contracts * _price(closed['exitPrice'], 'exitPrice') - fee,
+      );
+      // It closes the sample position.
+      expect(closed['ticker'], position['ticker']);
+      expect(closed['contracts'], position['contracts']);
+      expect(
+        _cents(closed['realizedPnl'], 'realizedPnl'),
+        proceeds - _cents(position['cost'], 'cost'),
+      );
+      expect(
+        _time(
+          closed['closedAt'],
+          'closedAt',
+        ).isAfter(_time(position['openedAt'], 'openedAt')),
+        isTrue,
+      );
+    });
+
+    test('activity: newest first, every type, amounts add up', () {
+      final activity = _read('practice/activity.json');
+      _hasKeys(activity, <String>{'items', 'cursor'}, 'activity');
+      expect(activity['cursor'], isNull);
+      final items = _list(activity['items'], 'items');
+
+      expect(items.map((item) => item['type']).toSet(), <String>{
+        'order_filled',
+        'position_closed',
+        'payout',
+      });
+      DateTime? previous;
+      for (final item in items) {
+        final where = '${item['id']}';
+        _hasKeys(item, <String>{
+          'id',
+          'type',
+          'ticker',
+          'side',
+          'contracts',
+          'price',
+          'amount',
+          'occurredAt',
+        }, where);
+        expect(item['id']! as String, startsWith('act_'));
+        expect(item['side'], isIn(<String>['yes', 'no']));
+        final contracts = _count(item['contracts'], where, min: 1);
+        final price = _cents(item['price'], '$where price');
+        expect(price, inInclusiveRange(1, 100), reason: where);
+        if (item['type'] == 'payout') expect(price, 100, reason: where);
+        final value = contracts * price;
+        expect(
+          _cents(item['amount'], '$where amount'),
+          item['type'] == 'order_filled' ? -value : value,
+          reason: where,
+        );
+        final at = _time(item['occurredAt'], where);
+        if (previous != null) expect(at.isBefore(previous), isTrue);
+        previous = at;
+      }
+    });
+  });
+
+  group('every fixture', () {
+    final fixtures = _allFixtures();
+
+    test('there are nineteen', () {
+      expect(fixtures, hasLength(19));
+    });
+
+    test('keys are camelCase', () {
+      for (final MapEntry(key: file, value: json) in fixtures.entries) {
+        for (final (key, _) in _pairs(json)) {
+          if (key.isEmpty) continue;
+          expect(_camelCase.hasMatch(key), isTrue, reason: '$file: $key');
+        }
+      }
+    });
+
+    test('no floats: prices and amounts are decimal strings', () {
+      for (final MapEntry(key: file, value: json) in fixtures.entries) {
+        for (final (key, value) in _pairs(json)) {
+          if (value is num) expect(value, isA<int>(), reason: '$file: $key');
+        }
+      }
+    });
+
+    test('timestamps are ISO-8601 UTC', () {
+      for (final MapEntry(key: file, value: json) in fixtures.entries) {
+        for (final (key, value) in _pairs(json)) {
+          final isTime =
+              key.endsWith('At') || key.endsWith('Time') || key == 'start';
+          if (isTime && value != null) _time(value, '$file: $key');
+        }
+      }
+    });
+
+    test('enums are lower_snake strings', () {
+      const enums = <String>{
+        'status',
+        'side',
+        'type',
+        'category',
+        'unit',
+        'reasons',
+      };
+      for (final MapEntry(key: file, value: json) in fixtures.entries) {
+        for (final (key, value) in _pairs(json)) {
+          if (!enums.contains(key) || value is List) continue;
+          expect(value, isA<String>(), reason: '$file: $key');
+          expect(
+            _lowerSnake.hasMatch(value! as String),
+            isTrue,
+            reason: '$file: $key = $value',
+          );
+        }
+      }
+    });
+
+    test('obviously sample data: tickers, titles, rules, sources, TODOs', () {
+      const prefixes = <String, String>{
+        'ticker': 'SAMPLE-',
+        'eventTicker': 'SAMPLE-',
+        'seriesTicker': 'SAMPLE-',
+        'title': '[Sample] ',
+        'subtitle': '[Sample] ',
+        'rulesPrimary': '[Sample rules] ',
+        'rulesSecondary': '[Sample rules] ',
+        'resolutionSource': '[Sample] ',
+        'attributionText': '[TODO: ',
+        'currentVersion': '[TODO: ',
+      };
+      for (final MapEntry(key: file, value: json) in fixtures.entries) {
+        for (final (key, value) in _pairs(json)) {
+          final prefix = prefixes[key];
+          if (prefix == null) continue;
+          expect(value, isA<String>(), reason: '$file: $key');
+          expect(value! as String, startsWith(prefix), reason: '$file: $key');
+        }
+      }
+    });
+
+    test('emails only at example.com; no phone-like numbers', () {
+      for (final MapEntry(key: file, value: json) in fixtures.entries) {
+        for (final (key, value) in _pairs(json)) {
+          if (value is! String && value is! num) continue;
+          final text = '$value';
+          for (final email in _email.allMatches(text)) {
+            expect(email[0], endsWith('@example.com'), reason: '$file: $key');
+          }
+          expect(
+            Redactor.phonePattern.hasMatch(text),
+            isFalse,
+            reason: '$file: $key = $text',
+          );
+        }
+      }
+    });
+
+    test('tokens are visibly fake; fees are zero', () {
+      for (final MapEntry(key: file, value: json) in fixtures.entries) {
+        for (final (key, value) in _pairs(json)) {
+          if (key.endsWith('Token')) {
+            expect(value! as String, startsWith('mock-'), reason: file);
+          }
+          if (key == 'fee') expect(value, '0.00', reason: file);
+        }
+      }
+    });
+  });
+}

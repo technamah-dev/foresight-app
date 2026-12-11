@@ -88,7 +88,8 @@ final class RedactingLogInterceptor extends Interceptor {
     if (queryStart < 0) return const <String, String>{};
     try {
       return Uri.splitQueryString(path.substring(queryStart + 1));
-    } on FormatException {
+    } on Object {
+      // A bad escape throws ArgumentError, bad UTF-8 FormatException.
       return const <String, String>{'query': Redactor.mask};
     }
   }

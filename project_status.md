@@ -157,7 +157,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | Piece | State | Where |
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
-| Sprint 1, core and security | **In progress** (A1 to A3 done) | branch `sprint-1-core-security` |
+| Sprint 1, core and security | **In progress** (A1 to A4 done) | branch `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Paused mid-build; not deployed** | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -251,7 +251,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
   - RASP service (freeRASP). It reports "not configured" until the owner accepts its terms (see open questions).
   - Screen protection (FLAG_SECURE on sensitive routes).
   - Biometric lock with relock on resume.
-- [ ] **A4. Finish the "data" owner's files.**
+- [x] **A4. Finish the "data" owner's files.** Done 2026-12-11: `MockApiInterceptor` (last interceptor; answers pass through the real interceptors; nothing leaves the device), the 19 fixtures of spec 4.3.5 with a contract test (fields, types, price and candle invariants, position and order arithmetic, sample-only data, real money off), and tests for the redactor, logger, log interceptor, fixture loader and routes. Fixes: the redactor now masks pairs inside nested JSON objects in free text; a malformed `%` escape in a request path no longer makes the log or mock interceptor throw. Routes gained `pages` (cursor paging) and `substituteQuery` (candles `range`). Coverage: `lib/data` and the logging files 100%.
   - Logger with redaction of tokens, emails, phones and IDs. Never log personal data.
   - Mock data sources and JSON fixtures shaped like build prompt §7, served when `Env.useMockData` is true (the dev flavour).
 - [ ] **A5. Phase 2 wiring.**

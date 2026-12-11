@@ -7,6 +7,8 @@ final class MockRoute {
     this.status = 200,
     this.fixtureForMatch,
     this.substituteTicker = false,
+    this.pages = const <String, String>{},
+    this.substituteQuery = const <String>{},
   });
 
   /// Upper-case HTTP method.
@@ -27,6 +29,14 @@ final class MockRoute {
 
   /// Writes match group 1 (the ticker) into the body's top-level "ticker".
   final bool substituteTicker;
+
+  /// Fixture per `cursor` query value, for paged lists; any other cursor, or
+  /// none, gets [fixture].
+  final Map<String, String> pages;
+
+  /// Query parameters written into the body's top-level keys of the same
+  /// name when the request carries them, e.g. the candles `range`.
+  final Set<String> substituteQuery;
 
   bool matches(String method, String path) =>
       this.method == method.toUpperCase() && pattern.hasMatch(path);
@@ -87,6 +97,7 @@ abstract final class MockRoutes {
       method: 'GET',
       pattern: _path('/markets'),
       fixture: 'markets/list.json',
+      pages: marketPages,
     ),
     MockRoute(
       method: 'GET',
@@ -104,6 +115,7 @@ abstract final class MockRoutes {
       pattern: _path('/markets/$ticker/candles'),
       fixture: 'markets/candles.json',
       substituteTicker: true,
+      substituteQuery: <String>{'range'},
     ),
     MockRoute(
       method: 'POST',

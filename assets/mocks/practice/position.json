@@ -1,0 +1,13 @@
+{
+  "ticker": "SAMPLE-CPI-27JAN",
+  "side": "yes",
+  "contracts": 100,
+  "averagePrice": "0.42",
+  "currentPrice": "0.43",
+  "cost": "42.00",
+  "marketValue": "43.00",
+  "unrealizedPnl": "1.00",
+  "maxPayout": "100.00",
+  "status": "open",
+  "openedAt": "2026-12-09T15:20:00Z"
+}

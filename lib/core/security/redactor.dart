@@ -70,9 +70,10 @@ final class Redactor {
     caseSensitive: false,
   );
 
-  // "key": "value", 'key': 'value', "key": 123.
+  // "key": "value", 'key': 'value', "key": 123, "key": {flat object},
+  // "key": [flat array]. Deeper objects are left to the pairs inside them.
   static final RegExp _quotedKeyValue = RegExp(
-    r'''(["'])([A-Za-z][\w-]*)\1(\s*:\s*)(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^,}\]\s]+)''',
+    r'''(["'])([A-Za-z][\w-]*)\1(\s*:\s*)("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\{[^{}]*\}|\[[^\[\]]*\]|[^,{}\[\]\s]+)''',
   );
 
   // key=value, including inside query strings.
@@ -106,10 +107,7 @@ final class Redactor {
     if (input.isEmpty) return input;
     var out = input.replaceAllMapped(_bearer, (m) => '${m[1]} $mask');
     out = out.replaceAll(_jwt, mask);
-    out = out.replaceAllMapped(_quotedKeyValue, (m) {
-      if (!isSensitiveKey(m[2]!)) return m[0]!;
-      return '${m[1]}${m[2]}${m[1]}${m[3]}"$mask"';
-    });
+    out = _maskQuotedPairs(out);
     out = out.replaceAllMapped(_equalsKeyValue, (m) {
       if (!isSensitiveKey(m[1]!)) return m[0]!;
       return '${m[1]}${m[2]}$mask';
@@ -123,6 +121,16 @@ final class Redactor {
     out = out.replaceAll(_ourIds, mask);
     return out.replaceAll(phonePattern, mask);
   }
+
+  static String _maskQuotedPairs(String text) =>
+      text.replaceAllMapped(_quotedKeyValue, (m) {
+        final pair = '${m[1]}${m[2]}${m[1]}${m[3]}';
+        if (isSensitiveKey(m[2]!)) return '$pair"$mask"';
+        final value = m[4]!;
+        // A flat object or array may hold sensitive pairs of its own.
+        final nested = value.startsWith('{') || value.startsWith('[');
+        return nested ? '$pair${_maskQuotedPairs(value)}' : m[0]!;
+      });
 
   /// Deep copy of decoded JSON with sensitive keys masked and every string
   /// passed through [redact].

@@ -1,0 +1,8 @@
+{
+  "featureFlags": {
+    "realMoneyTrading": false
+  },
+  "minAppVersion": "0.1.0",
+  "attributionText": "[TODO: market data attribution copy]",
+  "proProductIds": []
+}
