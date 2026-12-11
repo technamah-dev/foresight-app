@@ -1,0 +1,21 @@
+# Dependabot version updates. Weekly; minor + patch updates arrive as ONE
+# grouped PR per ecosystem, major updates as individual PRs.
+# (Dependabot also waits 3 days after a release by default: "cooldown".)
+version: 2
+updates:
+  # Dart / Flutter packages (pubspec.yaml + pubspec.lock)
+  - package-ecosystem: "pub"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Asia/Kolkata"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      pub-minor-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

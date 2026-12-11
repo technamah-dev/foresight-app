@@ -1,0 +1,214 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/app/middlewares/eligibility_middleware.dart';
+import 'package:foresight/app/middlewares/feature_flag_middleware.dart';
+import 'package:foresight/app/routes/app_pages.dart';
+import 'package:foresight/app/routes/app_routes.dart';
+import 'package:foresight/app/translations/en_us.dart';
+import 'package:foresight/modules/not_found/not_found_binding.dart';
+import 'package:foresight/modules/not_found/not_found_view.dart';
+import 'package:foresight/modules/placeholder/sprint_placeholder_view.dart';
+import 'package:get/get.dart';
+
+import 'route_table.dart';
+
+/// Every `static const name = '/path';` in the Routes class, read from the
+/// source so a new constant cannot be forgotten here.
+Map<String, String> _routesConstants() {
+  final source = File('lib/app/routes/app_routes.dart').readAsStringSync();
+  return <String, String>{
+    for (final match in RegExp(
+      r"static const (?:String )?(\w+) =\s*'([^']*)';",
+    ).allMatches(source))
+      match.group(1)!: match.group(2)!,
+  };
+}
+
+List<Type> _guardsInRunOrder(GetPage<dynamic> page) {
+  final middlewares = <GetMiddleware>[...?page.middlewares]
+    ..sort((a, b) => (a.priority ?? 0).compareTo(b.priority ?? 0));
+  return [for (final middleware in middlewares) middleware.runtimeType];
+}
+
+// The sprint that replaces each placeholder with the real screen.
+const _sprints = <String, int>{
+  Routes.welcome: 2,
+  Routes.signUp: 2,
+  Routes.otp: 2,
+  Routes.regionCheck: 2,
+  Routes.ageRisk: 2,
+  Routes.home: 3,
+  Routes.markets: 3,
+  Routes.marketDetail: 3,
+  Routes.tradeSheet: 4,
+  Routes.aiBrief: 5,
+  Routes.orderResult: 4,
+  Routes.portfolio: 4,
+  Routes.position: 4,
+  Routes.payout: 4,
+  Routes.activity: 4,
+  Routes.alerts: 5,
+  Routes.pro: 5,
+  Routes.referral: 5,
+  Routes.profile: 5,
+  Routes.limits: 5,
+  Routes.accountDeletion: 2,
+};
+
+void main() {
+  tearDown(Get.reset);
+
+  group('Routes', () {
+    test('the test reads every constant from the source', () {
+      final constants = _routesConstants();
+
+      expect(constants, hasLength(22));
+      expect(constants['home'], Routes.home);
+      expect(constants['notFound'], Routes.notFound);
+      expect(constants.values.toSet(), hasLength(constants.length));
+    });
+
+    test('every constant is in the expected route table, and nothing else', () {
+      expect(expectedGuards.keys.toSet(), _routesConstants().values.toSet());
+    });
+  });
+
+  group('AppPages.buildPages', () {
+    test('every Routes constant except notFound has exactly one page with '
+        'the guards from the spec table', () {
+      final pages = AppPages.buildPages();
+
+      for (final MapEntry(key: constant, value: route)
+          in _routesConstants().entries) {
+        if (route == Routes.notFound) continue;
+        final matches = pages.where((page) => page.name == route).toList();
+
+        expect(matches, hasLength(1), reason: 'Routes.$constant');
+        expect(
+          _guardsInRunOrder(matches.single),
+          expectedGuards[route],
+          reason: 'Routes.$constant',
+        );
+      }
+    });
+
+    test('registers the not-found page once, without guards', () {
+      final matches = AppPages.buildPages()
+          .where((page) => page.name == Routes.notFound)
+          .toList();
+
+      expect(matches, hasLength(1));
+      expect(matches.single.middlewares, isNull);
+    });
+
+    test('has no page outside Routes and no duplicate', () {
+      final names = [for (final page in AppPages.buildPages()) page.name];
+
+      expect(names.toSet(), hasLength(names.length));
+      expect(names.toSet(), _routesConstants().values.toSet());
+    });
+
+    test("has no page named '/', which would swallow unknown routes", () {
+      for (final page in AppPages.buildPages()) {
+        expect(page.name, isNot('/'));
+        expect(page.name, startsWith('/'));
+      }
+    });
+
+    test('gives every guarded page its own growable middleware list', () {
+      final first = AppPages.buildPages();
+      final second = AppPages.buildPages();
+      final lists = [
+        for (final page in [...first, ...second]) ?page.middlewares,
+      ];
+
+      expect(lists, isNotEmpty);
+      for (var i = 0; i < lists.length; i++) {
+        // GetX sorts the list in place on every navigation.
+        expect(
+          () => lists[i]
+            ..sort((a, b) => (a.priority ?? 0).compareTo(b.priority ?? 0))
+            ..add(GetMiddleware())
+            ..removeLast(),
+          returnsNormally,
+        );
+        for (var j = i + 1; j < lists.length; j++) {
+          expect(identical(lists[i], lists[j]), isFalse);
+        }
+      }
+    });
+
+    test('leaves middlewares null on unguarded pages', () {
+      for (final page in AppPages.buildPages()) {
+        if (expectedGuards[page.name]!.isEmpty) {
+          expect(page.middlewares, isNull, reason: page.name);
+        }
+      }
+    });
+
+    test('never gives two guards of one page the same priority', () {
+      for (final page in AppPages.buildPages()) {
+        final priorities = [
+          for (final middleware in page.middlewares ?? <GetMiddleware>[])
+            middleware.priority,
+        ];
+
+        expect(priorities, everyElement(isNotNull), reason: page.name);
+        expect(
+          priorities.toSet(),
+          hasLength(priorities.length),
+          reason: page.name,
+        );
+      }
+    });
+
+    test('registers no Phase 2 route yet', () {
+      for (final page in AppPages.buildPages()) {
+        for (final middleware in page.middlewares ?? <GetMiddleware>[]) {
+          expect(middleware, isNot(isA<EligibilityMiddleware>()));
+          expect(middleware, isNot(isA<FeatureFlagMiddleware>()));
+        }
+      }
+    });
+
+    test('shows a placeholder titled after the route until its sprint', () {
+      final pages = AppPages.buildPages();
+
+      expect(_sprints.keys.toSet(), {
+        for (final page in pages)
+          if (page.name != Routes.notFound) page.name,
+      });
+      final titleKeys = <String>{};
+      for (final page in pages) {
+        if (page.name == Routes.notFound) continue;
+        final view = page.page();
+
+        expect(view, isA<SprintPlaceholderView>(), reason: page.name);
+        view as SprintPlaceholderView;
+        expect(view.sprint, _sprints[page.name], reason: page.name);
+        expect(view.titleKey, endsWith('.title'), reason: page.name);
+        expect(enUs, contains(view.titleKey), reason: page.name);
+        titleKeys.add(view.titleKey);
+      }
+      // One title per route: no copy-pasted key.
+      expect(titleKeys, hasLength(_sprints.length));
+    });
+  });
+
+  group('AppPages.notFound', () {
+    test('is the guard-free not-found screen with its binding', () {
+      final page = AppPages.notFound();
+
+      expect(page.name, Routes.notFound);
+      // GetX never runs redirect() for the unknownRoute page.
+      expect(page.middlewares, isNull);
+      expect(page.binding, isA<NotFoundBinding>());
+      expect(page.page(), isA<NotFoundView>());
+    });
+
+    test('returns a new page on every call', () {
+      expect(identical(AppPages.notFound(), AppPages.notFound()), isFalse);
+    });
+  });
+}

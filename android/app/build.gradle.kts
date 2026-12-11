@@ -36,6 +36,31 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    buildFeatures {
+        // AGP 9 turns resValue() off by default ("contains custom resource values, but the
+        // feature is disabled").
+        resValues = true
+    }
+
+    flavorDimensions += "environment"
+
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Foresight Dev")
+        }
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            resValue("string", "app_name", "Foresight Staging")
+        }
+        create("prod") {
+            dimension = "environment"
+            resValue("string", "app_name", "Foresight")
+        }
+    }
 }
 
 kotlin {

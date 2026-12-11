@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Runs the quick local gate before every push (there is no paid CI).
+# Enable once per clone:  git config core.hooksPath .githooks
+# Skip in an emergency:   git push --no-verify
+set -euo pipefail
+exec "$(git rev-parse --show-toplevel)/tool/check.sh" --quick
