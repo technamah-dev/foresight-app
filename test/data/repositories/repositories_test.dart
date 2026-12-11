@@ -380,6 +380,16 @@ void main() {
       expect(api.calls, hasLength(2));
     });
 
+    test('refresh loads again inside the ten minutes', () async {
+      api.respond = (_) => _config();
+
+      await repository.load();
+      _ok(await repository.load(refresh: true));
+      await repository.load();
+
+      expect(api.calls, hasLength(2));
+    });
+
     test('applies the flags it loads', () async {
       api.respond = (_) => _config(realMoney: true);
 

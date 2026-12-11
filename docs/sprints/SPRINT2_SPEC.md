@@ -19,7 +19,8 @@ None. `intl`, `uuid`, `get`, `mocktail` and `fake_async` already cover this spri
 - **Launch route.** The session keeps server flags in memory only, so after a restart every
   signed-in user would look un-onboarded. A guard-free `/launch` route becomes the initial route.
   `LaunchViewModel` sends signed-out users to Welcome, and asks `OnboardingFlow` where everyone
-  else goes.
+  else goes. A verified sign-in code also goes to Launch, so a fresh sign-in and a restart take
+  the same path.
 - **`OnboardingFlow`** (a use case: it spans the eligibility and account repositories and the
   session) decides the next route and applies the server state to the session:
   1. Eligibility check. Practice not allowed → Region check, which shows the blocked state.
@@ -41,7 +42,14 @@ None. `intl`, `uuid`, `get`, `mocktail` and `fake_async` already cover this spri
   time, because a client clock cannot be trusted.
 - **Account deletion** is reachable from the blocked-region and under-age states now, and from
   Profile in Sprint 5. After `DELETE /me` the app signs out locally (the logout call may fail
-  because the account is gone; sign-out tolerates that).
+  because the account is gone; sign-out tolerates that). Before the call the user ticks "I
+  understand", confirms a dialog, and passes biometrics or the device passcode (build prompt §9);
+  on a device with neither, the dialog is the last check. Server step-up (a fresh one-time code
+  before deletion) moves to Sprint 5 with contact-detail changes, because it needs a backend
+  contract.
+- **Navigation that replaces the stack is not awaited.** GetX completes the future of
+  `offAllNamed` only when the new route is popped, so a view model that awaits it stops there
+  (the "account deleted" message never showed).
 - **iOS first-run marker** (open question 8) waits for iOS work to resume.
 - **Analytics.** `AnalyticsService` with typed events and no personal data. The provider is not
   chosen (`TODO(owner)`), so the implementation only logs event names in debug builds.
@@ -111,7 +119,8 @@ overflowing; practice disclaimer wherever points are mentioned; never suggest a 
   Continue (enabled only when all are valid). Under the minimum age: an inline message and a
   Delete account link. Saves the date of birth, then the consent, then goes Home.
 - **Account deletion:** what is deleted, an "I understand" checkbox, a destructive button with a
-  confirmation dialog; on success sign out, Welcome, and a "your account was deleted" message.
+  confirmation dialog, then biometrics or the device passcode; on success sign out, Welcome, and
+  a "your account was deleted" message.
 
 ## 6. Tests (build prompt §11)
 
@@ -124,6 +133,8 @@ overflowing; practice disclaimer wherever points are mentioned; never suggest a 
 - Flow: the whole onboarding with mock data (Launch → Welcome → Sign up → OTP → Region check →
   Age and risk → Home), and account deletion back to Welcome.
 - `redirect_walk_test.dart` must still pass with the launch route.
+- Every screen is also pumped at 200% text, where an overflow fails the test.
+- Every translation key the code names exists in English (`keys_used_test.dart`).
 - Coverage: at least 80% for view models and repositories (aim for 100%).
 
 ## 7. Open questions
