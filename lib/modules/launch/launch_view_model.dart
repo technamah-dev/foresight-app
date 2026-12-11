@@ -40,13 +40,15 @@ class LaunchViewModel extends GetxController {
 
   Future<void> start() async {
     state.value = const ViewLoading<void>();
+    // Navigation is not awaited: the future of offAllNamed completes only
+    // when the new route is popped.
     if (!_session.isAuthenticated) {
-      await _navigation.offAllNamed(Routes.welcome);
+      unawaited(_navigation.offAllNamed(Routes.welcome));
       return;
     }
     switch (await _flow.next()) {
       case Ok(:final value):
-        await _navigation.offAllNamed(routeFor(value));
+        unawaited(_navigation.offAllNamed(routeFor(value)));
       case Err(:final failure):
         state.value = ViewFailure<void>(failure);
     }
@@ -54,6 +56,6 @@ class LaunchViewModel extends GetxController {
 
   Future<void> signOut() async {
     await _session.signOut();
-    await _navigation.offAllNamed(Routes.welcome);
+    unawaited(_navigation.offAllNamed(Routes.welcome));
   }
 }

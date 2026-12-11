@@ -14,6 +14,7 @@ final class DiskAssetBundle extends CachingAssetBundle {
     if (!file.existsSync()) {
       throw FlutterError('Unable to load asset: "$key".');
     }
-    return ByteData.sublistView(await file.readAsBytes());
+    // Synchronous, so it also completes under a widget test's fake clock.
+    return ByteData.sublistView(file.readAsBytesSync());
   }
 }

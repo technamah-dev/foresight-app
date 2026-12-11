@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
@@ -47,7 +49,8 @@ class AccountDeletionViewModel extends GetxController {
     switch (await _account.deleteAccount()) {
       case Ok():
         _analytics.track(const AccountDeleted());
-        await _navigation.offAllNamed(Routes.welcome);
+        // The future of offAllNamed completes only when Welcome is popped.
+        unawaited(_navigation.offAllNamed(Routes.welcome));
         _dialog.showMessage('account_deletion.done');
       case Err(:final failure):
         state.value = ViewFailure<void>(failure);

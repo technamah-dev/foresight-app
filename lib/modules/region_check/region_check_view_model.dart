@@ -93,6 +93,6 @@ class RegionCheckViewModel extends GetxController {
 
   Future<void> signOut() async {
     await _session.signOut();
-    await _navigation.offAllNamed(Routes.welcome);
+    unawaited(_navigation.offAllNamed(Routes.welcome));
   }
 }
