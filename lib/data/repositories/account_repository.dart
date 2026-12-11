@@ -1,0 +1,21 @@
+import 'package:foresight/core/utils/result.dart';
+import 'package:foresight/data/models/account.dart';
+
+/// The signed-in user's account.
+abstract interface class AccountRepository {
+  /// Kept for a minute; every session change clears it.
+  Future<Result<Account>> me();
+
+  /// Under the region's minimum age is a `ValidationFailure`.
+  Future<Result<void>> setDateOfBirth(DateTime dateOfBirth);
+
+  /// Asks to be told when real-money trading is available.
+  Future<Result<void>> requestRealMoneyNotification();
+
+  /// Records that the user accepted disclosures [version]; the server stamps
+  /// the time.
+  Future<Result<Disclosures>> acceptDisclosures(String version);
+
+  /// Deletes the account on the server, then signs out on this device.
+  Future<Result<void>> deleteAccount();
+}

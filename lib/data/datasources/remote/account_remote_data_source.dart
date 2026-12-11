@@ -1,0 +1,43 @@
+import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/network/api_endpoints.dart';
+import 'package:foresight/data/models/account.dart';
+import 'package:foresight/data/models/json_reader.dart';
+
+/// The signed-in user's account. Throws `AppException` from the client, or
+/// `FormatException` for a bad answer.
+final class AccountRemoteDataSource {
+  const AccountRemoteDataSource(this._api);
+
+  final ApiClient _api;
+
+  Future<Account> me() async =>
+      Account.fromJson(await _api.get(ApiEndpoints.me));
+
+  /// The server checks the minimum age for the user's region and answers 422
+  /// with field `dateOfBirth` when it is not met.
+  Future<void> setDateOfBirth(DateTime dateOfBirth) => _api.patch(
+    ApiEndpoints.me,
+    body: <String, Object?>{'dateOfBirth': _isoDate(dateOfBirth)},
+  );
+
+  Future<void> requestRealMoneyNotification() => _api.patch(
+    ApiEndpoints.me,
+    body: const <String, Object?>{'notifyRealMoney': true},
+  );
+
+  /// Only the version is sent; the server stamps the time.
+  Future<Disclosures> acceptDisclosures(String version) async {
+    final json = await _api.post(
+      ApiEndpoints.consents,
+      body: <String, Object?>{'kind': 'risk_disclosure', 'version': version},
+    );
+    return Disclosures.fromJson(JsonReader.of(json, 'consents')['disclosures']);
+  }
+
+  Future<void> deleteAccount() => _api.delete(ApiEndpoints.me);
+
+  static String _isoDate(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+}
