@@ -85,7 +85,8 @@ final class DefaultAppLockService implements AppLockService {
       // read() never throws by contract; keep the safe defaults if it does.
       _logger.warning('app lock settings unreadable: ${error.runtimeType}');
     }
-    await _sessionEvents?.cancel();
+    // A broadcast subscription stops at once; nothing to wait for.
+    unawaited(_sessionEvents?.cancel());
     _sessionEvents = _session.events.listen((event) {
       if (event == SessionEvent.signedOut || event == SessionEvent.expired) {
         _backgroundedAt = null;
@@ -104,13 +105,15 @@ final class DefaultAppLockService implements AppLockService {
     switch (state) {
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
-        // Keep the first timestamp: hidden is followed by paused.
-        _backgroundedAt ??= _now();
+        // Keep the first timestamp: hidden is followed by paused. A locked
+        // app needs no timer, and the unlock prompt itself can pause the app
+        // (the Android passcode screen is a separate activity).
+        if (!isLocked.value) _backgroundedAt ??= _now();
       case AppLifecycleState.resumed:
         final since = _backgroundedAt;
         _backgroundedAt = null;
         if (since != null && _now().difference(since) >= _timeout) {
-          unawaited(_lockIfAllowed());
+          _lockOnResume();
         }
       case AppLifecycleState.inactive:
       case AppLifecycleState.detached:
@@ -163,12 +166,22 @@ final class DefaultAppLockService implements AppLockService {
     return result;
   }
 
-  Future<void> _lockIfAllowed() async {
-    if (await _canLock()) isLocked.value = true;
+  // Locks at once, before the first frame after resume, so the content never
+  // flashes; then lifts the lock if the device can no longer authenticate.
+  void _lockOnResume() {
+    if (!_enabled || !_session.isAuthenticated) return;
+    isLocked.value = true;
+    unawaited(_unlockIfUnavailable());
   }
 
-  Future<bool> _canLock() async {
-    if (!_enabled || !_session.isAuthenticated) return false;
+  Future<void> _unlockIfUnavailable() async {
+    if (!await _isAvailable()) isLocked.value = false;
+  }
+
+  Future<bool> _canLock() async =>
+      _enabled && _session.isAuthenticated && await _isAvailable();
+
+  Future<bool> _isAvailable() async {
     try {
       return await _biometrics.isAvailable();
     } on Object {
