@@ -157,7 +157,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | Piece | State | Where |
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
-| Sprint 1, core and security | **In progress** (A1 to A5 done) | branch `sprint-1-core-security` |
+| Sprint 1, core and security | **In progress** (A1 to A6 done) | branch `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Paused mid-build; not deployed** | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -257,7 +257,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **A5. Phase 2 wiring.** Done 2026-12-11: `Env` gained pinning, App Check, RASP and the 5-minute app-lock timeout; `DefaultAppStartup` builds every service in the spec's order (Firebase on Android only, so iOS still starts with App Check off); `bootstrap` runs it before `runApp`; `InitialBinding` registers everything permanently (one session under `SessionManager` and `SessionService`); an expired session returns to Welcome; the privacy cover and app lock sit above the navigator; the trade sheet, profile and account deletion block screenshots. In dev the mock interceptor ends both Dio chains, so token refresh is mocked too. README has the Firebase, App Check, RASP, pinning, mock data and app lock sections. 700 tests pass; `lib/app/startup`, bindings, bootstrap, routes and `lib/core/config` are 100% covered.
   - Add the new services to `InitialBinding` and `bootstrap`, including platform-safe `Firebase.initializeApp` (Android only for now; the iOS app must still start).
   - Update the README.
-- [ ] **A6.** `tool/check.sh` passes, and the staging and prod Android debug builds also pass:
+- [x] **A6.** Done 2026-12-11: `tool/check.sh` ended with `All checks passed.` (700 tests; the OSV scan was skipped because `osv-scanner` is not installed), and the staging and prod debug APKs built. No Android phone was connected, so the dev build ran on the Pixel 8 API 36 emulator (Android 16) instead: it starts on the Welcome placeholder, Firebase initializes and there are no Flutter errors. The run on the physical phone is still for the owner. The iOS build's two generated `Package.resolved` files are committed, as the spec says. `tool/check.sh` passes, and the staging and prod Android debug builds also pass:
   ```bash
   flutter build apk --debug --flavor staging -t lib/main_staging.dart
   flutter build apk --debug --flavor prod -t lib/main_prod.dart
