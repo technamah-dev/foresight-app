@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
@@ -90,16 +89,14 @@ final class PinningConfig {
 /// settings, so pinning happens here. Dio's `validateCertificate` is not
 /// used because it runs after the request has already been sent.
 final class CertificatePinner {
-  /// [context] and [onBadCertificate] exist for tests only (self-signed
+  /// `context` and `onBadCertificate` exist for tests only (self-signed
   /// fixtures); production passes neither, so normal CA and host-name
   /// validation always run before the pin check.
   CertificatePinner(
     this.config, {
-    @visibleForTesting SecurityContext? context,
-    @visibleForTesting
-    bool Function(X509Certificate certificate)? onBadCertificate,
-  }) : _context = context,
-       _onBadCertificate = onBadCertificate;
+    @visibleForTesting this._context,
+    @visibleForTesting this._onBadCertificate,
+  });
 
   final PinningConfig config;
   final SecurityContext? _context;
@@ -107,8 +104,9 @@ final class CertificatePinner {
 
   /// base64(SHA-256(SubjectPublicKeyInfo DER)) of an X.509 DER certificate.
   /// Throws FormatException for malformed DER.
-  static String spkiSha256Base64(Uint8List certificateDer) =>
-      base64.encode(sha256.convert(_subjectPublicKeyInfo(certificateDer)).bytes);
+  static String spkiSha256Base64(Uint8List certificateDer) => base64.encode(
+    sha256.convert(_subjectPublicKeyInfo(certificateDer)).bytes,
+  );
 
   bool matches(Uint8List certificateDer) {
     try {
@@ -193,7 +191,7 @@ final class CertificatePinner {
   }
 
   /// Reads one DER tag-length-value starting at [at], which must end at or
-  /// before [limit]. [start] is where the value starts, [end] where it ends.
+  /// before [limit]. `start` is where the value starts, `end` where it ends.
   static ({int tag, int start, int end}) _readTlv(
     Uint8List der,
     int at,

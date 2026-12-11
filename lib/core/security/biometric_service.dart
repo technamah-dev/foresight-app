@@ -41,10 +41,9 @@ abstract interface class BiometricService {
 final class LocalAuthBiometricService implements BiometricService {
   LocalAuthBiometricService({
     LocalAuthentication? auth,
-    AppLogger logger = const SilentLogger(),
+    this._logger = const SilentLogger(),
     String Function(String key)? translate,
   }) : _auth = auth ?? LocalAuthentication(),
-       _logger = logger,
        _translate = translate ?? _getTranslate;
 
   final LocalAuthentication _auth;

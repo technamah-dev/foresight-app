@@ -70,14 +70,11 @@ final class FirebaseAppCheckGateway implements AppCheckGateway {
 
 final class FirebaseAppCheckService implements AppCheckService {
   FirebaseAppCheckService({
-    AppCheckGateway gateway = const FirebaseAppCheckGateway(),
-    AppLogger logger = const SilentLogger(),
-    bool useDebugProvider = !kReleaseMode,
-    Duration tokenTimeout = const Duration(seconds: 5),
-  }) : _gateway = gateway,
-       _logger = logger,
-       _useDebugProvider = useDebugProvider,
-       _tokenTimeout = tokenTimeout;
+    this._gateway = const FirebaseAppCheckGateway(),
+    this._logger = const SilentLogger(),
+    this._useDebugProvider = !kReleaseMode,
+    this._tokenTimeout = const Duration(seconds: 5),
+  });
 
   final AppCheckGateway _gateway;
   final AppLogger _logger;

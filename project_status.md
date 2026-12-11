@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-11. **Status: paused.** Nothing is running.
+Last updated: 2026-12-11. **Status: Sprint 1 in progress** (resumed by the owner on 2026-12-11).
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -157,7 +157,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | Piece | State | Where |
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
-| Sprint 1, core and security | **Paused mid-build; does not compile yet** | branch `sprint-1-core-security` |
+| Sprint 1, core and security | **In progress** (A1 done: compiles, Sprint 0 tests pass) | branch `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Paused mid-build; not deployed** | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -237,7 +237,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 ## 5. Task list (do the first unchecked one, in order)
 
 ### A. Finish Sprint 1 (branch `sprint-1-core-security`)
-- [ ] **A1. Phase 0 from `docs/sprints/SPRINT1_SPEC.md`:**
+- [x] **A1. Phase 0 from `docs/sprints/SPRINT1_SPEC.md`:** done 2026-12-11. Packages locked at the spec's versions, plugin 4.4.4 applied, keys and `NSFaceIDUsageDescription` added, the ten contract files verified against the spec, and the WIP files' 43 lint infos fixed (private named initializing formals; public parameter names unchanged).
   - Add the packages above with `flutter pub add`.
   - Apply the Google Services Gradle plugin (version per the spec).
   - Add the spec's translation keys.

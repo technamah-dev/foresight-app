@@ -10,12 +10,10 @@ import 'package:foresight/core/services/session_service.dart';
 /// plain [Interceptor]: concurrent 401s share one refresh call.
 final class AuthInterceptor extends Interceptor {
   AuthInterceptor({
-    required TokenProvider tokens,
-    required Dio dio,
-    Duration refreshLeeway = const Duration(seconds: 30),
-  }) : _tokens = tokens,
-       _dio = dio,
-       _refreshLeeway = refreshLeeway;
+    required this._tokens,
+    required this._dio,
+    this._refreshLeeway = const Duration(seconds: 30),
+  });
 
   final TokenProvider _tokens;
   final Dio _dio;

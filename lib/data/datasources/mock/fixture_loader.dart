@@ -12,8 +12,9 @@ final class FixtureLoader {
   /// Folder of every fixture, relative to the project root.
   static const root = 'assets/mocks';
 
-  /// Decoded JSON of assets/mocks/<relativePath>. Throws FlutterError when
-  /// missing, FormatException when not JSON.
+  /// Decoded JSON of `assets/mocks/<relativePath>`. Throws FlutterError when
+  /// missing, FormatException when not JSON, ArgumentError for a path that
+  /// is empty, absolute or leaves `assets/mocks`.
   Future<Object?> loadJson(String relativePath) async {
     if (relativePath.isEmpty ||
         relativePath.startsWith('/') ||

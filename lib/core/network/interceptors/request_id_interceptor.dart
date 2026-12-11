@@ -5,7 +5,7 @@ import 'package:uuid/uuid.dart';
 /// Sets `X-Request-Id` to a fresh UUID v4 unless the request already has one,
 /// so a retried request keeps the id of its first attempt.
 final class RequestIdInterceptor extends Interceptor {
-  RequestIdInterceptor({Uuid uuid = const Uuid()}) : _uuid = uuid;
+  RequestIdInterceptor({this._uuid = const Uuid()});
 
   final Uuid _uuid;
 

@@ -49,28 +49,21 @@ final class RetryPolicy {
 /// (`Env.apiBaseUrl`), through the certificate pinner.
 final class DioFactory {
   DioFactory({
-    required Env env,
-    required CertificatePinner pinner,
-    required AppCheckService appCheck,
-    AppLogger logger = const SilentLogger(),
+    required this._env,
+    required this._pinner,
+    required this._appCheck,
+    this._logger = const SilentLogger(),
 
     /// Appended after the network interceptors in this order:
     /// [RedactingLogInterceptor (debug builds only), MockApiInterceptor (mock
     /// only)].
     List<Interceptor> trailingInterceptors = const <Interceptor>[],
-    @visibleForTesting HttpClientAdapter? adapter,
-    Uuid uuid = const Uuid(),
-    RetryPolicy retryPolicy = const RetryPolicy(),
-  }) : _env = env,
-       _pinner = pinner,
-       _appCheck = appCheck,
-       _logger = logger,
-       _trailingInterceptors = List<Interceptor>.unmodifiable(
+    @visibleForTesting this._adapter,
+    this._uuid = const Uuid(),
+    this._retryPolicy = const RetryPolicy(),
+  }) : _trailingInterceptors = List<Interceptor>.unmodifiable(
          trailingInterceptors,
-       ),
-       _adapter = adapter,
-       _uuid = uuid,
-       _retryPolicy = retryPolicy;
+       );
 
   static const connectTimeout = Duration(seconds: 10);
   static const receiveTimeout = Duration(seconds: 20);
@@ -98,6 +91,8 @@ final class DioFactory {
         connectTimeout: connectTimeout,
         receiveTimeout: receiveTimeout,
         sendTimeout: sendTimeout,
+        // ignore: avoid_redundant_argument_values, spelled out on purpose
+        responseType: ResponseType.json,
         contentType: Headers.jsonContentType,
       ),
     )..httpClientAdapter = _adapter ?? _pinner.createAdapter();

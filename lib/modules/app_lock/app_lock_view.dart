@@ -103,9 +103,7 @@ class _LockScreen extends GetView<AppLockViewModel> {
                         ? null
                         : controller.unlock,
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(
-                        AppSizes.buttonHeight,
-                      ),
+                      minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
                     ),
                     child: Text('app_lock.unlock'.tr),
                   ),

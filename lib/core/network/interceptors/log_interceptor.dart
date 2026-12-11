@@ -9,10 +9,9 @@ import 'package:foresight/core/utils/logger.dart';
 /// Debug builds only: the integrator adds it when `!kReleaseMode`.
 final class RedactingLogInterceptor extends Interceptor {
   RedactingLogInterceptor({
-    required AppLogger logger,
+    required this._logger,
     @visibleForTesting DateTime Function()? now,
-  }) : _logger = logger,
-       _now = now ?? DateTime.now;
+  }) : _now = now ?? DateTime.now;
 
   final AppLogger _logger;
   final DateTime Function() _now;

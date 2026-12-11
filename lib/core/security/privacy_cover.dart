@@ -77,9 +77,8 @@ class _PrivacyCoverState extends State<PrivacyCover> {
               child: Center(
                 child: Text(
                   'app.name'.tr,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: colors.onSurface,
-                  ),
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(color: colors.onSurface),
                 ),
               ),
             ),

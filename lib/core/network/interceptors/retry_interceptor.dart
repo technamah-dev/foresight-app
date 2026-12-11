@@ -13,13 +13,11 @@ import 'package:foresight/core/network/dio_factory.dart';
 /// any request carrying an `Idempotency-Key` header.
 final class RetryInterceptor extends Interceptor {
   RetryInterceptor({
-    required Dio dio,
-    RetryPolicy policy = const RetryPolicy(),
+    required this._dio,
+    this._policy = const RetryPolicy(),
     Future<void> Function(Duration)? delay,
     Random? random,
-  }) : _dio = dio,
-       _policy = policy,
-       _delay = delay ?? Future<void>.delayed,
+  }) : _delay = delay ?? Future<void>.delayed,
        _random = random ?? Random();
 
   static const _idempotentMethods = <String>{

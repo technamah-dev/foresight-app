@@ -97,7 +97,7 @@ final class RaspConfig {
   /// Signing key). TODO(owner): not provided yet.
   final List<String> androidCertificateHashes;
 
-  /// TODO(owner): Apple Team ID, only when iOS is in scope.
+  /// Apple Team ID, only when iOS is in scope. TODO(owner): not provided yet.
   final String? iosTeamId;
   final bool isProd;
 
@@ -150,16 +150,12 @@ final class FreeRaspTalsecGateway implements TalsecGateway {
 
 final class FreeRaspService implements RaspService {
   FreeRaspService({
-    required RaspConfig config,
-    required SecurityEventReporter reporter,
-    TalsecGateway gateway = const FreeRaspTalsecGateway(),
-    AppLogger logger = const SilentLogger(),
+    required this._config,
+    required this._reporter,
+    this._gateway = const FreeRaspTalsecGateway(),
+    this._logger = const SilentLogger(),
     TargetPlatform? platform,
-  }) : _config = config,
-       _reporter = reporter,
-       _gateway = gateway,
-       _logger = logger,
-       _platform = platform ?? defaultTargetPlatform;
+  }) : _platform = platform ?? defaultTargetPlatform;
 
   final RaspConfig _config;
   final SecurityEventReporter _reporter;
@@ -283,8 +279,7 @@ final class NoopRaspService implements RaspService {
 }
 
 final class LoggingSecurityEventReporter implements SecurityEventReporter {
-  const LoggingSecurityEventReporter({AppLogger logger = const SilentLogger()})
-    : _logger = logger;
+  const LoggingSecurityEventReporter({this._logger = const SilentLogger()});
 
   final AppLogger _logger;
 

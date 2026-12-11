@@ -5,6 +5,15 @@ const Map<String, String> enUs = {
   'ai_brief.title': 'AI brief',
   'alerts.title': 'Alerts',
   'app.name': 'Foresight',
+  'app_lock.failed': "We couldn't confirm it's you. Try again.",
+  'app_lock.icon_label': 'App locked',
+  'app_lock.locked_out':
+      'Too many attempts. Unlock your device first, then try again.',
+  'app_lock.message': 'For your security, unlock to continue.',
+  'app_lock.title': 'Foresight is locked',
+  'app_lock.unlock': 'Unlock',
+  'biometric.reason.sensitive_action': "Confirm it's you to continue.",
+  'biometric.reason.unlock_app': 'Unlock Foresight',
   'common.retry': 'Try again',
   'failure.forbidden_region': "This isn't available in your region.",
   'failure.integrity':

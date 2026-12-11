@@ -19,12 +19,10 @@ abstract interface class ScreenProtectionService {
 final class MethodChannelScreenProtectionService
     implements ScreenProtectionService {
   MethodChannelScreenProtectionService({
-    MethodChannel channel = const MethodChannel('foresight/screen_protection'),
-    AppLogger logger = const SilentLogger(),
+    this._channel = const MethodChannel('foresight/screen_protection'),
+    this._logger = const SilentLogger(),
     TargetPlatform? platform,
-  }) : _channel = channel,
-       _logger = logger,
-       _platform = platform ?? defaultTargetPlatform;
+  }) : _platform = platform ?? defaultTargetPlatform;
 
   final MethodChannel _channel;
   final AppLogger _logger;

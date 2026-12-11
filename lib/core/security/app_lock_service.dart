@@ -40,21 +40,17 @@ abstract interface class AppLockService {
 
 final class DefaultAppLockService implements AppLockService {
   DefaultAppLockService({
-    required SessionManager session,
-    required BiometricService biometrics,
-    required SecureStorageService storage,
-    AppLogger logger = const SilentLogger(),
+    required this._session,
+    required this._biometrics,
+    required this._storage,
+    this._logger = const SilentLogger(),
     DateTime Function()? now,
     Duration defaultTimeout = const Duration(minutes: 5),
-    bool listenToLifecycle = true,
-  }) : _session = session,
-       _biometrics = biometrics,
-       _storage = storage,
-       _logger = logger,
-       _now = now ?? DateTime.now,
+    // false in tests, which call handleLifecycle directly.
+    this._listenToLifecycle = true,
+  }) : _now = now ?? DateTime.now,
        _timeout = defaultTimeout,
-       _defaultTimeout = defaultTimeout,
-       _listenToLifecycle = listenToLifecycle;
+       _defaultTimeout = defaultTimeout;
 
   final SessionManager _session;
   final BiometricService _biometrics;

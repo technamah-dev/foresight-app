@@ -43,11 +43,11 @@ typedef LogSink = void Function(LogLevel level, String message);
 /// before it reaches the sink.
 final class RedactingLogger implements AppLogger {
   RedactingLogger({
-    Redactor redactor = const Redactor(),
+    this._redactor = const Redactor(),
     LogLevel? minLevel,
     LogSink? sink,
-  }) : _redactor = redactor,
-       minLevel = minLevel ?? (kReleaseMode ? LogLevel.warning : LogLevel.debug),
+  }) : minLevel =
+           minLevel ?? (kReleaseMode ? LogLevel.warning : LogLevel.debug),
        _sink = sink ?? _developerSink;
 
   final Redactor _redactor;

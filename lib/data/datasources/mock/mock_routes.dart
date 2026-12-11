@@ -72,11 +72,7 @@ abstract final class MockRoutes {
     ),
     MockRoute(method: 'POST', pattern: _path('/auth/logout'), status: 204),
     MockRoute(method: 'POST', pattern: _path('/auth/logout-all'), status: 204),
-    MockRoute(
-      method: 'GET',
-      pattern: _path('/me'),
-      fixture: 'account/me.json',
-    ),
+    MockRoute(method: 'GET', pattern: _path('/me'), fixture: 'account/me.json'),
     MockRoute(
       method: 'GET',
       pattern: _path('/config'),
