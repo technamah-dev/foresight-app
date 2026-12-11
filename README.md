@@ -17,7 +17,7 @@ flavours, theme, routing stubs, translations and CI.
 | Dart | 3.13.4 (ships with Flutter 3.47.5) |
 | Java | 17 |
 | Xcode | 27.2 is the version used for development. The minimum supported Xcode is undecided. |
-| Ruby | macOS system Ruby (`/usr/bin/ruby`) with the `xcodeproj` gem 1.27.0, only for `tool/ios_flavors.rb` |
+| Ruby | macOS system Ruby (`/usr/bin/ruby`) with the `xcodeproj` gem 1.27.0 (`sudo /usr/bin/gem install xcodeproj -v 1.27.0`), only for `tool/ios_flavors.rb` |
 
 Android: Gradle 9.3.1, Android Gradle Plugin 9.1.0, Kotlin 2.4.0, compileSdk 36, targetSdk 36,
 minSdk 24, NDK 28.2.13676358. The SDK levels come from the Flutter Gradle plugin, not from this
