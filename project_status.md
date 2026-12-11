@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 1 in review** (PR #2); the staging backend is deployed; Sprint 2 is next, stacked on Sprint 1.
+Last updated: 2026-12-12. **Status: Sprint 2 in progress** on `sprint-2-onboarding`, stacked on Sprint 1 (in review, PR #2). The staging backend is deployed.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -158,6 +158,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
 | Sprint 1, core and security | **In review**, [PR #2](https://github.com/technamah-dev/foresight-app/pull/2) | branch `sprint-1-core-security` |
+| Sprint 2, onboarding | **In progress**: spec done (`docs/sprints/SPRINT2_SPEC.md`), build next (task list D) | branch `sprint-2-onboarding`, cut from `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Deployed to Cloud Run staging**; market data works, the auth, account and practice endpoints are still 501 stubs | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -285,6 +286,18 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B4.** Done 2026-12-12: the chain and its pins are in section 4.
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
+
+### D. Sprint 2, onboarding (branch `sprint-2-onboarding`; the spec is the contract)
+Work through these in order. Commit and push after each, with `tool/check.sh` passing. Update this list as you go. Owner's standing instruction (2026-12-12): keep going until the app is complete; before a usage limit hits (about 95%), write the state here, commit and push.
+- [x] **D0.** Spec: `docs/sprints/SPRINT2_SPEC.md` (committed 2026-12-12).
+- [ ] **D1.** Core: `Validators`, `DialogService`, `AnalyticsService`, with tests.
+- [ ] **D2.** Data: models, remote data sources, repositories with caches, the new fixture (`account/consents.json`) and the fixture changes, mock routes (`PATCH /me`, `POST /me/consents`, `DELETE /me`); update `fixtures_contract_test.dart`; tests.
+- [ ] **D3.** `OnboardingFlow` and the launch module, which becomes the initial route; keep `redirect_walk_test.dart` passing; tests.
+- [ ] **D4.** Shared widgets (`PrimaryButton`, `PracticeDisclaimer`, `LoadingView`, `ErrorView`, `OtpCodeField`) with golden tests.
+- [ ] **D5.** Welcome, Sign up and OTP modules (binding, view model, view), with view model and widget tests.
+- [ ] **D6.** Region check, Age and risk and Account deletion modules, with tests.
+- [ ] **D7.** Wiring: `InitialBinding`, `TestInitialBinding`, translations, README; the onboarding flow test with mock data.
+- [ ] **D8.** Full `tool/check.sh`, a security review of the sprint, then the PR "Sprint 2: onboarding" with base `sprint-1-core-security`. Update this file.
 
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
