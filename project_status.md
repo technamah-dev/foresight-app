@@ -290,7 +290,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 ### D. Sprint 2, onboarding (branch `sprint-2-onboarding`; the spec is the contract)
 Work through these in order. Commit and push after each, with `tool/check.sh` passing. Update this list as you go. Owner's standing instruction (2026-12-12): keep going until the app is complete; before a usage limit hits (about 95%), write the state here, commit and push.
 - [x] **D0.** Spec: `docs/sprints/SPRINT2_SPEC.md` (committed 2026-12-12).
-- [ ] **D1.** Core: `Validators`, `DialogService`, `AnalyticsService`, with tests.
+- [x] **D1.** Core: `Validators`, `DialogService`, `AnalyticsService`, with tests (commit `b0e67b5`, 20 tests).
 - [ ] **D2.** Data: models, remote data sources, repositories with caches, the new fixture (`account/consents.json`) and the fixture changes, mock routes (`PATCH /me`, `POST /me/consents`, `DELETE /me`); update `fixtures_contract_test.dart`; tests.
 - [ ] **D3.** `OnboardingFlow` and the launch module, which becomes the initial route; keep `redirect_walk_test.dart` passing; tests.
 - [ ] **D4.** Shared widgets (`PrimaryButton`, `PracticeDisclaimer`, `LoadingView`, `ErrorView`, `OtpCodeField`) with golden tests.
