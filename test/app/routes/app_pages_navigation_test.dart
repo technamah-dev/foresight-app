@@ -1,0 +1,337 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/app/middlewares/eligibility_middleware.dart';
+import 'package:foresight/app/middlewares/feature_flag_middleware.dart';
+import 'package:foresight/app/routes/app_pages.dart';
+import 'package:foresight/app/routes/app_routes.dart';
+import 'package:foresight/app/translations/app_translations.dart';
+import 'package:foresight/core/config/feature_flags.dart';
+import 'package:foresight/core/config/flavor.dart';
+import 'package:foresight/core/services/session_service.dart';
+import 'package:get/get.dart';
+
+import '../../helpers/fake_session_service.dart';
+import '../../helpers/test_initial_binding.dart';
+import 'route_table.dart';
+
+const _ticker = 'TEST-TICKER';
+const _hidden = '/test-hidden';
+const _realMoneyOnly = '/test-real-money-only';
+
+String _concrete(String route) => route.replaceAll(':ticker', _ticker);
+
+void main() {
+  late FakeSessionService session;
+  late FeatureFlagService featureFlags;
+
+  // GetX spins forever on a redirect loop, which would hang this file
+  // instead of failing it. Prove there is none before any real navigation.
+  setUpAll(() {
+    final probe = FakeSessionService();
+    Get
+      ..put<SessionService>(probe)
+      ..put<FeatureFlagService>(FeatureFlagService(flavor: Flavor.dev));
+    final pages = AppPages.buildPages();
+    for (final state in allSessionStates()) {
+      useSession(probe, state);
+      for (final page in pages) {
+        walkRedirects(pages, page.name);
+      }
+    }
+    Get.reset();
+  });
+
+  setUp(() {
+    session = FakeSessionService();
+    featureFlags = FeatureFlagService(
+      flavor: Flavor.dev,
+      realMoneyAllowedByBuild: true,
+    );
+  });
+
+  tearDown(Get.reset);
+
+  Future<void> boot(
+    WidgetTester tester, {
+    String initialRoute = Routes.home,
+  }) async {
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: AppTranslations.locale,
+        fallbackLocale: AppTranslations.fallbackLocale,
+        initialBinding: TestInitialBinding(
+          session: session,
+          featureFlags: featureFlags,
+        ),
+        initialRoute: initialRoute,
+        getPages: [
+          ...AppPages.buildPages(),
+          // Stand-ins for the Phase 2 routes that arrive in Sprint 6.
+          GetPage<dynamic>(
+            name: _hidden,
+            page: () => const Text('hidden screen'),
+            middlewares: <GetMiddleware>[
+              FeatureFlagMiddleware(Feature.realMoneyTrading),
+            ],
+          ),
+          GetPage<dynamic>(
+            name: _realMoneyOnly,
+            page: () => const Text('real-money screen'),
+            middlewares: <GetMiddleware>[EligibilityMiddleware()],
+          ),
+        ],
+        unknownRoute: AppPages.notFound(),
+        defaultTransition: Transition.noTransition,
+        transitionDuration: Duration.zero,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> open(WidgetTester tester, String route) async {
+    unawaited(Get.toNamed<Object?>(route));
+    await tester.pumpAndSettle();
+  }
+
+  void onboard({bool pro = false}) {
+    session
+      ..isAuthenticated = true
+      ..hasAcceptedCurrentDisclosures = true
+      ..isPro = pro;
+  }
+
+  Finder title(String text) =>
+      find.descendant(of: find.byType(AppBar), matching: find.text(text));
+
+  group('the initial route (Routes.home)', () {
+    testWidgets('signed out lands on Welcome', (tester) async {
+      await boot(tester);
+
+      expect(title('Welcome'), findsOneWidget);
+      expect(title('Home'), findsNothing);
+      expect(find.text('This screen arrives in Sprint 2.'), findsOneWidget);
+      expect(Get.currentRoute, Routes.welcome);
+      expect(Get.key.currentState!.canPop(), isFalse);
+    });
+
+    testWidgets('signed in without disclosures lands on Age and risk', (
+      tester,
+    ) async {
+      session.isAuthenticated = true;
+
+      await boot(tester);
+
+      expect(title('Age and risk'), findsOneWidget);
+      expect(title('Home'), findsNothing);
+      expect(Get.currentRoute, Routes.ageRisk);
+      expect(Get.key.currentState!.canPop(), isFalse);
+    });
+
+    testWidgets('fully onboarded lands on Home', (tester) async {
+      onboard();
+
+      await boot(tester);
+
+      expect(title('Home'), findsOneWidget);
+      expect(find.text('This screen arrives in Sprint 3.'), findsOneWidget);
+      expect(Get.currentRoute, Routes.home);
+    });
+
+    testWidgets('the guards read the session again on the next navigation', (
+      tester,
+    ) async {
+      await boot(tester);
+      expect(Get.currentRoute, Routes.welcome);
+
+      onboard();
+      unawaited(Get.offAllNamed<Object?>(Routes.home));
+      await tester.pumpAndSettle();
+
+      expect(title('Home'), findsOneWidget);
+      expect(Get.currentRoute, Routes.home);
+    });
+  });
+
+  group('the AI brief', () {
+    final brief = _concrete(Routes.aiBrief);
+
+    testWidgets('a non-Pro user lands on the Pro paywall', (tester) async {
+      onboard();
+      await boot(tester);
+
+      await open(tester, brief);
+
+      expect(title('Foresight Pro'), findsOneWidget);
+      expect(title('AI brief'), findsNothing);
+      expect(Get.currentRoute, Routes.pro);
+      // The paywall sits on top of Home, so Back returns there.
+      expect(Get.previousRoute, Routes.home);
+    });
+
+    testWidgets('a Pro user sees it, with the ticker from the path', (
+      tester,
+    ) async {
+      onboard(pro: true);
+      await boot(tester);
+
+      await open(tester, brief);
+
+      expect(title('AI brief'), findsOneWidget);
+      expect(Get.currentRoute, brief);
+      expect(Get.parameters['ticker'], _ticker);
+    });
+
+    testWidgets('a signed-out Pro deep link lands on Welcome', (tester) async {
+      session.isPro = true;
+
+      await boot(tester, initialRoute: brief);
+
+      expect(title('Welcome'), findsOneWidget);
+      expect(Get.currentRoute, Routes.welcome);
+    });
+  });
+
+  group('market routes that share a prefix', () {
+    testWidgets('resolve to their own screens', (tester) async {
+      onboard(pro: true);
+      await boot(tester);
+
+      for (final (route, heading) in [
+        (Routes.markets, 'Markets'),
+        (Routes.marketDetail, 'Market'),
+        (Routes.tradeSheet, 'Trade'),
+        (Routes.aiBrief, 'AI brief'),
+      ]) {
+        await open(tester, _concrete(route));
+
+        expect(title(heading), findsOneWidget, reason: route);
+        expect(Get.currentRoute, _concrete(route));
+      }
+    });
+  });
+
+  group('an unknown route', () {
+    testWidgets('shows the not-found screen, whose button goes home', (
+      tester,
+    ) async {
+      onboard();
+      await boot(tester);
+
+      await open(tester, '/does-not-exist');
+
+      expect(find.text('Page not found'), findsOneWidget);
+      expect(find.text("We couldn't find that page."), findsOneWidget);
+      expect(Get.currentRoute, Routes.notFound);
+
+      await tester.tap(find.text('Go to home'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Page not found'), findsNothing);
+      expect(title('Home'), findsOneWidget);
+      expect(Get.currentRoute, Routes.home);
+      // Home replaced the stack: Back cannot return to the dead end.
+      expect(Get.key.currentState!.canPop(), isFalse);
+    });
+
+    testWidgets('as the initial route shows the not-found screen too', (
+      tester,
+    ) async {
+      onboard();
+
+      await boot(tester, initialRoute: '/typo');
+
+      expect(find.text('Page not found'), findsOneWidget);
+
+      await tester.tap(find.text('Go to home'));
+      await tester.pumpAndSettle();
+
+      expect(title('Home'), findsOneWidget);
+    });
+
+    testWidgets('sends a signed-out user "home" to Welcome', (tester) async {
+      await boot(tester, initialRoute: '/typo');
+
+      await tester.tap(find.text('Go to home'));
+      await tester.pumpAndSettle();
+
+      expect(title('Welcome'), findsOneWidget);
+      expect(Get.currentRoute, Routes.welcome);
+    });
+
+    testWidgets('Routes.notFound itself opens the same screen', (tester) async {
+      await boot(tester, initialRoute: Routes.notFound);
+
+      expect(find.text('Page not found'), findsOneWidget);
+      expect(Get.currentRoute, Routes.notFound);
+    });
+  });
+
+  group('a route behind FeatureFlagMiddleware', () {
+    testWidgets('shows not-found while the flag is off, never a crash', (
+      tester,
+    ) async {
+      onboard();
+      await boot(tester);
+
+      await open(tester, _hidden);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Page not found'), findsOneWidget);
+      expect(find.text('hidden screen'), findsNothing);
+      expect(Get.currentRoute, Routes.notFound);
+    });
+
+    testWidgets('opens once the flag is on', (tester) async {
+      onboard();
+      featureFlags.remote = const FeatureFlags(realMoneyTrading: true);
+      await boot(tester);
+
+      await open(tester, _hidden);
+
+      expect(find.text('hidden screen'), findsOneWidget);
+      expect(Get.currentRoute, _hidden);
+    });
+  });
+
+  group('a route behind EligibilityMiddleware', () {
+    testWidgets('sends an ineligible user to Home', (tester) async {
+      onboard();
+      await boot(tester, initialRoute: _realMoneyOnly);
+
+      expect(find.text('real-money screen'), findsNothing);
+      expect(title('Home'), findsOneWidget);
+      expect(Get.currentRoute, Routes.home);
+    });
+
+    testWidgets('opens for an eligible user', (tester) async {
+      onboard();
+      session.isRealMoneyEligible = true;
+      await boot(tester, initialRoute: _realMoneyOnly);
+
+      expect(find.text('real-money screen'), findsOneWidget);
+    });
+  });
+
+  testWidgets('GetX lands every route where the redirect walk says, for all '
+      '16 session states', (tester) async {
+    await boot(tester);
+
+    for (final state in allSessionStates()) {
+      useSession(session, state);
+      for (final route in expectedGuards.keys) {
+        unawaited(Get.offAllNamed<Object?>(_concrete(route)));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(
+          Get.currentRoute,
+          _concrete(expectedLanding(route, state)),
+          reason: '$route with ${describeSession(state)}',
+        );
+      }
+    }
+  });
+}

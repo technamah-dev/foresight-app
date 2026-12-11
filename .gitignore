@@ -46,3 +46,26 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secrets and signing material: never commit (build spec section 9, "Supply chain and release")
+.env
+.env.*
+!.env.example
+key.properties
+*.jks
+*.keystore
+*.p12
+*.p8
+
+# Firebase / Google Cloud service-account keys
+*service-account*.json
+*service_account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+
+# Coverage output
+coverage/
+*.lcov
+
+# Claude Code local settings
+.claude/settings.local.json

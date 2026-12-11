@@ -1,0 +1,24 @@
+abstract final class Routes {
+  static const welcome = '/welcome';
+  static const signUp = '/sign-up';
+  static const otp = '/otp';
+  static const regionCheck = '/onboarding/region';
+  static const ageRisk = '/onboarding/age-risk';
+  static const home = '/home';
+  static const markets = '/markets';
+  static const marketDetail = '/markets/:ticker';
+  static const tradeSheet = '/markets/:ticker/trade';
+  static const aiBrief = '/markets/:ticker/brief';
+  static const orderResult = '/order-result';
+  static const portfolio = '/portfolio';
+  static const position = '/positions/:ticker';
+  static const payout = '/payouts/:ticker';
+  static const activity = '/activity';
+  static const alerts = '/alerts';
+  static const pro = '/pro';
+  static const referral = '/invite';
+  static const profile = '/profile';
+  static const limits = '/limits';
+  static const accountDeletion = '/account/delete';
+  static const notFound = '/not-found';
+}

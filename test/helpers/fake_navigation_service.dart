@@ -1,0 +1,27 @@
+import 'package:foresight/core/services/navigation_service.dart';
+
+typedef NavigationCall = ({String method, String? route, Object? arguments});
+
+/// Records calls instead of navigating, so ViewModel tests need no widgets.
+class FakeNavigationService implements NavigationService {
+  final List<NavigationCall> calls = <NavigationCall>[];
+
+  /// Completes the futures returned by [toNamed] and [offAllNamed].
+  Object? result;
+
+  @override
+  Future<Object?> toNamed(String route, {Object? arguments}) =>
+      _record('toNamed', route, arguments);
+
+  @override
+  Future<Object?> offAllNamed(String route, {Object? arguments}) =>
+      _record('offAllNamed', route, arguments);
+
+  @override
+  void back() => calls.add((method: 'back', route: null, arguments: null));
+
+  Future<Object?> _record(String method, String route, Object? arguments) {
+    calls.add((method: method, route: route, arguments: arguments));
+    return Future<Object?>.value(result);
+  }
+}

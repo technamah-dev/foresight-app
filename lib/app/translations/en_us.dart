@@ -1,0 +1,43 @@
+const Map<String, String> enUs = {
+  'account_deletion.title': 'Delete account',
+  'activity.title': 'Activity',
+  'age_risk.title': 'Age and risk',
+  'ai_brief.title': 'AI brief',
+  'alerts.title': 'Alerts',
+  'app.name': 'Foresight',
+  'common.retry': 'Try again',
+  'failure.forbidden_region': "This isn't available in your region.",
+  'failure.integrity':
+      "We couldn't verify this device or app, so some features are "
+      'unavailable.',
+  'failure.network':
+      "You're offline or the connection dropped. Check your connection and "
+      'try again.',
+  'failure.rate_limited':
+      'Too many attempts. Please wait a moment and try again.',
+  'failure.server': 'Something went wrong on our side. Please try again.',
+  'failure.timeout': 'That took too long. Please try again.',
+  'failure.unauthorized': 'Your session has ended. Please sign in again.',
+  'failure.unknown': 'Something went wrong. Please try again.',
+  'failure.validation': 'Please check the details and try again.',
+  'home.title': 'Home',
+  'limits.title': 'Trading limits',
+  'market_detail.title': 'Market',
+  'markets.title': 'Markets',
+  'not_found.body': "We couldn't find that page.",
+  'not_found.go_home': 'Go to home',
+  'not_found.title': 'Page not found',
+  'order_result.title': 'Order filled',
+  'otp.title': 'Verify code',
+  'payout.title': 'Payout',
+  'placeholder.coming_in_sprint': 'This screen arrives in Sprint @sprint.',
+  'portfolio.title': 'Portfolio',
+  'position.title': 'Position',
+  'pro.title': 'Foresight Pro',
+  'profile.title': 'Profile and settings',
+  'referral.title': 'Invite friends',
+  'region_check.title': 'Region check',
+  'sign_up.title': 'Sign up',
+  'trade_sheet.title': 'Trade',
+  'welcome.title': 'Welcome',
+};
