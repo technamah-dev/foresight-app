@@ -157,7 +157,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | Piece | State | Where |
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
-| Sprint 1, core and security | **In progress** (A1 to A4 done) | branch `sprint-1-core-security` |
+| Sprint 1, core and security | **In progress** (A1 to A5 done) | branch `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Paused mid-build; not deployed** | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -254,7 +254,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **A4. Finish the "data" owner's files.** Done 2026-12-11: `MockApiInterceptor` (last interceptor; answers pass through the real interceptors; nothing leaves the device), the 19 fixtures of spec 4.3.5 with a contract test (fields, types, price and candle invariants, position and order arithmetic, sample-only data, real money off), and tests for the redactor, logger, log interceptor, fixture loader and routes. Fixes: the redactor now masks pairs inside nested JSON objects in free text; a malformed `%` escape in a request path no longer makes the log or mock interceptor throw. Routes gained `pages` (cursor paging) and `substituteQuery` (candles `range`). Coverage: `lib/data` and the logging files 100%.
   - Logger with redaction of tokens, emails, phones and IDs. Never log personal data.
   - Mock data sources and JSON fixtures shaped like build prompt §7, served when `Env.useMockData` is true (the dev flavour).
-- [ ] **A5. Phase 2 wiring.**
+- [x] **A5. Phase 2 wiring.** Done 2026-12-11: `Env` gained pinning, App Check, RASP and the 5-minute app-lock timeout; `DefaultAppStartup` builds every service in the spec's order (Firebase on Android only, so iOS still starts with App Check off); `bootstrap` runs it before `runApp`; `InitialBinding` registers everything permanently (one session under `SessionManager` and `SessionService`); an expired session returns to Welcome; the privacy cover and app lock sit above the navigator; the trade sheet, profile and account deletion block screenshots. In dev the mock interceptor ends both Dio chains, so token refresh is mocked too. README has the Firebase, App Check, RASP, pinning, mock data and app lock sections. 700 tests pass; `lib/app/startup`, bindings, bootstrap, routes and `lib/core/config` are 100% covered.
   - Add the new services to `InitialBinding` and `bootstrap`, including platform-safe `Firebase.initializeApp` (Android only for now; the iOS app must still start).
   - Update the README.
 - [ ] **A6.** `tool/check.sh` passes, and the staging and prod Android debug builds also pass:

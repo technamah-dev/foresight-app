@@ -1,29 +1,61 @@
+import 'package:foresight/app/startup/app_services.dart';
+import 'package:foresight/app/startup/session_expiry_listener.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/feature_flags.dart';
+import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/security/app_check_service.dart';
+import 'package:foresight/core/security/app_lock_service.dart';
+import 'package:foresight/core/security/biometric_service.dart';
+import 'package:foresight/core/security/rasp_service.dart';
+import 'package:foresight/core/security/screen_protection_service.dart';
+import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
 /// App-wide services. Everything here is permanent and registered under its
 /// interface type, so tests can swap in a binding that registers fakes.
 class InitialBinding extends Bindings {
-  InitialBinding(this.env);
+  InitialBinding(this.env, this.services);
 
   final Env env;
 
+  /// Built by `AppStartup` before `runApp`.
+  final AppServices services;
+
   @override
   void dependencies() {
+    const navigation = GetNavigationService();
     Get
       ..put<Env>(env, permanent: true)
       ..put<FeatureFlagService>(
         FeatureFlagService(flavor: env.flavor),
         permanent: true,
       )
-      ..put<SessionService>(const SignedOutSessionService(), permanent: true)
-      ..put<NavigationService>(const GetNavigationService(), permanent: true);
-    // TODO(sprint-1): API client, secure storage and the real session.
-    // TODO(sprint-1): RASP and App Check.
-    // TODO(sprint-1): connectivity, analytics and crash reporting.
-    // TODO(sprint-3): realtime service.
+      ..put<AppLogger>(services.logger, permanent: true)
+      ..put<SecureStorageService>(services.storage, permanent: true)
+      // One session under both types: guards read it, repositories sign in.
+      ..put<SessionManager>(services.session, permanent: true)
+      ..put<SessionService>(services.session, permanent: true)
+      ..put<ApiClient>(services.api, permanent: true)
+      ..put<AppCheckService>(services.appCheck, permanent: true)
+      ..put<RaspService>(services.rasp, permanent: true)
+      ..put<ScreenProtectionService>(services.screenProtection, permanent: true)
+      ..put<BiometricService>(services.biometrics, permanent: true)
+      ..put<AppLockService>(services.appLock, permanent: true)
+      ..put<AppLockViewModel>(
+        AppLockViewModel(lock: services.appLock),
+        permanent: true,
+      )
+      ..put<NavigationService>(navigation, permanent: true)
+      ..put<SessionExpiryListener>(
+        SessionExpiryListener(session: services.session, navigation: navigation)
+          ..start(),
+        permanent: true,
+      );
+    // TODO(sprint-3): connectivity and the realtime service.
+    // TODO(owner): analytics and crash reporting, once a sprint is chosen.
   }
 }

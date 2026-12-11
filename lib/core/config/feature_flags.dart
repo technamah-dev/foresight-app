@@ -34,7 +34,8 @@ class FeatureFlagService {
 
   final bool _realMoneyAllowedByBuild;
 
-  // TODO(sprint-1): apply the flags returned by GET /config.
+  // TODO(backend): apply the flags returned by GET /config (out of scope
+  // for Sprint 1; no sprint chosen yet).
   FeatureFlags remote = const FeatureFlags();
 
   bool isEnabled(Feature feature) => switch (feature) {

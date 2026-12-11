@@ -6,8 +6,11 @@ only phase being built, is practice mode: users trade with free practice points 
 value and cannot be bought, sold, transferred or cashed out. Real-money trading is a later phase,
 hidden behind a server feature flag and a compile-time guard, and it is never offered in India.
 
-Status: Sprint 0 (scaffold). There are no product screens yet, only the project structure,
-flavours, theme, routing stubs, translations and the local check script.
+Status: Sprint 1 (core and security). There are no product screens yet. Sprint 0 built the
+project structure, flavours, theme, routing stubs, translations and the local check script.
+Sprint 1 added the API client (interceptors, certificate pinning, token refresh), secure storage,
+the session, App Check, RASP, screen protection, the biometric app lock, the redacting logger and
+the mock API with its fixtures.
 
 ## Requirements
 
@@ -23,7 +26,10 @@ Android: Gradle 9.3.1, Android Gradle Plugin 9.1.0, Kotlin 2.4.0, compileSdk 36,
 minSdk 24, NDK 28.2.13676358. The SDK levels come from the Flutter Gradle plugin, not from this
 repository.
 
-iOS: deployment target 15.0, Swift 5.0. There is no Podfile.
+iOS: deployment target 15.0, Swift 5.0. There is no Podfile: plugins come in through Swift
+Package Manager, and the first iOS build downloads the Firebase SDK, which takes a few minutes.
+
+Packages are listed in `pubspec.yaml`, and `pubspec.lock` pins their exact versions.
 
 ## Flavours
 
@@ -55,9 +61,11 @@ VS Code: `.vscode/launch.json` has one run configuration per flavour.
 Not decided or not set up yet:
 
 - API hosts. `lib/core/config/env.dart` uses placeholder hosts on the reserved `.invalid` domain,
-  and the dev flavour is set to use mock data.
+  and the dev flavour uses mock data.
+- Certificate pins for staging and prod (they need the real hosts).
+- RASP settings: the watcher e-mail and signing-certificate hashes.
+- Firebase on iOS (iOS work is postponed).
 - Release signing. No signed or store build is configured.
-- Firebase projects per flavour.
 - The bundle ids above are placeholders until the app name is final.
 
 ## Checks
@@ -86,28 +94,102 @@ Check each one locally with `tool/check.sh` before merging.
 ## Folder structure
 
 MVVM with GetX. The full target layout is in section 5 of the build spec; this is what exists
-after Sprint 0.
+after Sprint 1.
 
 ```
 lib/
   main_dev.dart, main_staging.dart, main_prod.dart   one entrypoint per flavour
   app/
-    app.dart, bootstrap.dart      GetMaterialApp shell and startup
+    app.dart, bootstrap.dart      GetMaterialApp shell (privacy cover, app lock) and startup
+    startup/                      Firebase, the app-wide services in start order, session expiry
     bindings/                     InitialBinding (app-wide dependencies)
     routes/                       route names and the page table
-    middlewares/                  auth, onboarding, eligibility, feature-flag and Pro route guards
+    middlewares/                  route guards, and screen protection for sensitive pages
     theme/                        colours, typography, spacing, theme
     translations/                 every user-visible string (en_US only)
   core/
     config/                       Flavor, Env, feature flags
-    errors/                       AppFailure
-    services/                     NavigationService, SessionService
-    utils/                        Result, ViewState
+    errors/                       AppFailure, AppException and the error mapper
+    network/                      API client, Dio factory, interceptors, certificate pinning
+    security/                     secure storage, App Check, RASP, screen protection, biometrics,
+                                  app lock, privacy cover, log redaction
+    services/                     NavigationService, the session
+    utils/                        Result, ViewState, logger
+  data/
+    datasources/mock/             mock API interceptor, routes and fixture loader
   modules/                        one folder per screen: binding, view model, view
+    app_lock/                     the lock screen over the whole app
+assets/mocks/                     JSON fixtures, bundled in the dev flavour only
 test/                             mirrors lib/
 tool/ios_flavors.rb               generates the iOS flavours
-docs/                             product context and build spec
+docs/                             product context, build spec, sprint specs
 ```
+
+## Firebase
+
+There is one Firebase project per flavour: `foresight-tn-dev`, `foresight-tn-staging` and
+`foresight-tn-prod`, each with its Android app registered under the flavour's application id.
+Each flavour's `android/app/src/<flavour>/google-services.json` is client configuration, not a
+secret, and is committed. Never commit a service-account key or any other server credential.
+
+iOS has no Firebase app yet (no `GoogleService-Info.plist`), so on iOS Firebase does not start and
+App Check is off. If Firebase fails to start on Android, the app still starts, without App Check.
+
+## App Check
+
+App Check proves to our backend that a request comes from this app on a genuine device. The app
+attaches a token to every request in staging and prod; dev uses mock data and sends none.
+Enforcement happens on our backend, which does not exist yet.
+
+- Debug builds use the debug provider. On first run the Firebase SDK prints a debug secret to
+  logcat. Add it in Firebase Console, App Check, Apps, Manage debug tokens, for the dev and
+  staging apps.
+- Release builds use Play Integrity. Each Android app must be registered for App Check with the
+  SHA-256 of its release signing certificate.
+
+## RASP
+
+Runtime protection uses freeRASP: it detects root, emulators, debuggers, hooking, tampering and
+unofficial installers. It does not start until the watcher e-mail and the signing-certificate
+hashes are set in `Env` (open question Q1); until then it reports `notConfigured`. Once running,
+it sends threat telemetry to Talsec, which belongs in the privacy policy and the Data safety form.
+Detected threats are only logged for now: the warning screen arrives in Sprint 2, and there is no
+backend endpoint to report them to yet.
+
+## Certificate pinning
+
+Staging and prod pin the public key of their API host. A pin is the base64 SHA-256 of the
+server certificate's `SubjectPublicKeyInfo` (the HPKP `pin-sha256` format):
+
+```sh
+openssl s_client -connect HOST:443 -servername HOST </dev/null 2>/dev/null \
+  | openssl x509 -pubkey -noout | openssl pkey -pubin -outform der \
+  | openssl dgst -sha256 -binary | base64
+```
+
+Always ship two pins: the current key and a backup key that is generated in advance and kept
+offline. `PinningConfig` rejects a single pin. To rotate the server key, first release an app
+version whose pins include the new key, and keep the old pin until enough users have that
+version. Pinning switches on by itself as soon as `Env` has a primary and a backup pin for the
+flavour; until then staging and prod are unpinned. Dev uses mock data, so it is never pinned.
+
+## Mock data
+
+The dev flavour answers every API call from the JSON fixtures in `assets/mocks`, after a short
+delay, so nothing leaves the device. The fixtures are bundled in the dev flavour only, so staging
+and prod never ship them. Every fixture is marked as sample data (`SAMPLE-` tickers, `[Sample]`
+titles) and `test/data/datasources/mock/fixtures_contract_test.dart` checks their shapes.
+
+Plain `flutter test` does not bundle flavoured assets, so tests never rely on `rootBundle` alone:
+they read fixtures from disk with `DiskAssetBundle`, or answer the `flutter/assets` channel from
+disk when the code under test uses `rootBundle`.
+
+## App lock and screen protection
+
+- A signed-in user who leaves the app for 5 minutes, or restarts it, must unlock it with
+  biometrics or the device passcode. Devices with neither are never locked.
+- The trade sheet, profile and account deletion pages block screenshots and screen recording on
+  Android. On iOS the app is covered in the app switcher.
 
 ## Rules that do not bend
 

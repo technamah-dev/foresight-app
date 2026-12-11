@@ -1,6 +1,7 @@
 import 'package:foresight/app/middlewares/auth_middleware.dart';
 import 'package:foresight/app/middlewares/onboarding_middleware.dart';
 import 'package:foresight/app/middlewares/pro_middleware.dart';
+import 'package:foresight/app/middlewares/screen_protection_middleware.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/modules/not_found/not_found_binding.dart';
 import 'package:foresight/modules/not_found/not_found_view.dart';
@@ -27,7 +28,12 @@ abstract final class AppPages {
     _page(Routes.home, 'home.title', 3, _onboarded()),
     _page(Routes.markets, 'markets.title', 3, _onboarded()),
     _page(Routes.marketDetail, 'market_detail.title', 3, _onboarded()),
-    _page(Routes.tradeSheet, 'trade_sheet.title', 4, _onboarded()),
+    _page(
+      Routes.tradeSheet,
+      'trade_sheet.title',
+      4,
+      _noScreenshots(_onboarded()),
+    ),
     _page(Routes.aiBrief, 'ai_brief.title', 5, _pro()),
     _page(Routes.orderResult, 'order_result.title', 4, _onboarded()),
     _page(Routes.portfolio, 'portfolio.title', 4, _onboarded()),
@@ -37,12 +43,18 @@ abstract final class AppPages {
     _page(Routes.alerts, 'alerts.title', 5, _onboarded()),
     _page(Routes.pro, 'pro.title', 5, _onboarded()),
     _page(Routes.referral, 'referral.title', 5, _onboarded()),
-    _page(Routes.profile, 'profile.title', 5, _onboarded()),
+    _page(Routes.profile, 'profile.title', 5, _noScreenshots(_onboarded())),
     _page(Routes.limits, 'limits.title', 5, _onboarded()),
-    _page(Routes.accountDeletion, 'account_deletion.title', 2, _signedIn()),
+    _page(
+      Routes.accountDeletion,
+      'account_deletion.title',
+      2,
+      _noScreenshots(_signedIn()),
+    ),
     notFound(),
     // TODO(sprint-6): Phase 2 routes, behind FeatureFlagMiddleware and
-    // EligibilityMiddleware.
+    // EligibilityMiddleware; KYC, deposit and withdraw also behind
+    // ScreenProtectionMiddleware.
   ];
 
   /// Also the `unknownRoute`. Guard-free on purpose: GetX never runs the
@@ -59,6 +71,11 @@ abstract final class AppPages {
     AuthMiddleware(),
     OnboardingMiddleware(),
   ];
+
+  /// Build spec section 9: trade confirmation, personal data and account
+  /// deletion never appear in screenshots, recordings or the app switcher.
+  static List<GetMiddleware> _noScreenshots(List<GetMiddleware> guards) =>
+      <GetMiddleware>[...guards, ScreenProtectionMiddleware()];
 
   static List<GetMiddleware> _pro() => <GetMiddleware>[
     AuthMiddleware(),

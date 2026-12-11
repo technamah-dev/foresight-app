@@ -6,6 +6,9 @@ import 'package:foresight/core/config/flavor.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:get/get.dart';
 
+import '../helpers/fake_app_startup.dart';
+import '../helpers/fake_session_manager.dart';
+
 void main() {
   tearDown(Get.reset);
 
@@ -53,14 +56,20 @@ void main() {
 
   group('bootstrap', () {
     for (final flavor in Flavor.values) {
-      testWidgets('runs the app with the ${flavor.name} environment', (
-        tester,
-      ) async {
-        await bootstrap(flavor);
+      testWidgets('runs the app with the ${flavor.name} environment and the '
+          'services its startup built', (tester) async {
+        final session = FakeSessionManager();
+        addTearDown(session.close);
+        final startup = FakeAppStartup(fakeAppServices(session: session));
+
+        await bootstrap(flavor, startup: startup);
         await tester.pump();
 
         expect(find.byType(ForesightApp), findsOneWidget);
-        expect(Get.find<Env>().flavor, flavor);
+        expect(startup.envs, hasLength(1));
+        expect(startup.envs.single.flavor, flavor);
+        expect(Get.find<Env>(), same(startup.envs.single));
+        expect(Get.find<SessionService>(), same(session));
         expect(Get.find<SessionService>().isAuthenticated, isFalse);
       });
     }

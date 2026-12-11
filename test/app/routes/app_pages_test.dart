@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/middlewares/eligibility_middleware.dart';
 import 'package:foresight/app/middlewares/feature_flag_middleware.dart';
+import 'package:foresight/app/middlewares/screen_protection_middleware.dart';
 import 'package:foresight/app/routes/app_pages.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/translations/en_us.dart';
@@ -25,10 +26,14 @@ Map<String, String> _routesConstants() {
   };
 }
 
+/// The redirecting middlewares; ScreenProtectionMiddleware never redirects.
 List<Type> _guardsInRunOrder(GetPage<dynamic> page) {
   final middlewares = <GetMiddleware>[...?page.middlewares]
     ..sort((a, b) => (a.priority ?? 0).compareTo(b.priority ?? 0));
-  return [for (final middleware in middlewares) middleware.runtimeType];
+  return [
+    for (final middleware in middlewares)
+      if (middleware is! ScreenProtectionMiddleware) middleware.runtimeType,
+  ];
 }
 
 // The sprint that replaces each placeholder with the real screen.
@@ -161,6 +166,24 @@ void main() {
           reason: page.name,
         );
       }
+    });
+
+    test('blocks screenshots on exactly the trade sheet, profile and account '
+        'deletion (build spec section 9)', () {
+      final protected = <String>[
+        for (final page in AppPages.buildPages())
+          for (final middleware in page.middlewares ?? <GetMiddleware>[])
+            if (middleware is ScreenProtectionMiddleware) page.name,
+      ];
+
+      expect(
+        protected,
+        unorderedEquals(<String>[
+          Routes.tradeSheet,
+          Routes.profile,
+          Routes.accountDeletion,
+        ]),
+      );
     });
 
     test('registers no Phase 2 route yet', () {

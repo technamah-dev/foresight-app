@@ -1,14 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/app/startup/session_expiry_listener.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/core/config/flavor.dart';
+import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/security/app_check_service.dart';
+import 'package:foresight/core/security/app_lock_service.dart';
+import 'package:foresight/core/security/biometric_service.dart';
+import 'package:foresight/core/security/rasp_service.dart';
+import 'package:foresight/core/security/screen_protection_service.dart';
+import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
+import 'fake_app_check_service.dart';
+import 'fake_app_lock_service.dart';
+import 'fake_app_startup.dart';
+import 'fake_biometric_service.dart';
 import 'fake_navigation_service.dart';
+import 'fake_rasp_service.dart';
+import 'fake_screen_protection_service.dart';
+import 'fake_secure_storage_service.dart';
+import 'fake_session_manager.dart';
 import 'fake_session_service.dart';
 import 'test_initial_binding.dart';
+import 'unused_api_client.dart';
 
 void main() {
   tearDown(Get.reset);
@@ -65,12 +84,106 @@ void main() {
       );
     });
 
+    test('registers a fake for every InitialBinding type by default', () {
+      TestInitialBinding().dependencies();
+
+      expect(Get.find<SessionManager>(), isA<FakeSessionManager>());
+      expect(Get.find<SessionService>(), same(Get.find<SessionManager>()));
+      expect(Get.find<AppLogger>(), isA<SilentLogger>());
+      expect(Get.find<SecureStorageService>(), isA<FakeSecureStorageService>());
+      expect(Get.find<ApiClient>(), isA<UnusedApiClient>());
+      expect(Get.find<AppCheckService>(), isA<FakeAppCheckService>());
+      expect(Get.find<RaspService>(), isA<FakeRaspService>());
+      expect(
+        Get.find<ScreenProtectionService>(),
+        isA<FakeScreenProtectionService>(),
+      );
+      expect(Get.find<BiometricService>(), isA<FakeBiometricService>());
+      expect(Get.find<AppLockService>(), isA<FakeAppLockService>());
+      expect(
+        Get.find<AppLockViewModel>().isLocked,
+        same(Get.find<AppLockService>().isLocked),
+      );
+      expect(Get.isRegistered<SessionExpiryListener>(), isTrue);
+    });
+
+    test('a plain SessionService fake leaves SessionManager to its own '
+        'fake', () {
+      final session = FakeSessionService();
+      final binding = TestInitialBinding(session: session)..dependencies();
+
+      expect(Get.find<SessionService>(), same(session));
+      expect(Get.find<SessionManager>(), same(binding.sessionManager));
+      expect(binding.sessionManager, isNot(same(session)));
+    });
+
+    test('the expiry listener follows the registered session', () async {
+      final session = FakeSessionManager();
+      final navigation = FakeNavigationService();
+      addTearDown(session.close);
+      TestInitialBinding(
+        session: session,
+        navigation: navigation,
+      ).dependencies();
+
+      session.emit(SessionEvent.expired);
+      await pumpEventQueue();
+
+      expect(navigation.calls.single.route, '/welcome');
+    });
+
     test('registrations are not permanent', () async {
       TestInitialBinding().dependencies();
 
       await Get.deleteAll();
 
       expect(Get.isRegistered<SessionService>(), isFalse);
+      expect(Get.isRegistered<SessionManager>(), isFalse);
+      expect(Get.isRegistered<AppLockViewModel>(), isFalse);
+      expect(Get.isRegistered<SessionExpiryListener>(), isFalse);
+    });
+  });
+
+  group('UnusedApiClient', () {
+    test('every call fails, naming the request', () async {
+      const api = UnusedApiClient();
+      final calls = <String, Future<Object?> Function()>{
+        'GET /a': () => api.get('/a'),
+        'POST /b': () => api.post('/b'),
+        'PUT /c': () => api.put('/c'),
+        'PATCH /d': () => api.patch('/d'),
+        'DELETE /e': () => api.delete('/e'),
+      };
+
+      for (final MapEntry(key: request, value: call) in calls.entries) {
+        await expectLater(
+          call(),
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              'unexpected API call: $request',
+            ),
+          ),
+        );
+      }
+    });
+  });
+
+  group('FakeAppStartup', () {
+    test('returns its services and records each env', () async {
+      final startup = FakeAppStartup();
+      final env = Env.forFlavor(Flavor.prod);
+
+      expect(await startup.start(env), same(startup.services));
+      expect(startup.envs, <Env>[env]);
+    });
+
+    test('fakeAppServices uses the fakes it is given', () {
+      final session = FakeSessionManager();
+
+      expect(fakeAppServices(session: session).session, same(session));
+      expect(fakeAppServices().api, isA<UnusedApiClient>());
     });
   });
 }
