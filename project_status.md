@@ -1,112 +1,334 @@
-# Foresight: project status
+# Foresight: project status and handover
 
-Last updated: 2026-12-11. Work is **paused** at the owner's request. Nothing is running.
+Last updated: 2026-12-11. **Status: paused.** Nothing is running.
 
-## Where things are
+> **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
+> 1. Read this file top to bottom.
+> 2. Do the setup in section 3.
+> 3. Take the **first unchecked task** in section 5 and finish it completely.
+>
+> Follow the rules in section 2 for everything you do. When a task is done, tick it here, update "Last updated", commit and push.
+
+---
+
+## 1. What the project is
+
+**Foresight** is a Flutter app for Android and iOS. Adults use it to follow and trade non-sports event contracts (Economy, Crypto, Culture, Weather), using live market data from Kalshi.
+
+- **Phase 1** (the only phase being built) is **practice mode**. Users trade free practice points that have no cash value.
+- **Phase 2** (real money) is a later phase, hidden behind a backend flag and a compile-time guard. It is never offered in India.
+
+**Owner:** TechNamah. Read the docs below fully before writing code:
+- [`docs/Foresight_Project_Context.md`](docs/Foresight_Project_Context.md): the product, Kalshi facts, design tokens and open questions.
+- [`docs/Foresight_Flutter_Build_Prompt.md`](docs/Foresight_Flutter_Build_Prompt.md): the build spec. It covers architecture, rules, the backend contract (§7), security (§9) and the sprint plan (§13).
+- [`docs/sprints/`](docs/sprints/): the detailed spec for each sprint, with file lists, owners, interfaces and package versions.
+
+**Repositories** (both private, GitHub organisation/user `technamah-dev`):
+
+| Repo | What | Local folder on the owner's Mac |
+| --- | --- | --- |
+| `technamah-dev/foresight-app` | Flutter app (this repo) | `~/TechNamah/Technamah_Products/PolyMarket` |
+| `technamah-dev/foresight-backend` | Backend-for-frontend (BFF), Node.js + TypeScript | `~/TechNamah/Technamah_Products/foresight-backend` |
+
+---
+
+## 2. Rules (all of them apply, always)
+
+### Owner's working rules
+1. **Never pay for anything.**
+   - No GitHub Actions or other paid CI, ever: do not add `.github/workflows`. All checks run locally on the Mac.
+   - Free GitHub features (Dependabot, private repos) are fine.
+   - Cloud costs must stay inside free tiers, with a budget alert. Ask before anything that could cost money.
+2. **Use the terminal for all git and GitHub work.** That means `git pull`, `git push`, and `gh pr create`, `gh pr view`, `gh pr merge` and the rest of `gh`. Never use an app's commit or PR buttons.
+3. **Commit as TechNamah**, not as a personal account. In every clone, run:
+   ```bash
+   git config user.name "TechNamah"
+   git config user.email "329058499+technamah-dev@users.noreply.github.com"
+   ```
+   Commit messages follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `wip:`).
+4. **One sprint at a time, one branch and one PR per sprint.**
+   - Branch `sprint-N-<slug>` from an up-to-date `main`.
+   - Open the PR with `gh pr create`. Its description says what was built, how it was tested (paste the last line of `tool/check.sh`), the decisions made and the open questions.
+   - The owner reviews, then the PR is merged with `gh pr merge --merge`.
+   - Do not start the next sprint before the previous PR is merged.
+5. **Before every push and every PR**, run `tool/check.sh` (full), and it must end with `All checks passed.` The pre-push hook runs `tool/check.sh --quick`. Never use `--no-verify`, except to save deliberately paused work-in-progress, and say so.
+6. **Do not upgrade the Flutter SDK.**
+   - Flutter is pinned to exactly **3.47.5** (Dart 3.13.4) in `pubspec.yaml`.
+   - New packages must resolve on that SDK. Verify with `flutter pub add` and `flutter analyze`.
+7. **iOS is postponed** ("we'll do it later"). Keep the iOS simulator build compiling (it is part of `tool/check.sh`), but add no iOS-only features or Firebase iOS apps, and don't run on iPhone, until the owner says so.
+8. **Stop and ask the owner** when something depends on an open question, a legal text, a price or fee, a Kalshi TSV detail, or anything that costs money. Never guess these.
+9. **Keep this file current.** Update it whenever a task finishes or a decision is made.
+
+### Product rules (from the build prompt §3, non-negotiable)
+1. **No partner secrets in the app.** Kalshi keys and signing live only on the backend. The app talks only to our BFF.
+2. **Never ask users for broker keys** or passwords for Kalshi or any other broker.
+3. **Phase 1 is play money only.**
+   - No buying points, no cash prizes, no cash-out and no sweepstakes.
+   - Show "Practice points have no cash value" wherever points appear.
+4. **The server decides** balances, orders, fills, settlement and region eligibility. The app only displays them.
+5. **No real money in India, ever.** Region is decided server-side.
+6. **Kalshi data is display-only.**
+   - No export, download or redistribution, and no changes to prices.
+   - Show attribution if the licence needs it.
+   - Always show each market's rules and resolution source.
+7. **Store rules.**
+   - Pro, sold through RevenueCat, is the only in-app purchase.
+   - In-app account deletion and an age gate are required, with adults-only ratings in both stores.
+8. **Every Phase 2 path** checks the backend `realMoneyTrading` flag (default false) **and** the compile-time guard (`RealMoneyGuard`).
+9. **Security** requirements in build prompt §9 are acceptance criteria.
+10. **Don't invent** legal text, prices, fees or Kalshi TSV details. Use `[TODO: ...]` placeholders and ask.
+11. **Never commit** secrets, keystores, `.env` files or Firebase/GCP service-account JSON. `google-services.json` is client config and is fine to commit.
+12. **Never suggest a VPN** in copy or code.
+
+### Code rules
+- The architecture is MVVM with GetX, exactly as in build prompt §5: View (`GetView<VM>`) → ViewModel (`GetxController`) → Repository (`Result<T>`) → DataSource, with one `Bindings` per route.
+  - No logic in views.
+  - Every user-visible string is a translation key in `lib/app/translations/en_us.dart`, used with `.tr`. That file's keys stay sorted, and a test checks this.
+  - Widgets read colours from the theme (`Theme.of(context)`, `SemanticColors`), never from `AppColors`.
+- `very_good_analysis` runs with strict modes, and info-level lints fail the build. `dart format` is enforced.
+- Write tests for everything. They mirror `lib/` under `test/`, and the shared fakes live in `test/helpers/`.
+- `lib/main.dart` deliberately does not exist. Always build and run with both `--flavor <f>` and `-t lib/main_<f>.dart`.
+
+---
+
+## 3. Setup on a new machine or account
+
+The machine needs:
+- Flutter **3.47.5** exactly and Dart 3.13.4.
+- Java 17 and the Android SDK (compileSdk 36, minSdk 24).
+- Xcode (any recent version) and the macOS system Ruby `/usr/bin/ruby`, with `sudo /usr/bin/gem install xcodeproj -v 1.27.0`.
+- Node.js 24 for the backend.
+- `gh`, the `firebase` CLI and `gcloud`.
+
+```bash
+# GitHub: sign in as technamah-dev, or as an account invited to both private repos
+gh auth login
+
+# Clone, if the folders don't exist yet
+git clone https://github.com/technamah-dev/foresight-app.git
+git clone https://github.com/technamah-dev/foresight-backend.git
+
+# App repo: identity, pre-push hook, packages
+cd foresight-app
+git config user.name "TechNamah"
+git config user.email "329058499+technamah-dev@users.noreply.github.com"
+git config core.hooksPath .githooks
+flutter pub get
+
+# Backend repo: identity, packages
+cd ../foresight-backend
+git config user.name "TechNamah"
+git config user.email "329058499+technamah-dev@users.noreply.github.com"
+npm ci
+
+# Firebase and Google Cloud: sign in as technamah.dev@gmail.com
+firebase login
+gcloud auth login
+```
+
+Run the app on an Android phone or emulator:
+
+```bash
+flutter run --flavor dev -t lib/main_dev.dart
+```
+
+Checks:
+
+```bash
+tool/check.sh           # app: everything
+tool/check.sh --quick   # app: format, analyze and tests only
+```
+
+The backend also has its own `tool/check.sh`. To turn on the app's vulnerability scan, run `brew install osv-scanner` (free).
+
+**Android signing.** Debug builds use the default debug keystore. If you are on a different Mac, register its debug SHA-1 and SHA-256 on the Firebase dev and staging Android apps:
+
+```bash
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android
+firebase apps:android:sha:create <APP_ID> <SHA> --project foresight-tn-dev
+```
+
+Repeat the second command with `--project foresight-tn-staging`.
+
+---
+
+## 4. Current state
 
 | Piece | State | Where |
 | --- | --- | --- |
-| Sprint 0, scaffold | Done and merged | `main` (PR #1) |
-| Sprint 1, core and security | Paused mid-build, does not compile yet | branch `sprint-1-core-security` |
-| Firebase | Projects created, Android apps registered | Google account `technamah.dev` |
-| Backend (BFF) | Paused mid-build, not deployed | private repo `technamah-dev/foresight-backend`, branch `main` |
-| iOS | Postponed by the owner ("we'll do it later") | n/a |
+| Sprint 0, scaffold | Done, merged | `main`, PR #1 |
+| Sprint 1, core and security | **Paused mid-build; does not compile yet** | branch `sprint-1-core-security` |
+| Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
+| Backend (BFF) | **Paused mid-build; not deployed** | `technamah-dev/foresight-backend`, `main` |
+| iOS | Postponed by the owner | n/a |
 
-Repos (both private): `technamah-dev/foresight-app` (this one) and `technamah-dev/foresight-backend`.
+### Sprint 0 (done)
+- **Flavours** dev, staging and prod:
 
-## Sprint 0 (done)
+  | Flavour | Android application ID | Display name |
+  | --- | --- | --- |
+  | dev | `com.technamah.foresight.dev` | Foresight Dev |
+  | staging | `com.technamah.foresight.staging` | Foresight Staging |
+  | prod | `com.technamah.foresight` | Foresight |
 
-- Flavours dev / staging / prod. Android uses `productFlavors`; iOS uses `tool/ios_flavors.rb`. The entrypoints are `lib/main_<flavor>.dart`, and there is no `lib/main.dart` on purpose.
-- Core types (`Result`, `ViewState`, `AppFailure`), `Env`, feature flags with a compile-time real-money guard, session and navigation services, routing with five middlewares, theme, translations. 233 tests.
-- The app has been checked running on an Android phone (SM G970U, dev flavour).
-- **Checks run locally only:** `tool/check.sh` runs everything, and `tool/check.sh --quick` runs format, analyze and tests. A pre-push hook runs the quick checks (`git config core.hooksPath .githooks`). GitHub Actions was removed: GitHub must cost nothing.
+  Android uses `productFlavors`. iOS schemes are generated by `tool/ios_flavors.rb`, and `--check` detects drift.
+- **Core types:** `Result`, `ViewState`, `AppFailure` (nine cases), `Env.forFlavor`, `FeatureFlagService` with `RealMoneyGuard`, `SessionService`, `NavigationService`, `InitialBinding`, and `bootstrap` with a flavour-mismatch check.
+- **Routing:** every Phase 1 route, with sprint placeholder screens and a not-found screen. The middlewares are Auth, Onboarding, Eligibility, FeatureFlag and Pro. A test proves no redirect loops.
+- **Theme:** tokens from the context doc, plus type and spacing measured from the wireframes. Light theme only, built so a dark theme can be added.
+- **Quality:** en_US translations and 233 tests. Verified running on an Android phone (dev flavour).
 
-## Sprint 1 (paused)
+### Sprint 1 (paused): what exists on `sprint-1-core-security`
+- **Spec:** [`docs/sprints/SPRINT1_SPEC.md`](docs/sprints/SPRINT1_SPEC.md) is complete and binding. It holds:
+  - The phase order: Phase 0 is integrator setup, Phase 1 is three owners in parallel, Phase 2 is wiring and the gate.
+  - Every file with its owner.
+  - Ten shared interface files, to be copied exactly as written.
+  - Package versions and the test plan.
+- **Verified package versions:**
 
-**Spec.** [`docs/sprints/SPRINT1_SPEC.md`](docs/sprints/SPRINT1_SPEC.md) is complete. It holds the file list, owners, interfaces, verified package versions and the test plan. The Sprint 0 spec is next to it.
+  | Package | Version |
+  | --- | --- |
+  | dio | ^5.11.1 |
+  | flutter_secure_storage | ^11.2.0 |
+  | firebase_core | ^5.2.0 |
+  | firebase_app_check | ^0.5.2 |
+  | local_auth | ^3.0.3 |
+  | freerasp | ^9.1.0 |
+  | crypto | ^3.0.8 |
+  | uuid | ^4.7.0 |
+  | fake_async (dev only) | ^1.3.3 |
 
-**Planned packages** (verified to resolve on Flutter 3.47.5):
+  Logging and FLAG_SECURE use small in-house code, not packages.
+- **Partially written, untested:**
+  - Network: `lib/core/network/`, `lib/core/errors/app_exception.dart`, `lib/core/errors/error_mapper.dart`, and changes to `lib/core/services/session_service.dart`.
+  - Device security: `lib/core/security/`, `lib/modules/app_lock/`, `lib/app/middlewares/screen_protection_middleware.dart`, and FLAG_SECURE changes in `MainActivity.kt` and both `styles.xml` files.
+  - Logging and mocks: `lib/core/utils/logger.dart`, `lib/data/`.
+  - Fakes and TLS fixtures in `test/helpers/`.
+  - `android/app/src/{dev,staging,prod}/google-services.json`.
+- **Why it doesn't compile:** Phase 0 never ran. The packages are not in `pubspec.yaml`, and the Google Services Gradle plugin is not applied. `flutter analyze` shows about 120 errors, mostly `package:dio` not found. The 233 Sprint 0 tests still pass.
 
-| Package | Version |
-| --- | --- |
-| dio | ^5.11.1 |
-| flutter_secure_storage | ^11.2.0 |
-| firebase_core | ^5.2.0 |
-| firebase_app_check | ^0.5.2 |
-| local_auth | ^3.0.3 |
-| freerasp | ^9.1.0 |
-| crypto | ^3.0.8 |
-| uuid | ^4.7.0 |
-| fake_async (tests only) | ^1.3.3 |
+### Firebase (done; free Spark plan, owner `technamah.dev@gmail.com`)
 
-**Already written on the branch.** These files are partial and untested:
-- Network: `lib/core/network/`, `lib/core/errors/app_exception.dart`, `error_mapper.dart`, and changes to `session_service.dart`.
-- Device security: `lib/core/security/`, `lib/modules/app_lock/`, `lib/app/middlewares/screen_protection_middleware.dart`, and changes to `MainActivity.kt` and `styles.xml` (FLAG_SECURE).
-- Logging and mocks: `lib/core/utils/logger.dart`, `lib/data/`.
-- Test fakes in `test/helpers/`.
-- Per-flavour `google-services.json` in `android/app/src/{dev,staging,prod}/`.
+| Flavour | Project ID | Project number | Android app ID |
+| --- | --- | --- | --- |
+| dev | `foresight-tn-dev` | 677290994927 | `1:677290994927:android:2b58a833b5daa645b2bf1a` |
+| staging | `foresight-tn-staging` | 585043261391 | `1:585043261391:android:69d5a44e23386dd0ebc4ba` |
+| prod | `foresight-tn-prod` | 717764187036 | `1:717764187036:android:f7c7f04f1d1e54ee62ee59` |
 
-**Why it doesn't compile.** The spec's Phase 0 never ran. That phase is the integrator adding the packages above to `pubspec.yaml` and applying the Google Services Gradle plugin. `flutter analyze` reports about 120 errors, mostly "package:dio not found". The Sprint 0 tests still pass (233).
+The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iOS apps yet, by decision.
 
-**To resume:**
-1. Do Phase 0 from the spec: add the dependencies, apply the Gradle plugin, add the translation keys, and copy the interface files exactly as written.
-2. Finish the three owners' files: network, device and data.
-3. Wire the bindings.
-4. Run `tool/check.sh` until it passes, then review and open the PR.
+### Backend (paused): `technamah-dev/foresight-backend`
+- **Stack:** Node.js 24, TypeScript and vitest, with a Dockerfile for Cloud Run.
+- **Written:**
+  - `/v1/health`.
+  - Markets list, detail, orderbook and candles, proxied from the **Kalshi demo** host `https://external-api.demo.kalshi.co/trade-api/v2` (public endpoints, no keys). Responses are cached and limited by a token bucket.
+  - A WebSocket feed and request signer, off by default (`REALTIME_ENABLED=false`) because Kalshi's socket needs keys.
+  - An App Check verifier in monitor mode.
+  - 501 stubs for auth/OTP, region, points, orders, portfolio and Pro.
+  - Tests and `tool/check.sh`.
+  - `tool/deploy-staging.sh` and `tool/spki-pins.sh`. Neither has been run yet.
+- **Planned hosting:**
+  - Google Cloud Run free tier, GCP project `foresight-tn-bff-staging` (the deploy script's default, **not created yet**), region `us-central1`, service `foresight-bff`.
+  - Run as service account `foresight-bff-run@foresight-tn-bff-staging.iam.gserviceaccount.com`.
+  - Sizing: min 0 and max 2 instances, 1 CPU, 256 MiB, CPU throttling on.
+- **Billing:** the owner approved linking billing account `017517-4E0C3E-BAD535` ("Firebase Payment") with a **budget alert of about $1**. Neither is done yet.
 
-**Open questions from the spec:**
-- **freeRASP setup.** It needs a watcher email and the SHA-256 of every signing key, and its free tier sends threat telemetry to Talsec. Until that's accepted, RASP reports "not configured".
-- **Compromised-device reports.** There's no backend endpoint for them, so they are only logged for now.
-- **Error envelope.** The backend must confirm the assumed shape `{"error":{"code","fields"}}`.
-- **App Check registration.** Debug tokens and the release SHA-256 must be registered in the Firebase console.
-- **iOS Keychain.** It survives an uninstall, so a reinstall can restore an old session. Planned fix in Sprint 2.
-- **Certificate pins.** The staging and prod SPKI pins are needed once the backend has a real host.
+---
 
-## Firebase
+## 5. Task list (do the first unchecked one, in order)
 
-Created on the free Spark plan, owner `technamah.dev`:
+### A. Finish Sprint 1 (branch `sprint-1-core-security`)
+- [ ] **A1. Phase 0 from `docs/sprints/SPRINT1_SPEC.md`:**
+  - Add the packages above with `flutter pub add`.
+  - Apply the Google Services Gradle plugin (version per the spec).
+  - Add the spec's translation keys.
+  - Make sure the ten shared interface files match the spec exactly.
+- [ ] **A2. Finish the "network" owner's files.**
+  - API client (dio) with interceptors: auth header, single-flight token refresh, retry with backoff, and `ErrorMapper` → `AppFailure`.
+  - Configuration-driven certificate pinning. It is enforced for staging and prod once pins exist, and a test proves a wrong certificate is rejected.
+  - Secure storage wrapper, and the real `SessionService` with secure token persistence and refresh.
+- [ ] **A3. Finish the "device" owner's files.**
+  - App Check service: Android only. It is safely disabled on iOS and wherever Firebase is not configured.
+  - RASP service (freeRASP). It reports "not configured" until the owner accepts its terms (see open questions).
+  - Screen protection (FLAG_SECURE on sensitive routes).
+  - Biometric lock with relock on resume.
+- [ ] **A4. Finish the "data" owner's files.**
+  - Logger with redaction of tokens, emails, phones and IDs. Never log personal data.
+  - Mock data sources and JSON fixtures shaped like build prompt §7, served when `Env.useMockData` is true (the dev flavour).
+- [ ] **A5. Phase 2 wiring.**
+  - Add the new services to `InitialBinding` and `bootstrap`, including platform-safe `Firebase.initializeApp` (Android only for now; the iOS app must still start).
+  - Update the README.
+- [ ] **A6.** `tool/check.sh` passes, and the staging and prod Android debug builds also pass:
+  ```bash
+  flutter build apk --debug --flavor staging -t lib/main_staging.dart
+  flutter build apk --debug --flavor prod -t lib/main_prod.dart
+  ```
+  Then run on the Android phone (dev) and check that the app still starts.
+- [ ] **A7.** Independent review against build prompt §3 and §9, then fix the findings and rerun `tool/check.sh`.
+- [ ] **A8.** Commit and push, then open the PR "Sprint 1: core and security" with `gh pr create`. Update this file. Wait for the owner's review.
 
-| Flavour | Project | Android package |
-| --- | --- | --- |
-| dev | `foresight-tn-dev` | `com.technamah.foresight.dev` |
-| staging | `foresight-tn-staging` | `com.technamah.foresight.staging` |
-| prod | `foresight-tn-prod` | `com.technamah.foresight` |
+### B. Backend staging deploy (repo `foresight-backend`; can run in parallel with A)
+- [ ] **B1.** Make `tool/check.sh` pass locally, then commit and push.
+- [ ] **B2.** Create GCP project `foresight-tn-bff-staging`.
+  - Link billing account `017517-4E0C3E-BAD535`.
+  - Create a budget with an alert at about $1. This needs the Cloud Billing Budget API enabled.
+  - Enable the Run, Cloud Build and Artifact Registry APIs.
+  - Create the run service account.
 
-This Mac's debug signing SHA-1 and SHA-256 are registered on dev and staging. No iOS apps yet.
+  This is the only paid-capable resource, and it must stay in the free tier.
+- [ ] **B3.** Run `tool/deploy-staging.sh`. Check that `GET <url>/v1/health` and a markets list return real data from the Kalshi demo.
+- [ ] **B4.** Run `tool/spki-pins.sh` to get the SPKI pins (leaf and intermediate) for the staging host.
+- [ ] **B5.** Put the staging URL in the app's `lib/core/config/env.dart`, for staging and for now also for dev and prod, as the owner said to use staging hosts. Put the pins in the pinning config, keep `useMockData` true for dev, and update the tests. Do this on the Sprint 1 branch if it isn't merged yet, otherwise on a small PR.
+- [ ] **B6.** Update this file with the URL, project and budget.
 
-## Backend (paused)
+### C. Next sprints (only after Sprint 1 is merged; see build prompt §13)
+- [ ] **Sprint 2, onboarding:** Welcome, Sign up, OTP, Region check, Age and risk, consent storage, account deletion. Account deletion needs **sign-in only**.
+- [ ] **Sprint 3, markets:** Home, Markets list, Market detail with chart, a realtime service with throttling.
+- [ ] **Sprint 4, practice trading:** trade sheet, order result, position, portfolio, activity, resolved payout, forecast score.
+- [ ] **Sprint 5, engagement:** alerts with push, AI brief (Pro), Pro paywall with RevenueCat, referral and leaderboard, limits, profile.
+- [ ] **Sprint 6, Phase 2 shells:** behind the flag only. Needs Kalshi TSV details from the owner first.
+- [ ] **Sprint 7, hardening and store prep.**
 
-**Stack.** Node.js and TypeScript in `technamah-dev/foresight-backend`, with a Dockerfile for Cloud Run.
+For each sprint:
+1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.
+2. Build it, then run `tool/check.sh`.
+3. Review it, then open the PR.
 
-**What exists:**
-- `/v1/health`, plus market list, detail, orderbook and candles proxied from Kalshi's **demo** host, with caching and a rate-limit token bucket.
-- A WebSocket feed and a request signer.
-- An App Check verifier.
-- 501 stubs for auth, OTP, region, points, orders, portfolio and Pro.
-- Tests, `tool/check.sh`, and the scripts `tool/deploy-staging.sh` and `tool/spki-pins.sh`. These scripts were never run.
+---
 
-**Not done:**
-- Nothing is deployed.
-- The Cloud Run API is not enabled.
-- **Billing is not linked to `foresight-tn-staging`, and no budget exists yet.** The owner chose the Cloud Run free tier with the existing billing account `017517-4E0C3E-BAD535` and a budget alert of about $1.
+## 6. Decisions already made by the owner
+- **Apple team:** `MYR439P79J` is **not** TechNamah's and has been removed. iOS device and App Store builds need the real team ID later.
+- **API hosts:** use the staging API hosts. Until the backend is deployed, the hosts are placeholders on `.invalid` and dev uses mock data.
+- **Account deletion** needs sign-in only, not onboarding.
+- **CI:** no GitHub Actions. Local `tool/check.sh` plus the pre-push hook. Dependabot (pub only) is allowed.
+- **Commit identity:** TechNamah, with the noreply email above. The baseline commit on `main` was rewritten to this identity.
+- **Backend hosting:** Cloud Run free tier, billing linked, with a budget alert.
+- **iOS** is postponed.
+- **Light theme only** for now. Inter is the font family, falling back to the system font until the font files are added.
+- **Two contrast pairs** under 4.5:1 are kept as given for now and recorded as test exceptions:
+  - "No" `#C2410C` on `#FFEBDD`: 4.48:1.
+  - Muted `#64748B` on `#F1F5F9`: 4.34:1.
+- **No error colour** token exists, so the theme uses the warning pair (`#9A3412` on `#FFF1E8`).
 
-**Next:**
-1. Finish and test locally.
-2. Link billing and create the budget.
-3. Deploy with `tool/deploy-staging.sh`.
-4. Take the staging URL and pins into the app's `lib/core/config/env.dart` and pinning config.
+## 7. Open questions for the owner (ask; don't guess)
+1. TechNamah's Apple team ID (when iOS resumes).
+2. The Inter font files: five static TTFs. See `assets/fonts/README.md`.
+3. Whether to change the two low-contrast colour pairs, or add an error token.
+4. **freeRASP.** It needs a watcher email and the SHA-256 of every signing key (including Play App Signing). Its free tier sends threat telemetry to Talsec. Accept it, or choose another approach?
+5. **Compromised-device reports.** Build prompt §9 asks for them to go to the backend, but §7 has no endpoint for it. Define one?
+6. **Backend error envelope.** Confirm `{"error":{"code","fields"}}` and the codes `region_not_allowed` and `integrity_check_failed`.
+7. **App Check console steps.** Debug tokens for dev and staging, and the release SHA-256 and Play Integrity for release.
+8. **iOS Keychain.** It survives an uninstall, so a reinstall can restore an old session. The proposed fix is a first-run marker, planned for Sprint 2.
+9. **Release signing** (Android keystore and Play App Signing) and the final app name and bundle IDs. The current ones are placeholders.
+10. **Kalshi.** Real API keys and the production move are needed later for the live socket and Phase 2, along with TSV integration details.
 
-## Decisions by the owner
-
-- Apple team `MYR439P79J` is not TechNamah's and has been removed. Device and App Store builds need the real team ID.
-- Use staging API hosts for now. Account deletion needs sign-in only.
-- Commits are authored as **TechNamah** (`329058499+technamah-dev@users.noreply.github.com`).
-- All git and GitHub work happens in the terminal with `git` and `gh`. No paid GitHub features.
-- The backend is hosted on the Cloud Run free tier.
-
-## Still needed from the owner
-
-- TechNamah's Apple team ID, when iOS resumes.
-- The Inter font files (see `assets/fonts/README.md`).
-- **Two colour pairs below 4.5:1 contrast.** Decide whether to adjust "No" `#C2410C` on `#FFEBDD` and muted `#64748B` on `#F1F5F9`.
-- Acceptance of freeRASP's telemetry terms, or a different RASP choice.
+## 8. Useful facts and gotchas
+- **GetX routing:**
+  - A redirect loop hangs the app with no error, so keep `test/app/routes/redirect_walk_test.dart` passing.
+  - `GetPage.middlewares` must be growable lists, never const.
+  - Don't register `/`.
+  - The `unknownRoute` redirect never runs.
+- `Get.toNamed` throws on an unknown extra segment under a parameterised route (for example `/markets/T/extra`). Validate deep links before navigating.
+- `GetNavigationService` needs a mounted `GetMaterialApp`. In ViewModel tests, use `FakeNavigationService`.
+- AGP 9 needs `buildFeatures { resValues = true }` for the flavour app names.
+- `appFlavor` is null under plain `flutter test`.
+- The account's Claude usage limit was hit when about seven agents ran in parallel at high effort. Keep parallel work to four to six agents.
