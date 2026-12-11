@@ -1,0 +1,219 @@
+# Sprint 3 spec: markets
+
+Sprint 3 builds Home, the Markets list, Market detail with its probability chart, and the realtime
+service with throttling (build prompt §13). The branch is `sprint-3-markets`, cut from
+`sprint-2-onboarding`. Its PR targets `sprint-2-onboarding`.
+
+The staging BFF (`technamah-dev/foresight-backend`) already serves market data. **Its responses
+are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtures change.
+
+## 1. Packages
+
+- `web_socket_channel: ^3.0.3` (brings in `web_socket` 1.0.1). It is needed for `IOWebSocketChannel`,
+  which takes request headers and a custom `HttpClient`, so certificate pinning covers the socket.
+- No chart package. The probability chart is a `CustomPainter`: one line, four ranges and a
+  semantics summary, small enough to own. That is one less dependency to vet (build prompt §9,
+  supply chain).
+
+## 2. Decisions
+
+- **Shapes from the BFF** (`src/markets/mapper.ts`). Every field the BFF marks nullable is
+  nullable in the app.
+  - `MarketSummary`: `ticker`, `eventTicker`, `seriesTicker`, `title`, `eventTitle`,
+    `yesSubTitle`, `noSubTitle`, `category`, `status` (`upcoming`, `open`, `closed`, `settled`,
+    `unknown`), `openTime`, `closeTime`, `expectedExpirationTime`, `yesBid`, `yesAsk`, `noBid`,
+    `noAsk`, `lastPrice`, `previousPrice`, `volume`, `volume24h`, `openInterest`, `result`.
+  - `MarketDetail` adds `eventSubtitle`, `rulesPrimary`, `rulesSecondary`, `settlementSources`
+    (`[{name, url}]`), `canCloseEarly`, `latestExpirationTime` and `source`.
+  - The list response is `{markets, nextCursor}`.
+  - Candles are `{ticker, range, periodMinutes, candles: [{ts, priceClose, yesBidClose,
+    yesAskClose, volume, openInterest}]}`, with `range` one of `1D`, `1W`, `1M`, `ALL`.
+  - Unknown `status` values read as `unknown`, so a new server value never breaks parsing.
+- **Exact prices.** Prices arrive as dollar strings such as `"0.41"` or `"0.4100"`. They are parsed
+  exactly into `Price`, an extension type over an `int` of ten-thousandths (0.4100 → 4100) that
+  must lie between 0 and 1. Prices are never doubles. Quantities (`volume`, `openInterest`, the
+  BFF's `_fp` strings) parse exactly too.
+- **Price display.** Prices are drawn as the wireframe shows them. One `PriceFormat` class formats
+  every price, so the unit can change in one place. Phase 1 never shows a currency symbol (open
+  question S3-1). The "chance" figure is the last price as a percentage. With no trade yet, it is
+  the midpoint of the Yes bid and ask.
+- **Market data repository.** `MarketRepository` provides `list(MarketQuery)` → `MarketPage`,
+  `detail(ticker)` and `candles(ticker, CandleRange)`.
+  - Caches: list pages 30 s (by query and cursor), detail 15 s, candles 60 s (by ticker and range).
+  - Every cache is cleared on a session change. `refresh: true` skips the cache.
+  - Dio's default transformer already decodes large bodies off the main isolate (build prompt §8).
+- **404 → `NotFoundFailure`.** It is a new `AppFailure` case with message key `failure.not_found`.
+  Market detail shows it as "market not found", like an invalid ticker.
+- **Home without a discovery endpoint.** The BFF has no curated list yet. Home loads the first page
+  of `GET /markets?status=open`. The pure function `Discover.from(markets)` takes the market with
+  the highest `volume24h` as featured, and the next five as trending (ties keep server order). When
+  the BFF adds curation (open question S3-2), Home switches to it.
+- **Sort waits for the server.** The BFF pages through Kalshi events, so only the server can sort
+  the whole catalogue, and it rejects unknown parameters with 400. The sort menu (most traded,
+  closing soon) appears only when the server flag `marketSort` is on (default off). Only then does
+  the app send `sort`.
+- **Search and filter.**
+  - Search is debounced by 300 ms, trimmed, and needs at least 2 characters (the BFF allows up to
+    64).
+  - Category chips: All, Economy, Crypto, Culture, Weather.
+  - Paging is infinite scroll, driven by `nextCursor`, with pull to refresh.
+  - A new query cancels the old one: a late response for an old query is dropped.
+- **Navigation shell.** Home, Markets, Portfolio and Profile are top-level tabs on a shared
+  `AppNavigationBar`. Switching tabs replaces the stack (`offAllNamed`), so there is no back stack
+  between tabs. Market detail is pushed on top. Portfolio and Profile stay placeholders until
+  Sprints 4 and 5. If the wireframe draws a different tab set, the wireframe wins.
+- **Realtime.** `RealtimeService.ticker(ticker)` returns a stream of `MarketTick`, and `status`
+  reports `live`, `connecting` or `offline`.
+  - One socket to `Env.wsUrl` (`/v1/ws`), using the BFF protocol:
+    - Out: `{"op":"subscribe","tickers":[…]}` and `{"op":"unsubscribe","tickers":[…]}`.
+    - In: `subscribed`, `unsubscribed`, `ticker` and `error` messages.
+    - A `ticker` message carries `yesBid`, `yesAsk`, `lastPrice`, `volume`, `openInterest` and
+      `ts`.
+  - The upgrade request carries the access token and the App Check token as headers, never in the
+    URL. It uses the pinned `HttpClient`.
+  - Subscriptions are reference-counted: the first listener subscribes, and the last cancel
+    unsubscribes. Every ticker is subscribed again after a reconnect.
+  - Reconnects use exponential backoff with full jitter, from 1 s up to a 30 s cap. The backoff
+    resets after the first message on a new connection.
+  - The socket closes when the app goes to the background, and after 10 s with no subscriptions.
+  - Messages over 4 KiB, malformed messages and messages for tickers not subscribed are dropped,
+    and their content is never logged.
+  - Throttle: at most 4 updates per second per market. The first update passes at once, and the
+    latest update wins after that.
+  - The BFF answers `/ws` with 503 `realtime_disabled` until Kalshi keys are set. In that state,
+    and whenever `status` is not `live`, Market detail refreshes the market every 15 s while it is
+    open.
+  - In the dev flavour, `MockRealtimeService` sends deterministic ticks (a seeded walk from the
+    fixture price, one every 2 s), so dev shows movement with no server.
+- **Market detail.** It shows:
+  - The header, then the chance with its change against `previousPrice`. The change is labelled
+    up or down in text, not by colour alone.
+  - The chart, with range tabs 1D, 1W, 1M and All. It plots `priceClose`, falling back to the bid
+    and ask midpoint. Candles with neither are skipped. Fewer than two points shows an empty chart
+    state.
+  - The rules, the settlement sources, and the close time in local time (build prompt §10: on
+    every market).
+  - A status badge when the market is not open. Buy Yes and Buy No are then disabled.
+  - The AI brief teaser: Pro users open the brief, others open Pro. Both are placeholders until
+    Sprint 5.
+  - Buy Yes and Buy No, which open the trade sheet route with the side as an argument. The route
+    is a placeholder until Sprint 4.
+  - An invalid ticker parameter shows "market not found", with no request sent.
+- **Offline.** A failed refresh keeps the loaded data on screen, with an inline banner that the
+  prices may be out of date. A failed first load shows the error view with Retry.
+- **Kalshi attribution.** If `GET /config` sends attribution text, it is shown under market data on
+  Home, Markets and Market detail. The app never writes its own (open question S3-3).
+- **Analytics.** No personal data, and the search text is never sent.
+  - `MarketViewed(ticker)`.
+  - `MarketsFiltered(category)`.
+  - `MarketsSearched()`.
+  - `ChartRangeSelected(range)`.
+- **Tickers** are validated with the BFF's pattern, `^[A-Z0-9][A-Z0-9._-]{0,99}$`
+  (`Validators.isMarketTicker`), in the binding before any request.
+
+## 3. Backend contract additions (the BFF must implement these)
+
+- `GET /markets` takes an optional `sort` (`volume`, `close_time`), and announces it with the
+  `marketSort` flag in `GET /config`.
+- `GET /config` may send `attribution` (text) for market data.
+- Curation for Home (S3-2), for example `GET /discover` → `{featured, trending}`.
+- Realtime: Kalshi keys in Secret Manager and `REALTIME_ENABLED=true`. Until then the app polls.
+
+## 4. Files
+
+New, under `lib/`:
+
+- `core/realtime/`:
+  - `realtime_service.dart` (the interface and `RealtimeStatus`).
+  - `web_socket_realtime_service.dart`.
+  - `mock_realtime_service.dart`.
+  - `realtime_message.dart`.
+  - `throttle.dart`.
+  - `backoff.dart`.
+- `core/utils/formatters.dart`: `PriceFormat`, compact quantities, close time.
+- `data/models/`:
+  - `price.dart`.
+  - `market.dart`: `MarketSummary`, `MarketDetail`, `MarketStatus`, `SettlementSource`.
+  - `market_query.dart`.
+  - `market_page.dart`.
+  - `candle.dart`: `Candle`, `CandleRange`, `CandleSeries`.
+  - `market_tick.dart`.
+- `data/datasources/remote/markets_remote_data_source.dart`.
+- `data/repositories/market_repository.dart` and `impl/market_repository_impl.dart`.
+- `domain/discover.dart`.
+- `app/widgets/`:
+  - `market_card.dart`.
+  - `price_pill.dart`.
+  - `category_chips.dart`.
+  - `app_navigation_bar.dart`.
+  - `probability_chart.dart`.
+  - `stale_data_banner.dart`.
+  - `EmptyView` in `state_views.dart`.
+- `modules/home/`, `modules/markets/`, `modules/market_detail/`: binding, view model and view
+  each.
+
+Changed:
+
+- `core/errors/` (`NotFoundFailure`).
+- `core/utils/validators.dart` (`isMarketTicker`).
+- `core/config/feature_flags.dart` (`marketSort`).
+- `data/models/app_config.dart` (`attribution`).
+- `core/services/analytics_service.dart`.
+- `app/routes/app_pages.dart` (Home, Markets and Market detail become real).
+- `app/bindings/` (the market repository, and the realtime service chosen by flavour).
+- `app/translations/en_us.dart`.
+- The mock routes: filter by `category` and `q`, page with `nextCursor`, and serve candles by
+  `range`.
+- The markets fixtures and their contract test, rewritten in the BFF's shapes.
+
+## 5. Screens
+
+- **Home:**
+  - The featured market card and the trending list.
+  - Category chips that open Markets filtered.
+  - A Pro banner for users who are not Pro.
+  - The practice disclaimer.
+  - The navigation bar.
+- **Markets:**
+  - A search field, category chips, and the sort menu (only with `marketSort`).
+  - Market cards with Yes and No price pills.
+  - Infinite scroll and pull to refresh.
+  - Empty states for no results and for no markets.
+- **Market detail:** as in §2.
+- Every screen works at 200% text, and every touch target is at least 44 pt. The chart has a
+  semantics summary, for example "Chance over the last week: 38% to 43%".
+
+## 6. Tests (build prompt §11)
+
+- **Unit:**
+  - `Price` parsing: exact, bounds, and malformed input.
+  - Each model's `fromJson`, with good and malformed input, against the BFF's shapes.
+  - The data source, against the mock interceptor and a recording client.
+  - The repository: caches, refresh, failures, and 404 → `NotFoundFailure`.
+  - `Discover.from`.
+  - The throttle, with fake_async: at most 4 a second, and the latest wins.
+  - The backoff: bounds, and jitter from a seeded `Random`.
+  - The realtime service over a fake channel:
+    - reference-counted subscriptions;
+    - subscribing again after a reconnect;
+    - dropped messages;
+    - headers, and no token in the URL;
+    - closing in the background;
+    - the 503 path.
+  - The mock realtime service is deterministic.
+  - Every view model: each state transition, search debounce and stale responses, paging,
+    filters, ticks applied, ranges, an invalid ticker, the Pro teaser, and polling while offline.
+- **Widget:**
+  - Every screen in each state, at 100% and 200% text.
+  - Goldens for `MarketCard`, `PricePill` and `ProbabilityChart`.
+- **Flow:** an onboarded user goes Launch → Home → Markets (search, filter) → Market detail (a
+  range, a live tick) → Buy Yes opens the trade sheet route.
+- **Coverage:** at least 80% for view models and repositories (aim for 100%).
+
+## 7. Open questions
+
+- **S3-1** How prices read in practice mode. The wireframe sets the layout; the unit must not
+  suggest money. Until answered, prices follow the wireframe with no currency symbol.
+- **S3-2** How Home's featured and trending markets are chosen: server curation, or by 24-hour
+  volume as now.
+- **S3-3** The data attribution Kalshi requires, and where it must appear.
