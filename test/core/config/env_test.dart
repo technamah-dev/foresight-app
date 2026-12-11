@@ -80,26 +80,33 @@ void main() {
       });
     }
 
-    test('gives every flavour its own host', () {
-      final hosts = Flavor.values
-          .map((flavor) => Env.forFlavor(flavor).apiBaseUrl.host)
-          .toSet();
-      expect(hosts, hasLength(Flavor.values.length));
+    test('every flavour uses the staging backend for now (owner)', () {
+      for (final flavor in Flavor.values) {
+        final env = Env.forFlavor(flavor);
+
+        expect(
+          env.apiBaseUrl,
+          Uri.parse(
+            'https://foresight-bff-775369890866.us-central1.run.app/v1',
+          ),
+        );
+        expect(
+          env.wsUrl,
+          Uri.parse(
+            'wss://foresight-bff-775369890866.us-central1.run.app/v1/ws',
+          ),
+        );
+      }
     });
 
-    test('uses the placeholder hosts until the real ones are decided', () {
-      expect(
-        Env.forFlavor(Flavor.dev).apiBaseUrl,
-        Uri.parse('https://api.dev.foresight.invalid/v1'),
-      );
-      expect(
-        Env.forFlavor(Flavor.staging).apiBaseUrl,
-        Uri.parse('https://api.staging.foresight.invalid/v1'),
-      );
-      expect(
-        Env.forFlavor(Flavor.prod).apiBaseUrl,
-        Uri.parse('https://api.foresight.invalid/v1'),
-      );
+    test('the realtime endpoint is on the API host, over TLS', () {
+      for (final flavor in Flavor.values) {
+        final env = Env.forFlavor(flavor);
+
+        expect(env.apiBaseUrl.scheme, 'https');
+        expect(env.wsUrl.scheme, 'wss');
+        expect(env.wsUrl.host, env.apiBaseUrl.host);
+      }
     });
 
     test('mock data is for dev only', () {
@@ -124,8 +131,8 @@ void main() {
       }
     });
 
-    test('staging and prod have no pins until the backend provides a '
-        'primary and a backup (TODO(backend) in env.dart)', () {
+    test('staging and prod pins are not enforced: Google rotates the '
+        'Cloud Run key (TODO(sprint-7) in env.dart)', () {
       for (final flavor in <Flavor>[Flavor.staging, Flavor.prod]) {
         final pinning = Env.forFlavor(flavor).pinning;
 

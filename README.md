@@ -60,9 +60,10 @@ VS Code: `.vscode/launch.json` has one run configuration per flavour.
 
 Not decided or not set up yet:
 
-- API hosts. `lib/core/config/env.dart` uses placeholder hosts on the reserved `.invalid` domain,
-  and the dev flavour uses mock data.
-- Certificate pins for staging and prod (they need the real hosts).
+- A prod API host. For now every flavour points at the staging backend on Cloud Run
+  (`https://foresight-bff-775369890866.us-central1.run.app/v1`), and the dev flavour still answers
+  from mock data.
+- Enforced certificate pinning (see "Certificate pinning" below).
 - RASP settings: the watcher e-mail and signing-certificate hashes.
 - Firebase on iOS (iOS work is postponed).
 - Release signing. No signed or store build is configured.
@@ -172,6 +173,12 @@ offline. `PinningConfig` rejects a single pin. To rotate the server key, first r
 version whose pins include the new key, and keep the old pin until enough users have that
 version. Pinning switches on by itself as soon as `Env` has a primary and a backup pin for the
 flavour; until then staging and prod are unpinned. Dev uses mock data, so it is never pinned.
+
+The staging backend runs on Cloud Run, which serves a Google-managed certificate. Google replaces
+its key on its own schedule, and the pinner only checks the leaf, so a leaf pin would cut the app
+off at the next rotation. Staging and prod therefore stay unpinned until pinning moves to the
+Google Trust Services certificate authorities (planned for Sprint 7). `project_status.md` lists
+the current chain and its pins.
 
 ## Mock data
 

@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 1 in review**, PR #2, waiting for the owner.
+Last updated: 2026-12-12. **Status: Sprint 1 in review** (PR #2); the staging backend is deployed; Sprint 2 is next, stacked on Sprint 1.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -139,7 +139,7 @@ tool/check.sh           # app: everything
 tool/check.sh --quick   # app: format, analyze and tests only
 ```
 
-The backend also has its own `tool/check.sh`. To turn on the app's vulnerability scan, run `brew install osv-scanner` (free).
+The backend also has its own `tool/check.sh`. Both scripts run the OSV vulnerability scan when `osv-scanner` is installed (`brew install osv-scanner`, free; installed on the owner's Mac on 2026-12-12).
 
 **Android signing.** Debug builds use the default debug keystore. If you are on a different Mac, register its debug SHA-1 and SHA-256 on the Firebase dev and staging Android apps:
 
@@ -159,7 +159,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
 | Sprint 1, core and security | **In review**, [PR #2](https://github.com/technamah-dev/foresight-app/pull/2) | branch `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
-| Backend (BFF) | **Paused mid-build; not deployed** | `technamah-dev/foresight-backend`, `main` |
+| Backend (BFF) | **Deployed to Cloud Run staging**; market data works, the auth, account and practice endpoints are still 501 stubs | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
 
 ### Sprint 0 (done)
@@ -216,7 +216,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 
 The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iOS apps yet, by decision.
 
-### Backend (paused): `technamah-dev/foresight-backend`
+### Backend (staging deployed): `technamah-dev/foresight-backend`
 - **Stack:** Node.js 24, TypeScript and vitest, with a Dockerfile for Cloud Run.
 - **Written:**
   - `/v1/health`.
@@ -226,11 +226,18 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
   - 501 stubs for auth/OTP, region, points, orders, portfolio and Pro.
   - Tests and `tool/check.sh`.
   - `tool/deploy-staging.sh` and `tool/spki-pins.sh`. Neither has been run yet.
-- **Planned hosting:**
-  - Google Cloud Run free tier, GCP project `foresight-tn-bff-staging` (the deploy script's default, **not created yet**), region `us-central1`, service `foresight-bff`.
-  - Run as service account `foresight-bff-run@foresight-tn-bff-staging.iam.gserviceaccount.com`.
-  - Sizing: min 0 and max 2 instances, 1 CPU, 256 MiB, CPU throttling on.
-- **Billing:** the owner approved linking billing account `017517-4E0C3E-BAD535` ("Firebase Payment") with a **budget alert of about $1**. Neither is done yet.
+- **Hosting (deployed 2026-12-12):**
+  - URL: `https://foresight-bff-775369890866.us-central1.run.app` (the older alias `https://foresight-bff-5gdwz7mlra-uc.a.run.app` also works). `GET /v1/health` is ok, and `GET /v1/markets` returns live Kalshi demo markets.
+  - GCP project `foresight-tn-bff-staging` (number 775369890866), region `us-central1`, service `foresight-bff`, first revision `foresight-bff-00001-jgx` from commit `13295cd`.
+  - Runs as `foresight-bff-run@foresight-tn-bff-staging.iam.gserviceaccount.com`, which has no roles.
+  - Sizing: Cloud Run gen1 (gen2 needs at least 512 MiB), min 0 and max 2 instances, 1 CPU, 256 MiB, CPU throttling on.
+  - Redeploy with `tool/deploy-staging.sh` from a clean `main`. It runs `tool/check.sh` first.
+- **Billing:** account `017517-4E0C3E-BAD535` ("Firebase Payment", bills in INR) is linked. Budget `foresight-bff-staging (about 1 USD)` is ₹100 a month for this project only, with alerts at 50%, 90% and 100% of spend and at 100% of forecast spend. A budget only alerts; it never stops spending. The max of 2 instances is what bounds the cost.
+- **Certificate chain** (2026-12-12), from `tool/spki-pins.sh`:
+  - Leaf `*.a.run.app`, issued by WE2, expires 26 Jan 2027: `sha256//S4PwLAS2/Zannakss6pyquoeYIjpGlfmwRhSJ7Yzqk=`.
+  - Intermediate WE2 (Google Trust Services), expires 2029: `sha256/vh78KSg1Ry4NaqGDV10w/cTb9VH3BQUZoCWNa93W/EY=`.
+  - GTS Root R4, cross-signed by GlobalSign Root CA: `sha256/mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=`.
+  - These are not in the app: see open question 11.
 
 ---
 
@@ -273,19 +280,15 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 
 ### B. Backend staging deploy (repo `foresight-backend`; can run in parallel with A)
 - [x] **B1.** Done 2026-12-12: `tool/check.sh` passes on `main` as committed (79 tests, 91.6% of lines covered; OSV scan skipped, `osv-scanner` not installed). Nothing needed changing, and `main` was already pushed.
-- [ ] **B2.** Create GCP project `foresight-tn-bff-staging`.
-  - Link billing account `017517-4E0C3E-BAD535`.
-  - Create a budget with an alert at about $1. This needs the Cloud Billing Budget API enabled.
-  - Enable the Run, Cloud Build and Artifact Registry APIs.
-  - Create the run service account.
+- [x] **B2.** Done 2026-12-12 (approved again by the owner that day): project `foresight-tn-bff-staging` created, billing linked, a ₹100-a-month budget with alerts, the Run, Cloud Build, Artifact Registry, IAM and Budgets APIs enabled, and the run service account created. Details are in section 4.
+- [x] **B3.** Done 2026-12-12: deployed. The deploy script now uses Cloud Run gen1, because gen2 rejects 256 MiB. `GET /v1/health` is ok, and `GET /v1/markets` returns live Kalshi demo markets.
+- [x] **B4.** Done 2026-12-12: the chain and its pins are in section 4.
+- [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
+- [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-  This is the only paid-capable resource, and it must stay in the free tier.
-- [ ] **B3.** Run `tool/deploy-staging.sh`. Check that `GET <url>/v1/health` and a markets list return real data from the Kalshi demo.
-- [ ] **B4.** Run `tool/spki-pins.sh` to get the SPKI pins (leaf and intermediate) for the staging host.
-- [ ] **B5.** Put the staging URL in the app's `lib/core/config/env.dart`, for staging and for now also for dev and prod, as the owner said to use staging hosts. Put the pins in the pinning config, keep `useMockData` true for dev, and update the tests. Do this on the Sprint 1 branch if it isn't merged yet, otherwise on a small PR.
-- [ ] **B6.** Update this file with the URL, project and budget.
+### C. Next sprints (stacked; see build prompt §13)
+The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
-### C. Next sprints (only after Sprint 1 is merged; see build prompt §13)
 - [ ] **Sprint 2, onboarding:** Welcome, Sign up, OTP, Region check, Age and risk, consent storage, account deletion. Account deletion needs **sign-in only**.
 - [ ] **Sprint 3, markets:** Home, Markets list, Market detail with chart, a realtime service with throttling.
 - [ ] **Sprint 4, practice trading:** trade sheet, order result, position, portfolio, activity, resolved payout, forecast score.
@@ -314,6 +317,10 @@ For each sprint:
   - Muted `#64748B` on `#F1F5F9`: 4.34:1.
 - **No error colour** token exists, so the theme uses the warning pair (`#9A3412` on `#FFF1E8`).
 
+- **Stacked sprints (2026-12-12):** start the next sprint without waiting for the previous PR to merge (see section 5 C).
+- **Backend deploy (2026-12-12):** approved and done; see section 4.
+- **osv-scanner (2026-12-12):** installed with Homebrew, so both check scripts run the vulnerability scan.
+
 ## 7. Open questions for the owner (ask; don't guess)
 1. TechNamah's Apple team ID (when iOS resumes).
 2. The Inter font files: five static TTFs. See `assets/fonts/README.md`.
@@ -325,6 +332,8 @@ For each sprint:
 8. **iOS Keychain.** It survives an uninstall, so a reinstall can restore an old session. The proposed fix is a first-run marker, planned for Sprint 2.
 9. **Release signing** (Android keystore and Play App Signing) and the final app name and bundle IDs. The current ones are placeholders.
 10. **Kalshi.** Real API keys and the production move are needed later for the live socket and Phase 2, along with TSV integration details.
+11. **Certificate pinning on Cloud Run.** Google replaces the `*.a.run.app` leaf key on its own schedule, so the planned leaf pins would break the app (the pins are in section 4). Proposal: in Sprint 7, pin the Google Trust Services certificate authorities as trust anchors. The alternative, a load balancer with our own key, costs money every month. Which one?
+12. **Prod API host.** Every flavour uses the staging backend for now. When does prod get its own host?
 
 ## 8. Useful facts and gotchas
 - **GetX routing:**
