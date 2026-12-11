@@ -4,7 +4,7 @@
 
 ## How it was tested
 
-<!-- Commands you ran and their result, devices or simulators used, flavour (dev / staging / prod). -->
+<!-- Run tool/check.sh locally (there is no CI) and paste its last line. Add devices or simulators used and the flavour (dev / staging / prod). -->
 
 ## Code review checklist
 

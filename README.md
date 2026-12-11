@@ -7,7 +7,7 @@ value and cannot be bought, sold, transferred or cashed out. Real-money trading 
 hidden behind a server feature flag and a compile-time guard, and it is never offered in India.
 
 Status: Sprint 0 (scaffold). There are no product screens yet, only the project structure,
-flavours, theme, routing stubs, translations and CI.
+flavours, theme, routing stubs, translations and the local check script.
 
 ## Requirements
 
@@ -56,31 +56,32 @@ Not decided or not set up yet:
 
 - API hosts. `lib/core/config/env.dart` uses placeholder hosts on the reserved `.invalid` domain,
   and the dev flavour is set to use mock data.
-- Release signing. No signed or store build is configured, and there is no release workflow.
+- Release signing. No signed or store build is configured.
 - Firebase projects per flavour.
 - The bundle ids above are placeholders until the app name is final.
 
 ## Checks
 
-Run these before opening a pull request. CI (`.github/workflows/ci.yml`) runs the same checks;
-its iOS build is a device build with `--no-codesign` instead of a simulator build.
+There is no paid CI: every check runs on a developer's Mac with one script.
 
 ```sh
-flutter pub get --enforce-lockfile
-dart format --output=none --set-exit-if-changed lib test
-flutter analyze
-flutter test
-flutter build apk --debug --flavor dev -t lib/main_dev.dart
-flutter build ios --simulator --debug --flavor dev -t lib/main_dev.dart
-/usr/bin/ruby tool/ios_flavors.rb --check
+tool/check.sh           # format, analyze, tests, iOS flavour check, Android + iOS dev builds,
+                        # vulnerability scan (if osv-scanner is installed), outdated report
+tool/check.sh --quick   # format, analyze and tests only
 ```
 
-`flutter analyze` uses `very_good_analysis` and fails on info-level lints too.
+Turn on the pre-push hook once per clone, so `git push` runs the quick checks first:
 
-CI runs format, analyze, tests, an OSV scan of `pubspec.lock` and an unsigned Android dev build on
-every pull request. The iOS build and the `ios_flavors.rb --check` step run only on `main` and on
-manual runs. Dependabot (`.github/dependabot.yml`) opens weekly update pull requests for pub
-packages and GitHub Actions.
+```sh
+git config core.hooksPath .githooks
+```
+
+Run the full `tool/check.sh` before opening or updating a pull request, and paste its last line
+into the PR's "How it was tested" section. `flutter analyze` uses `very_good_analysis` and fails
+on info-level lints too. For the vulnerability scan, install `osv-scanner` with Homebrew.
+
+Dependabot (`.github/dependabot.yml`, free) opens weekly update pull requests for pub packages.
+Check each one locally with `tool/check.sh` before merging.
 
 ## Folder structure
 

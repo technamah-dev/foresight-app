@@ -19,19 +19,3 @@ updates:
         applies-to: version-updates
         patterns: ["*"]
         update-types: ["minor", "patch"]
-
-  # Actions pinned by SHA in .github/workflows (updates SHA and "# vX.Y.Z")
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Asia/Kolkata"
-    commit-message:
-      prefix: "chore(ci)"
-    groups:
-      actions-minor-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
