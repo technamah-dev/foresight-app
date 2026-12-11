@@ -1,0 +1,70 @@
+import 'package:foresight/core/config/feature_flags.dart';
+import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/datasources/remote/account_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/auth_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/config_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/eligibility_remote_data_source.dart';
+import 'package:foresight/data/repositories/account_repository.dart';
+import 'package:foresight/data/repositories/auth_repository.dart';
+import 'package:foresight/data/repositories/config_repository.dart';
+import 'package:foresight/data/repositories/eligibility_repository.dart';
+import 'package:foresight/data/repositories/impl/account_repository_impl.dart';
+import 'package:foresight/data/repositories/impl/auth_repository_impl.dart';
+import 'package:foresight/data/repositories/impl/config_repository_impl.dart';
+import 'package:foresight/data/repositories/impl/eligibility_repository_impl.dart';
+import 'package:foresight/domain/onboarding_flow.dart';
+import 'package:get/get.dart';
+
+/// The repositories, under their interface types, and the use cases. Shared
+/// by `InitialBinding` and the test binding, so tests run the real data
+/// layer over whatever `ApiClient` they give.
+abstract final class DataLayer {
+  static void register({
+    required ApiClient api,
+    required SessionManager session,
+    required FeatureFlagService featureFlags,
+    required AppLogger logger,
+    bool permanent = false,
+  }) {
+    final account = AccountRepositoryImpl(
+      remote: AccountRemoteDataSource(api),
+      session: session,
+      logger: logger,
+    );
+    final eligibility = EligibilityRepositoryImpl(
+      remote: EligibilityRemoteDataSource(api),
+      sessionEvents: session.events,
+      logger: logger,
+    );
+    Get
+      ..put<AuthRepository>(
+        AuthRepositoryImpl(
+          remote: AuthRemoteDataSource(api: api),
+          session: session,
+          logger: logger,
+        ),
+        permanent: permanent,
+      )
+      ..put<AccountRepository>(account, permanent: permanent)
+      ..put<EligibilityRepository>(eligibility, permanent: permanent)
+      ..put<ConfigRepository>(
+        ConfigRepositoryImpl(
+          remote: ConfigRemoteDataSource(api),
+          featureFlags: featureFlags,
+          sessionEvents: session.events,
+          logger: logger,
+        ),
+        permanent: permanent,
+      )
+      ..put<OnboardingFlow>(
+        OnboardingFlow(
+          eligibility: eligibility,
+          account: account,
+          session: session,
+        ),
+        permanent: permanent,
+      );
+  }
+}

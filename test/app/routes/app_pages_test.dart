@@ -7,9 +7,23 @@ import 'package:foresight/app/middlewares/screen_protection_middleware.dart';
 import 'package:foresight/app/routes/app_pages.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/translations/en_us.dart';
+import 'package:foresight/modules/account_deletion/account_deletion_binding.dart';
+import 'package:foresight/modules/account_deletion/account_deletion_view.dart';
+import 'package:foresight/modules/age_risk/age_risk_binding.dart';
+import 'package:foresight/modules/age_risk/age_risk_view.dart';
+import 'package:foresight/modules/launch/launch_binding.dart';
+import 'package:foresight/modules/launch/launch_view.dart';
 import 'package:foresight/modules/not_found/not_found_binding.dart';
 import 'package:foresight/modules/not_found/not_found_view.dart';
+import 'package:foresight/modules/otp/otp_binding.dart';
+import 'package:foresight/modules/otp/otp_view.dart';
 import 'package:foresight/modules/placeholder/sprint_placeholder_view.dart';
+import 'package:foresight/modules/region_check/region_check_binding.dart';
+import 'package:foresight/modules/region_check/region_check_view.dart';
+import 'package:foresight/modules/sign_up/sign_up_binding.dart';
+import 'package:foresight/modules/sign_up/sign_up_view.dart';
+import 'package:foresight/modules/welcome/welcome_binding.dart';
+import 'package:foresight/modules/welcome/welcome_view.dart';
 import 'package:get/get.dart';
 
 import 'route_table.dart';
@@ -36,13 +50,19 @@ List<Type> _guardsInRunOrder(GetPage<dynamic> page) {
   ];
 }
 
+// The real screens so far, with their bindings.
+final _screens = <String, (Type, Type)>{
+  Routes.launch: (LaunchView, LaunchBinding),
+  Routes.welcome: (WelcomeView, WelcomeBinding),
+  Routes.signUp: (SignUpView, SignUpBinding),
+  Routes.otp: (OtpView, OtpBinding),
+  Routes.regionCheck: (RegionCheckView, RegionCheckBinding),
+  Routes.ageRisk: (AgeRiskView, AgeRiskBinding),
+  Routes.accountDeletion: (AccountDeletionView, AccountDeletionBinding),
+};
+
 // The sprint that replaces each placeholder with the real screen.
 const _sprints = <String, int>{
-  Routes.welcome: 2,
-  Routes.signUp: 2,
-  Routes.otp: 2,
-  Routes.regionCheck: 2,
-  Routes.ageRisk: 2,
   Routes.home: 3,
   Routes.markets: 3,
   Routes.marketDetail: 3,
@@ -58,7 +78,6 @@ const _sprints = <String, int>{
   Routes.referral: 5,
   Routes.profile: 5,
   Routes.limits: 5,
-  Routes.accountDeletion: 2,
 };
 
 void main() {
@@ -68,7 +87,7 @@ void main() {
     test('the test reads every constant from the source', () {
       final constants = _routesConstants();
 
-      expect(constants, hasLength(22));
+      expect(constants, hasLength(23));
       expect(constants['home'], Routes.home);
       expect(constants['notFound'], Routes.notFound);
       expect(constants.values.toSet(), hasLength(constants.length));
@@ -195,16 +214,34 @@ void main() {
       }
     });
 
+    test('every route is either a real screen or a placeholder', () {
+      expect(<String>{
+        ..._screens.keys,
+        ..._sprints.keys,
+        Routes.notFound,
+      }, _routesConstants().values.toSet());
+      expect(
+        _screens.keys.toSet().intersection(_sprints.keys.toSet()),
+        isEmpty,
+      );
+    });
+
+    test('the real screens have their own bindings', () {
+      for (final page in AppPages.buildPages()) {
+        final screen = _screens[page.name];
+        if (screen == null) continue;
+        final (view, binding) = screen;
+
+        expect(page.page().runtimeType, view, reason: page.name);
+        expect(page.binding.runtimeType, binding, reason: page.name);
+      }
+    });
+
     test('shows a placeholder titled after the route until its sprint', () {
       final pages = AppPages.buildPages();
-
-      expect(_sprints.keys.toSet(), {
-        for (final page in pages)
-          if (page.name != Routes.notFound) page.name,
-      });
       final titleKeys = <String>{};
       for (final page in pages) {
-        if (page.name == Routes.notFound) continue;
+        if (!_sprints.containsKey(page.name)) continue;
         final view = page.page();
 
         expect(view, isA<SprintPlaceholderView>(), reason: page.name);

@@ -125,7 +125,16 @@ void main() {
     });
   });
 
-  group('where Routes.home (the initial route) lands', () {
+  test('Routes.launch, the initial route, never redirects: its view model '
+      'decides, for all 16 session states', () {
+    for (final state in allSessionStates()) {
+      useSession(session, state);
+
+      expect(walkRedirects(pages, Routes.launch), <String>[Routes.launch]);
+    }
+  });
+
+  group('where Routes.home lands (a deep link, or after onboarding)', () {
     // authenticated, disclosures accepted, real-money eligible, Pro -> landing.
     // Eligibility and Pro never matter for Home.
     const landings = <(bool, bool, bool, bool, String)>[

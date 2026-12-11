@@ -10,6 +10,7 @@ import '../../helpers/fake_session_service.dart';
 /// order they run. Written out by hand so the tests do not derive what they
 /// expect from the code they check.
 const Map<String, List<Type>> expectedGuards = <String, List<Type>>{
+  Routes.launch: [],
   Routes.welcome: [],
   Routes.signUp: [],
   Routes.otp: [],

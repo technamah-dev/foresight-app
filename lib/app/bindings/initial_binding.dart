@@ -1,3 +1,4 @@
+import 'package:foresight/app/bindings/data_layer.dart';
 import 'package:foresight/app/startup/app_services.dart';
 import 'package:foresight/app/startup/session_expiry_listener.dart';
 import 'package:foresight/core/config/env.dart';
@@ -9,6 +10,8 @@ import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/analytics_service.dart';
+import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
@@ -28,12 +31,10 @@ class InitialBinding extends Bindings {
   @override
   void dependencies() {
     const navigation = GetNavigationService();
+    final featureFlags = FeatureFlagService(flavor: env.flavor);
     Get
       ..put<Env>(env, permanent: true)
-      ..put<FeatureFlagService>(
-        FeatureFlagService(flavor: env.flavor),
-        permanent: true,
-      )
+      ..put<FeatureFlagService>(featureFlags, permanent: true)
       ..put<AppLogger>(services.logger, permanent: true)
       ..put<SecureStorageService>(services.storage, permanent: true)
       // One session under both types: guards read it, repositories sign in.
@@ -50,12 +51,24 @@ class InitialBinding extends Bindings {
         permanent: true,
       )
       ..put<NavigationService>(navigation, permanent: true)
+      ..put<DialogService>(const GetDialogService(), permanent: true)
+      ..put<AnalyticsService>(
+        DebugAnalyticsService(logger: services.logger),
+        permanent: true,
+      )
       ..put<SessionExpiryListener>(
         SessionExpiryListener(session: services.session, navigation: navigation)
           ..start(),
         permanent: true,
       );
+    DataLayer.register(
+      api: services.api,
+      session: services.session,
+      featureFlags: featureFlags,
+      logger: services.logger,
+      permanent: true,
+    );
     // TODO(sprint-3): connectivity and the realtime service.
-    // TODO(owner): analytics and crash reporting, once a sprint is chosen.
+    // TODO(owner): crash reporting, once a provider is chosen.
   }
 }

@@ -30,12 +30,14 @@ final class ConfigRepositoryImpl implements ConfigRepository {
   late final StreamSubscription<SessionEvent> _subscription;
 
   @override
-  Future<Result<AppConfig>> load() => ErrorMapper.guard(() async {
-    final config = await _cache.getOrLoad(_remote.load);
-    // The build guard still applies: see FeatureFlagService.isEnabled.
-    _featureFlags.remote = config.featureFlags;
-    return config;
-  }, logger: _logger);
+  Future<Result<AppConfig>> load({bool refresh = false}) =>
+      ErrorMapper.guard(() async {
+        if (refresh) _cache.clear();
+        final config = await _cache.getOrLoad(_remote.load);
+        // The build guard still applies: see FeatureFlagService.isEnabled.
+        _featureFlags.remote = config.featureFlags;
+        return config;
+      }, logger: _logger);
 
   /// Stops listening to the session. For tests; the app keeps one for life.
   Future<void> dispose() => _subscription.cancel();

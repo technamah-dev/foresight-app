@@ -24,7 +24,7 @@ class ForesightApp extends StatelessWidget {
       fallbackLocale: AppTranslations.fallbackLocale,
       initialBinding: initialBinding,
       // The guards send signed-out and not-yet-onboarded users onwards.
-      initialRoute: Routes.home,
+      initialRoute: Routes.launch,
       getPages: AppPages.buildPages(),
       unknownRoute: AppPages.notFound(),
       // Above the Navigator: the lock covers every route, and the privacy

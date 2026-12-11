@@ -13,14 +13,27 @@ import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/analytics_service.dart';
+import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/repositories/account_repository.dart';
+import 'package:foresight/data/repositories/auth_repository.dart';
+import 'package:foresight/data/repositories/config_repository.dart';
+import 'package:foresight/data/repositories/eligibility_repository.dart';
+import 'package:foresight/data/repositories/impl/account_repository_impl.dart';
+import 'package:foresight/data/repositories/impl/auth_repository_impl.dart';
+import 'package:foresight/data/repositories/impl/config_repository_impl.dart';
+import 'package:foresight/data/repositories/impl/eligibility_repository_impl.dart';
+import 'package:foresight/domain/onboarding_flow.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
 import '../../helpers/fake_app_startup.dart';
+import '../../helpers/fake_servers.dart';
 import '../../helpers/fake_session_manager.dart';
+import '../../helpers/recording_api_client.dart';
 
 void main() {
   tearDown(Get.reset);
@@ -55,6 +68,16 @@ void main() {
       );
       expect(Get.find<NavigationService>(), isA<GetNavigationService>());
       expect(Get.isRegistered<SessionExpiryListener>(), isTrue);
+      expect(Get.find<DialogService>(), isA<GetDialogService>());
+      expect(Get.find<AnalyticsService>(), isA<DebugAnalyticsService>());
+      expect(Get.find<AuthRepository>(), isA<AuthRepositoryImpl>());
+      expect(Get.find<AccountRepository>(), isA<AccountRepositoryImpl>());
+      expect(
+        Get.find<EligibilityRepository>(),
+        isA<EligibilityRepositoryImpl>(),
+      );
+      expect(Get.find<ConfigRepository>(), isA<ConfigRepositoryImpl>());
+      expect(Get.isRegistered<OnboardingFlow>(), isTrue);
     });
 
     test('the guards and the repositories share one session', () {
@@ -91,6 +114,14 @@ void main() {
         'NavigationService': () => Get.isRegistered<NavigationService>(),
         'SessionExpiryListener': () =>
             Get.isRegistered<SessionExpiryListener>(),
+        'DialogService': () => Get.isRegistered<DialogService>(),
+        'AnalyticsService': () => Get.isRegistered<AnalyticsService>(),
+        'AuthRepository': () => Get.isRegistered<AuthRepository>(),
+        'AccountRepository': () => Get.isRegistered<AccountRepository>(),
+        'EligibilityRepository': () =>
+            Get.isRegistered<EligibilityRepository>(),
+        'ConfigRepository': () => Get.isRegistered<ConfigRepository>(),
+        'OnboardingFlow': () => Get.isRegistered<OnboardingFlow>(),
       };
       for (final MapEntry(key: type, value: isRegistered)
           in registered.entries) {
@@ -108,7 +139,10 @@ void main() {
         ForesightApp(
           initialBinding: InitialBinding(
             Env.forFlavor(Flavor.dev),
-            fakeAppServices(session: session),
+            fakeAppServices(
+              session: session,
+              api: RecordingApiClient(onboardedServer),
+            ),
           ),
         ),
       );
