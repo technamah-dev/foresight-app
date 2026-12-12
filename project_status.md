@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 4 done and in review** as [PR #5](https://github.com/technamah-dev/foresight-app/pull/5) (`sprint-4-trading`, base `sprint-3-markets`). Next: Sprint 5 (engagement), branched from `sprint-4-trading`. Sprint 3 is in review as [PR #4](https://github.com/technamah-dev/foresight-app/pull/4) (base `sprint-2-onboarding`), Sprint 2 as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3), Sprint 1 as PR #2. The staging backend is deployed (markets and realtime; auth and practice are stubs).
+Last updated: 2026-12-12. **Status: Sprint 4 done and in review** as [PR #5](https://github.com/technamah-dev/foresight-app/pull/5) (`sprint-4-trading`, base `sprint-3-markets`). Sprint 5 (engagement) is started on `sprint-5-engagement` (cut from `sprint-4-trading`); its spec is next. Sprint 3 is in review as [PR #4](https://github.com/technamah-dev/foresight-app/pull/4) (base `sprint-2-onboarding`), Sprint 2 as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3), Sprint 1 as PR #2. The staging backend is deployed (markets and realtime; auth and practice are stubs).
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -288,8 +288,8 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-**Resume here (2026-12-12, after Sprint 4):** Sprint 4 is finished and in review as PR #5. The last full check before it passed: 1,599 tests, 99.23% of `lib/` lines, and in Sprint 4's files only const constructors are not run (plus an older GetX fallback). The security review was done by hand (no subagents, to save the usage budget) and found nothing. Continue with Sprint 5 (engagement):
-1. Cut `sprint-5-engagement` from `sprint-4-trading` and push it.
+**Resume here (2026-12-12, after Sprint 4):** Sprint 4 is finished and in review as PR #5. The last full check before it passed: 1,599 tests, 99.23% of `lib/` lines, and in Sprint 4's files only const constructors are not run (plus an older GetX fallback). The security review was done by hand (no subagents, to save the usage budget) and found nothing. The owner said to start Sprint 5 on 2026-12-12; the 5-hour window was at 98% then (reset 12:20 UTC), so only step 1 is done. Continue with Sprint 5 (engagement) from step 2:
+1. Done: `sprint-5-engagement` cut from `sprint-4-trading` (at `74c5195`) and pushed.
 2. Write `docs/sprints/SPRINT5_SPEC.md` from the build prompt (§13 Sprint 5: alerts with push, the AI brief for Pro, the Pro paywall with RevenueCat, referral and leaderboard, limits, profile) and from the staging BFF in `../foresight-backend/src`. List the files and packages first (build prompt §14).
 3. Push notifications, RevenueCat and any AI provider need accounts and may cost money: ask the owner before adding any of them (section 2). Prices, the Pro offer and legal text stay `[TODO: ...]` until the owner gives them.
 4. Add a Sprint 5 task list (like Sprint 4's F0 to F8) to this file, then build task by task with full tests, the quick check before each commit and the full check before each push.
@@ -353,7 +353,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 2, onboarding:** Welcome, Sign up, OTP, Region check, Age and risk, consent storage, account deletion. In review as PR #3.
 - [x] **Sprint 3, markets:** Home, Markets list, Market detail with chart, a realtime service with throttling. In review as PR #4.
 - [x] **Sprint 4, practice trading:** trade sheet, order result, position, portfolio, activity, resolved payout, forecast score. In review as PR #5.
-- [ ] **Sprint 5, engagement:** alerts with push, AI brief (Pro), Pro paywall with RevenueCat, referral and leaderboard, limits, profile.
+- [ ] **Sprint 5, engagement:** alerts with push, AI brief (Pro), Pro paywall with RevenueCat, referral and leaderboard, limits, profile. Started on `sprint-5-engagement`.
 - [ ] **Sprint 6, Phase 2 shells:** behind the flag only. Needs Kalshi TSV details from the owner first.
 - [ ] **Sprint 7, hardening and store prep.**
 
