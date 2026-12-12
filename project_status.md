@@ -289,7 +289,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
 **Resume here (2026-12-12, after E7):** E0 to E7 are done and committed (E5 `06b155f`, E6 `7a8993d`, E7 `921156a`); the 5-hour window was at 85% after E7, so E8 waits for the reset at 05:30 UTC. Continue with E8:
-- Coverage: `flutter test --coverage`, then check every Sprint 3 file under `lib/` (models, data/realtime, domain/discover, app/widgets, modules/home, markets, market_detail) is at or near 100% lines; add tests for real gaps only.
+- Coverage: done after E7 (`19add09`): 1,241 tests, 99.64% of lines overall, and every Sprint 3 file at 100%. The only misses near Sprint 3 are in `core/services/navigation_service.dart`: a const constructor (never counted) and GetX's no-navigator fallback, both older than Sprint 3. The rest are Sprint 1 platform paths (RASP, App Check, privacy cover).
 - Security review: run the `/security-review` skill on the branch (it starts subagents, so only with usage headroom), or review by hand: tickers validated before any request (binding and repository), settlement-source URLs https only and never opened, no search text or personal data in analytics or logs, the WebSocket over the pinned client with the token in a header, no secrets in the diff, mock fixtures dev-only.
 - Then the PR "Sprint 3: markets" from `sprint-3-markets` with base `sprint-2-onboarding`, via `gh` in the terminal, body ending with the Claude Code line. Never merge it.
 - Then Sprint 4 (trading): write `docs/sprints/SPRINT4_SPEC.md` from the build prompt and the BFF, cut `sprint-4-trading` from `sprint-3-markets`, add the task list to this file.
