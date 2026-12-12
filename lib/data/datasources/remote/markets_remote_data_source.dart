@@ -6,8 +6,9 @@ import 'package:foresight/data/models/candle.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/market_page.dart';
 import 'package:foresight/data/models/market_query.dart';
+import 'package:foresight/data/models/orderbook.dart';
 
-/// `GET /markets`, `GET /markets/{ticker}` and its candles. Throws
+/// `GET /markets`, `GET /markets/{ticker}`, its candles and its orderbook. Throws
 /// [AppException]s and [FormatException]s; the repository maps them.
 final class MarketsRemoteDataSource {
   const MarketsRemoteDataSource(this._api);
@@ -45,6 +46,17 @@ final class MarketsRemoteDataSource {
       throw const FormatException('candles do not match the request');
     }
     return series;
+  }
+
+  Future<Orderbook> orderbook(String ticker) async {
+    _check(ticker);
+    final book = Orderbook.fromJson(
+      await _api.get(ApiEndpoints.orderbook(ticker)),
+    );
+    if (book.ticker != ticker) {
+      throw const FormatException('ticker does not match the request');
+    }
+    return book;
   }
 
   /// No ticker outside the server's pattern ever reaches a request path: it

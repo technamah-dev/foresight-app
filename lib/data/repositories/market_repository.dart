@@ -3,6 +3,7 @@ import 'package:foresight/data/models/candle.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/market_page.dart';
 import 'package:foresight/data/models/market_query.dart';
+import 'package:foresight/data/models/orderbook.dart';
 
 /// Market data, display only. `refresh: true` skips the cache.
 abstract interface class MarketRepository {
@@ -21,4 +22,7 @@ abstract interface class MarketRepository {
     CandleRange range, {
     bool refresh = false,
   });
+
+  /// The book and its implied asks, never cached: the trade sheet polls it.
+  Future<Result<Orderbook>> orderbook(String ticker);
 }

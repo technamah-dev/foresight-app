@@ -91,6 +91,13 @@ final class MockApiInterceptor extends Interceptor {
         final value = query[key];
         if (value is String) body[key] = value;
       }
+      final request = options.data;
+      if (request is Map<String, Object?>) {
+        for (final key in route.echoRequest) {
+          final value = request[key];
+          if (value is String) body[key] = value;
+        }
+      }
     }
     final transformed = route.transform?.call(body, query) ?? body;
     // true: the response interceptors see it, as they would a network answer.

@@ -7,6 +7,7 @@ import 'package:foresight/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/config_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/eligibility_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/markets_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/practice_remote_data_source.dart';
 import 'package:foresight/data/repositories/account_repository.dart';
 import 'package:foresight/data/repositories/auth_repository.dart';
 import 'package:foresight/data/repositories/config_repository.dart';
@@ -16,7 +17,9 @@ import 'package:foresight/data/repositories/impl/auth_repository_impl.dart';
 import 'package:foresight/data/repositories/impl/config_repository_impl.dart';
 import 'package:foresight/data/repositories/impl/eligibility_repository_impl.dart';
 import 'package:foresight/data/repositories/impl/market_repository_impl.dart';
+import 'package:foresight/data/repositories/impl/practice_trading_repository.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
+import 'package:foresight/data/repositories/trading_repository.dart';
 import 'package:foresight/domain/onboarding_flow.dart';
 import 'package:get/get.dart';
 
@@ -65,6 +68,15 @@ abstract final class DataLayer {
         MarketRepositoryImpl(
           remote: MarketsRemoteDataSource(api),
           sessionEvents: session.events,
+          logger: logger,
+        ),
+        permanent: permanent,
+      )
+      // Phase 1 only: the Phase 2 KalshiTsvTradingRepository is never
+      // registered here.
+      ..put<TradingRepository>(
+        PracticeTradingRepository(
+          remote: PracticeRemoteDataSource(api),
           logger: logger,
         ),
         permanent: permanent,

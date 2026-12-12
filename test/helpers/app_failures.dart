@@ -10,6 +10,7 @@ const List<AppFailure> allAppFailures = <AppFailure>[
   RateLimitedFailure(),
   ValidationFailure(),
   NotFoundFailure(),
+  TradeRejectedFailure.insufficientBalance(),
   ServerFailure(),
   IntegrityFailure(),
   UnknownFailure(),

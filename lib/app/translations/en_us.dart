@@ -59,12 +59,17 @@ const Map<String, String> enUs = {
   'common.retry': 'Try again',
   'common.sign_out': 'Sign out',
   'failure.forbidden_region': "This isn't available in your region.",
+  'failure.insufficient_balance':
+      "You don't have enough practice points for this trade.",
   'failure.integrity':
       "We couldn't verify this device or app, so some features are "
       'unavailable.',
+  'failure.market_closed': 'This market is closed to new trades.',
   'failure.network':
       "You're offline or the connection dropped. Check your connection and "
       'try again.',
+  'failure.no_liquidity':
+      'Nobody is offering that side right now. Please try again soon.',
   'failure.not_found': "We couldn't find that. It may have been removed.",
   'failure.rate_limited':
       'Too many attempts. Please wait a moment and try again.',

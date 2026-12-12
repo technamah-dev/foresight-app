@@ -28,7 +28,9 @@ import 'package:foresight/data/repositories/impl/auth_repository_impl.dart';
 import 'package:foresight/data/repositories/impl/config_repository_impl.dart';
 import 'package:foresight/data/repositories/impl/eligibility_repository_impl.dart';
 import 'package:foresight/data/repositories/impl/market_repository_impl.dart';
+import 'package:foresight/data/repositories/impl/practice_trading_repository.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
+import 'package:foresight/data/repositories/trading_repository.dart';
 import 'package:foresight/domain/onboarding_flow.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
@@ -81,6 +83,7 @@ void main() {
       );
       expect(Get.find<ConfigRepository>(), isA<ConfigRepositoryImpl>());
       expect(Get.find<MarketRepository>(), isA<MarketRepositoryImpl>());
+      expect(Get.find<TradingRepository>(), isA<PracticeTradingRepository>());
       expect(Get.find<RealtimeService>(), same(services.realtime));
       expect(Get.isRegistered<OnboardingFlow>(), isTrue);
     });

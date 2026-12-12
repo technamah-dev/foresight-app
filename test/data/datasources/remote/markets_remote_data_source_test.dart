@@ -79,6 +79,36 @@ void main() {
     expect(series.points.single.chance, Price(5000));
   });
 
+  test('reads the orderbook of a market', () async {
+    api.respond = (_) => <String, Object?>{
+      'ticker': 'KX-1',
+      'yesBids': <Object?>[
+        <String, Object?>{'price': '0.41', 'quantity': '10.00'},
+      ],
+      'noBids': <Object?>[],
+      'impliedYesAsk': null,
+      'impliedNoAsk': '0.59',
+    };
+
+    final orderbook = await source.orderbook('KX-1');
+
+    expect(api.calls.single.method, 'GET');
+    expect(api.calls.single.path, ApiEndpoints.orderbook('KX-1'));
+    expect(orderbook.askFor(MarketSide.no), Price(5900));
+    expect(orderbook.askFor(MarketSide.yes), isNull);
+
+    api.respond = (_) => <String, Object?>{
+      'ticker': 'KX-1',
+      'yesBids': <Object?>[
+        <String, Object?>{'price': '0.41', 'quantity': '10.00'},
+      ],
+      'noBids': <Object?>[],
+      'impliedYesAsk': null,
+      'impliedNoAsk': '0.59',
+    }..['ticker'] = 'KX-2';
+    await expectLater(source.orderbook('KX-1'), throwsFormatException);
+  });
+
   test('a ticker outside the server pattern is never sent', () async {
     for (final ticker in <String>['', 'kx-1', '../me', 'KX/1', 'KX?a=1']) {
       await expectLater(
@@ -88,6 +118,11 @@ void main() {
       );
       await expectLater(
         source.candles(ticker, CandleRange.day),
+        throwsA(isA<NotFoundException>()),
+        reason: ticker,
+      );
+      await expectLater(
+        source.orderbook(ticker),
         throwsA(isA<NotFoundException>()),
         reason: ticker,
       );

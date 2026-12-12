@@ -9,6 +9,7 @@ final class MockRoute {
     this.substituteTicker = false,
     this.pages = const <String, String>{},
     this.substituteQuery = const <String>{},
+    this.echoRequest = const <String>{},
     this.transform,
   });
 
@@ -38,6 +39,10 @@ final class MockRoute {
   /// Query parameters written into the body's top-level keys of the same
   /// name when the request carries them, e.g. the candles `range`.
   final Set<String> substituteQuery;
+
+  /// Top-level keys of a JSON request body written into the answer, e.g. the
+  /// order's ticker and side, so a fill matches its order.
+  final Set<String> echoRequest;
 
   /// Changes the answer for the request's query, after the substitutions.
   final Object? Function(Object? body, Map<String, Object?> query)? transform;
@@ -165,6 +170,7 @@ abstract final class MockRoutes {
       pattern: _path('/practice/orders'),
       fixture: 'practice/order_filled.json',
       status: 201,
+      echoRequest: <String>{'ticker', 'side'},
     ),
     MockRoute(
       method: 'GET',

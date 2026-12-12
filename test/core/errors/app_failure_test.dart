@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/core/errors/app_exception.dart';
 import 'package:foresight/core/errors/app_failure.dart';
 
 import '../../helpers/app_failures.dart';
@@ -13,6 +14,7 @@ String _expectedKey(AppFailure failure) => switch (failure) {
   RateLimitedFailure() => 'failure.rate_limited',
   ValidationFailure() => 'failure.validation',
   NotFoundFailure() => 'failure.not_found',
+  TradeRejectedFailure() => 'failure.insufficient_balance',
   ServerFailure() => 'failure.server',
   IntegrityFailure() => 'failure.integrity',
   UnknownFailure() => 'failure.unknown',
@@ -20,10 +22,10 @@ String _expectedKey(AppFailure failure) => switch (failure) {
 
 void main() {
   group('AppFailure', () {
-    test('has exactly ten cases, each listed once in allAppFailures', () {
+    test('has exactly eleven cases, each listed once in allAppFailures', () {
       final types = allAppFailures.map((f) => f.runtimeType).toSet();
-      expect(allAppFailures, hasLength(10));
-      expect(types, hasLength(10));
+      expect(allAppFailures, hasLength(11));
+      expect(types, hasLength(11));
     });
 
     for (final failure in allAppFailures) {
@@ -35,6 +37,28 @@ void main() {
     test('every default message key is distinct', () {
       final keys = allAppFailures.map((f) => f.messageKey).toSet();
       expect(keys, hasLength(allAppFailures.length));
+    });
+
+    test('each trade rejection has its own key and reason', () {
+      const cases = <TradeRejectedFailure, (TradeRejection, String)>{
+        TradeRejectedFailure.insufficientBalance(): (
+          TradeRejection.insufficientBalance,
+          'failure.insufficient_balance',
+        ),
+        TradeRejectedFailure.marketClosed(): (
+          TradeRejection.marketClosed,
+          'failure.market_closed',
+        ),
+        TradeRejectedFailure.noLiquidity(): (
+          TradeRejection.noLiquidity,
+          'failure.no_liquidity',
+        ),
+      };
+      for (final MapEntry(key: failure, value: (reason, key))
+          in cases.entries) {
+        expect(failure.reason, reason);
+        expect(failure.messageKey, key);
+      }
     });
 
     test('a case can carry a more specific message key', () {

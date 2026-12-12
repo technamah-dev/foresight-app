@@ -1,3 +1,5 @@
+import 'package:foresight/core/errors/app_exception.dart';
+
 /// A failure the UI may show. Carries a translation key, never raw server text.
 sealed class AppFailure {
   const AppFailure({required this.messageKey});
@@ -32,6 +34,24 @@ final class ValidationFailure extends AppFailure {
 /// The thing asked for does not exist, such as an unknown market.
 final class NotFoundFailure extends AppFailure {
   const NotFoundFailure({super.messageKey = 'failure.not_found'});
+}
+
+/// The server refused a practice trade: not enough points, the market is
+/// closed, or there is nothing to trade with.
+final class TradeRejectedFailure extends AppFailure {
+  const TradeRejectedFailure.insufficientBalance()
+    : reason = TradeRejection.insufficientBalance,
+      super(messageKey: 'failure.insufficient_balance');
+
+  const TradeRejectedFailure.marketClosed()
+    : reason = TradeRejection.marketClosed,
+      super(messageKey: 'failure.market_closed');
+
+  const TradeRejectedFailure.noLiquidity()
+    : reason = TradeRejection.noLiquidity,
+      super(messageKey: 'failure.no_liquidity');
+
+  final TradeRejection reason;
 }
 
 final class ServerFailure extends AppFailure {

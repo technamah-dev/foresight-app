@@ -52,6 +52,7 @@ Type _expectedFailure(AppException exception) => switch (exception) {
   RateLimitedException() => RateLimitedFailure,
   ValidationException() => ValidationFailure,
   NotFoundException() => NotFoundFailure,
+  TradeRejectedException() => TradeRejectedFailure,
   ServerException() => ServerFailure,
   UnknownException() => UnknownFailure,
 };
@@ -184,6 +185,41 @@ void main() {
         ErrorMapper.toFailure(const NotFoundException()),
         isA<NotFoundFailure>(),
       );
+    });
+
+    test('409 with a trade code → TradeRejectedException', () {
+      for (final rejection in TradeRejection.values) {
+        final mapped = ErrorMapper.fromDio(
+          _status(409, body: _envelope(rejection.code)),
+        );
+        expect(
+          mapped,
+          isA<TradeRejectedException>().having(
+            (e) => e.reason,
+            'reason',
+            rejection,
+          ),
+        );
+        final failure = ErrorMapper.toFailure(mapped);
+        expect(
+          failure,
+          isA<TradeRejectedFailure>().having(
+            (f) => f.reason,
+            'reason',
+            rejection,
+          ),
+        );
+        expect(failure.messageKey, 'failure.${rejection.code}');
+      }
+    });
+
+    test('409 with another code or none → UnknownException', () {
+      for (final body in <Object?>[null, _envelope('other'), 'text']) {
+        expect(
+          ErrorMapper.fromDio(_status(409, body: body)),
+          isA<UnknownException>(),
+        );
+      }
     });
 
     test('other unhandled 4xx → UnknownException', () {
