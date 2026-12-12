@@ -9,6 +9,7 @@ final class MockRoute {
     this.substituteTicker = false,
     this.pages = const <String, String>{},
     this.substituteQuery = const <String>{},
+    this.transform,
   });
 
   /// Upper-case HTTP method.
@@ -38,6 +39,9 @@ final class MockRoute {
   /// name when the request carries them, e.g. the candles `range`.
   final Set<String> substituteQuery;
 
+  /// Changes the answer for the request's query, after the substitutions.
+  final Object? Function(Object? body, Map<String, Object?> query)? transform;
+
   bool matches(String method, String path) =>
       this.method == method.toUpperCase() && pattern.hasMatch(path);
 }
@@ -46,13 +50,40 @@ final class MockRoute {
 // fixtures under assets/mocks are the app's expectation of the backend.
 abstract final class MockRoutes {
   /// A market ticker in a path: upper-case letters, digits, `.`, `_`, `-`.
-  static const ticker = '([A-Z0-9][A-Z0-9._-]{1,63})';
+  /// The BFF's ticker pattern (`src/markets/routes.ts`), captured.
+  static const ticker = '([A-Z0-9][A-Z0-9._-]{0,99})';
 
   /// Fixture of `GET /markets` per `cursor` query value; any other cursor, or
   /// none, gets the route's own fixture.
   static const Map<String, String> marketPages = <String, String>{
     'page_2': 'markets/list_page_2.json',
   };
+
+  /// Filters a market page as the BFF does (`src/markets/service.ts`): by
+  /// `category`, and by `q` in the title, event title or Yes subtitle,
+  /// ignoring case. The cursor is left as it is.
+  static Object? filterMarkets(Object? body, Map<String, Object?> query) {
+    final markets = body is Map<String, Object?> ? body['markets'] : null;
+    if (body is! Map<String, Object?> || markets is! List<Object?>) {
+      return body;
+    }
+    final category = query['category'];
+    final rawSearch = query['q'];
+    final needle = rawSearch is String ? rawSearch.trim().toLowerCase() : '';
+    bool keep(Object? market) {
+      if (market is! Map<String, Object?>) return false;
+      if (category is String && market['category'] != category) return false;
+      if (needle.isEmpty) return true;
+      final hay = <Object?>[
+        market['title'],
+        market['eventTitle'] ?? '',
+        market['yesSubTitle'] ?? '',
+      ].join(' ').toLowerCase();
+      return hay.contains(needle);
+    }
+
+    return <String, Object?>{...body, 'markets': markets.where(keep).toList()};
+  }
 
   static String marketDetailFixture(String ticker) =>
       'markets/detail/$ticker.json';
@@ -109,6 +140,7 @@ abstract final class MockRoutes {
       pattern: _path('/markets'),
       fixture: 'markets/list.json',
       pages: marketPages,
+      transform: filterMarkets,
     ),
     MockRoute(
       method: 'GET',

@@ -138,20 +138,21 @@ void main() {
       'SAMPLE-CPI-27JAN',
       'SAMPLE-BTC-27JAN-100K',
       'SAMPLE-FILM-27-BESTPIC',
+      'A',
       'A1',
       'X.Y_Z-9',
-      'A' * 64,
+      'A' * 100,
     ]) {
       expect(ticker.hasMatch(valid), isTrue, reason: valid);
     }
     for (final invalid in <String>[
-      'A',
+      '',
       'sample-cpi',
       '-SAMPLE',
       '.SAMPLE',
       'SAMPLE/CPI',
       'SAMPLE CPI',
-      'A' * 65,
+      'A' * 101,
     ]) {
       expect(ticker.hasMatch(invalid), isFalse, reason: invalid);
     }
@@ -165,6 +166,80 @@ void main() {
     expect(list.pages, <String, String>{'page_2': 'markets/list_page_2.json'});
     expect(candles.substituteQuery, <String>{'range'});
     expect(candles.substituteTicker, isTrue);
+  });
+
+  group('the market list filters like the BFF', () {
+    Map<String, Object?> market(
+      String ticker,
+      String category, {
+      String title = 'Title',
+      String? eventTitle,
+      String? yesSubTitle,
+    }) => <String, Object?>{
+      'ticker': ticker,
+      'category': category,
+      'title': title,
+      'eventTitle': eventTitle,
+      'yesSubTitle': yesSubTitle,
+    };
+    final page = <String, Object?>{
+      'markets': <Object?>[
+        market('A', 'crypto', title: 'Bitcoin above 100K'),
+        market('B', 'economy', eventTitle: 'CPI release'),
+        market('C', 'economy', yesSubTitle: 'Above 0.3%'),
+        'not a market',
+      ],
+      'nextCursor': 'page_2',
+    };
+    List<Object?> tickers(Object? body) => <Object?>[
+      for (final market
+          in (body! as Map<String, Object?>)['markets']! as List<Object?>)
+        (market! as Map<String, Object?>)['ticker'],
+    ];
+
+    test('by category', () {
+      final body = MockRoutes.filterMarkets(page, <String, Object?>{
+        'category': 'economy',
+      });
+
+      expect(tickers(body), <String>['B', 'C']);
+      expect((body! as Map<String, Object?>)['nextCursor'], 'page_2');
+    });
+
+    test('by search in the title, event title or Yes subtitle', () {
+      List<Object?> search(String q) =>
+          tickers(MockRoutes.filterMarkets(page, <String, Object?>{'q': q}));
+
+      expect(search('BITCOIN'), <String>['A']);
+      expect(search(' cpi '), <String>['B']);
+      expect(search('0.3%'), <String>['C']);
+      expect(search('nothing'), isEmpty);
+      expect(search('   '), <String>['A', 'B', 'C']);
+      expect(
+        tickers(
+          MockRoutes.filterMarkets(page, <String, Object?>{
+            'category': 'crypto',
+            'q': 'cpi',
+          }),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('anything that is not a market page is left alone', () {
+      final noList = <String, Object?>{'markets': 'x'};
+
+      expect(MockRoutes.filterMarkets(null, const <String, Object?>{}), isNull);
+      expect(
+        MockRoutes.filterMarkets(noList, const <String, Object?>{}),
+        same(noList),
+      );
+      expect(
+        tickers(MockRoutes.filterMarkets(page, const <String, Object?>{})),
+        <String>['A', 'B', 'C'],
+        reason: 'only markets are kept',
+      );
+    });
   });
 
   test('every fixture a route can serve exists', () {

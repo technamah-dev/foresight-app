@@ -92,12 +92,13 @@ final class MockApiInterceptor extends Interceptor {
         if (value is String) body[key] = value;
       }
     }
+    final transformed = route.transform?.call(body, query) ?? body;
     // true: the response interceptors see it, as they would a network answer.
     handler.resolve(
       Response<Object?>(
         requestOptions: options,
         statusCode: route.status,
-        data: body,
+        data: transformed,
         headers: Headers.fromMap(<String, List<String>>{
           Headers.contentTypeHeader: <String>[Headers.jsonContentType],
         }),

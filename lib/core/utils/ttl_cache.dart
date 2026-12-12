@@ -60,3 +60,45 @@ final class TtlCache<T extends Object> {
     put(change(current));
   }
 }
+
+/// A [TtlCache] per key, at most [maxEntries] of them: using a key makes it
+/// the newest, and the oldest key goes when a new one would pass the limit.
+final class KeyedTtlCache<K extends Object, V extends Object> {
+  KeyedTtlCache({required this.ttl, this.maxEntries = 32, this._now});
+
+  final Duration ttl;
+  final int maxEntries;
+  final DateTime Function()? _now;
+
+  /// Insertion order is age: the first key is the oldest.
+  final Map<K, TtlCache<V>> _entries = <K, TtlCache<V>>{};
+
+  /// The fresh value for [key], if any.
+  V? operator [](K key) => _entries[key]?.value;
+
+  int get length => _entries.length;
+
+  /// As [TtlCache.getOrLoad], for [key].
+  Future<V> getOrLoad(K key, Future<V> Function() load) {
+    final cache = _entries.remove(key) ?? TtlCache<V>(ttl: ttl, now: _now);
+    _entries[key] = cache;
+    while (_entries.length > maxEntries) {
+      _entries.remove(_entries.keys.first)!.clear();
+    }
+    return cache.getOrLoad(load);
+  }
+
+  void remove(K key) => _entries.remove(key)?.clear();
+
+  void removeWhere(bool Function(K key) test) {
+    _entries.keys.where(test).toList().forEach(remove);
+  }
+
+  /// Forgets every key. A load that is still running stores nothing.
+  void clear() {
+    for (final cache in _entries.values) {
+      cache.clear();
+    }
+    _entries.clear();
+  }
+}

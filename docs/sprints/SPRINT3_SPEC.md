@@ -40,14 +40,19 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
 - **Market data repository.** `MarketRepository` provides `list(MarketQuery)` → `MarketPage`,
   `detail(ticker)` and `candles(ticker, CandleRange)`.
   - Caches: list pages 30 s (by query and cursor), detail 15 s, candles 60 s (by ticker and range).
-  - Every cache is cleared on a session change. `refresh: true` skips the cache.
+    Each is a `KeyedTtlCache` of at most 32 keys; the least recently used key goes first.
+  - Every cache is cleared on a session change. `refresh: true` skips the cache. Refreshing the
+    first page of a query forgets all of that query's pages, since later pages may change too.
+  - A ticker outside the BFF's pattern is never sent: the data source answers `NotFoundException`.
+    An answer about another ticker or range is malformed.
   - Dio's default transformer already decodes large bodies off the main isolate (build prompt §8).
 - **404 → `NotFoundFailure`.** It is a new `AppFailure` case with message key `failure.not_found`.
   Market detail shows it as "market not found", like an invalid ticker.
 - **Home without a discovery endpoint.** The BFF has no curated list yet. Home loads the first page
   of `GET /markets?status=open`. The pure function `Discover.from(markets)` takes the market with
   the highest `volume24h` as featured, and the next five as trending (ties keep server order). When
-  the BFF adds curation (open question S3-2), Home switches to it.
+  the BFF adds curation (open question S3-2), Home switches to it. The BFF's `status` already
+  defaults to `open`, so the app does not send it. Only open markets are ranked.
 - **Sort waits for the server.** The BFF pages through Kalshi events, so only the server can sort
   the whole catalogue, and it rejects unknown parameters with 400. The sort menu (most traded,
   closing soon) appears only when the server flag `marketSort` is on (default off). Only then does
@@ -57,6 +62,9 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
     64).
   - Category chips: All, Economy, Crypto, Culture, Weather.
   - Paging is infinite scroll, driven by `nextCursor`, with pull to refresh.
+  - The BFF filters one upstream page at a time, so a filtered page can be empty while
+    `nextCursor` is set. The list then loads the next page by itself, up to 5 pages in a row,
+    and after that shows a "Load more" row. "No results" shows only when there are no more pages.
   - A new query cancels the old one: a late response for an old query is dropped.
 - **Navigation shell.** Home, Markets, Portfolio and Profile are top-level tabs on a shared
   `AppNavigationBar`. Switching tabs replaces the stack (`offAllNamed`), so there is no back stack
