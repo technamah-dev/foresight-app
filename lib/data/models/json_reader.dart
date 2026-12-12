@@ -31,6 +31,10 @@ extension type const JsonReader(Map<String, Object?> _json) {
         (throw FormatException('$key is not a timestamp'));
   }
 
+  DateTime requiredTimestamp(String key) =>
+      optionalTimestamp(key) ??
+      (throw FormatException('$key is missing or has the wrong type'));
+
   /// Epoch seconds, as the BFF sends candle and tick times, from 1970 to the
   /// end of what DateTime holds; anything else is malformed.
   DateTime? optionalEpochSeconds(String key) {

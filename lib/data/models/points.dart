@@ -45,6 +45,14 @@ extension type const Points._(int hundredths) implements Object {
 
   bool get isNegative => hundredths < 0;
 
+  /// The API's form: two decimal places, a minus sign for a loss ("25.00",
+  /// "-1.50").
+  String toJson() {
+    final magnitude = hundredths.abs();
+    final fraction = (magnitude % _scale).toString().padLeft(2, '0');
+    return '${hundredths < 0 ? '-' : ''}${magnitude ~/ _scale}.$fraction';
+  }
+
   Points operator +(Points other) => Points._(hundredths + other.hundredths);
   Points operator -(Points other) => Points._(hundredths - other.hundredths);
   Points operator -() => Points._(-hundredths);

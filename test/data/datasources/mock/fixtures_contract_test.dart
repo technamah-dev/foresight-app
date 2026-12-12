@@ -12,6 +12,9 @@ import 'package:foresight/data/datasources/mock/fixture_loader.dart';
 import 'package:foresight/data/models/candle.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/market_page.dart';
+import 'package:foresight/data/models/orderbook.dart';
+import 'package:foresight/data/models/points.dart';
+import 'package:foresight/data/models/practice.dart';
 import 'package:foresight/data/models/price.dart';
 
 typedef _Json = Map<String, Object?>;
@@ -212,6 +215,63 @@ void _checkMarket(_Json market, {required bool detail}) {
 
 /// Every (key, value) pair at any depth. Scalars inside a list carry the
 /// list's key.
+/// Every practice position field; those that do not apply to its status are
+/// null.
+const _positionFields = <String>{
+  'ticker',
+  'side',
+  'contracts',
+  'averagePrice',
+  'currentPrice',
+  'cost',
+  'marketValue',
+  'unrealizedPnl',
+  'realizedPnl',
+  'maxPayout',
+  'status',
+  'result',
+  'payout',
+  'openedAt',
+};
+
+void _checkPosition(_Json position) {
+  final where = '${position['ticker']}';
+  expect(position['ticker']! as String, startsWith('SAMPLE-'), reason: where);
+  expect(position['side'], isIn(<String>['yes', 'no']), reason: where);
+  _time(position['openedAt'], '$where openedAt');
+  final contracts = _count(position['contracts'], where, min: 1);
+  final average = _price(position['averagePrice'], '$where averagePrice');
+  final cost = _cents(position['cost'], '$where cost');
+  expect(cost, contracts * average, reason: where);
+  expect(_cents(position['maxPayout'], where), contracts * 100);
+
+  switch (position['status']) {
+    case 'open':
+      final current = _price(position['currentPrice'], '$where currentPrice');
+      final value = _cents(position['marketValue'], '$where marketValue');
+      expect(value, contracts * current, reason: where);
+      expect(_cents(position['unrealizedPnl'], where), value - cost);
+      for (final key in <String>['realizedPnl', 'result', 'payout']) {
+        expect(position[key], isNull, reason: '$where $key');
+      }
+    case 'settled':
+      expect(position['result'], isIn(<String>['yes', 'no']), reason: where);
+      final won = position['result'] == position['side'];
+      final payout = _cents(position['payout'], '$where payout');
+      expect(payout, won ? contracts * 100 : 0, reason: where);
+      expect(_cents(position['realizedPnl'], where), payout - cost);
+      for (final key in <String>[
+        'currentPrice',
+        'marketValue',
+        'unrealizedPnl',
+      ]) {
+        expect(position[key], isNull, reason: '$where $key');
+      }
+    default:
+      fail('$where: unexpected status ${position['status']}');
+  }
+}
+
 Iterable<(String, Object?)> _pairs(Object? json, [String key = '']) sync* {
   switch (json) {
     case final Map<String, Object?> map:
@@ -481,38 +541,15 @@ void main() {
 
   group('practice', () {
     final position = _read('practice/position.json');
+    final portfolio = _read('practice/portfolio.json');
 
     test('position: cost, value, profit and payout add up', () {
-      _hasKeys(position, <String>{
-        'ticker',
-        'side',
-        'contracts',
-        'averagePrice',
-        'currentPrice',
-        'cost',
-        'marketValue',
-        'unrealizedPnl',
-        'maxPayout',
-        'status',
-        'openedAt',
-      }, 'position');
-      expect(position['side'], isIn(<String>['yes', 'no']));
+      _hasKeys(position, _positionFields, 'position');
       expect(position['status'], 'open');
-      _time(position['openedAt'], 'openedAt');
-      final contracts = _count(position['contracts'], 'contracts', min: 1);
-      final average = _price(position['averagePrice'], 'averagePrice');
-      final current = _price(position['currentPrice'], 'currentPrice');
-      final cost = _cents(position['cost'], 'cost');
-      final value = _cents(position['marketValue'], 'marketValue');
-
-      expect(cost, contracts * average);
-      expect(value, contracts * current);
-      expect(_cents(position['unrealizedPnl'], 'unrealizedPnl'), value - cost);
-      expect(_cents(position['maxPayout'], 'maxPayout'), contracts * 100);
+      _checkPosition(position);
     });
 
     test('portfolio: balance, score and the value of its positions', () {
-      final portfolio = _read('practice/portfolio.json');
       _hasKeys(portfolio, <String>{
         'balance',
         'unit',
@@ -520,23 +557,46 @@ void main() {
         'forecastScore',
         'positions',
       }, 'portfolio');
-      expect(_cents(portfolio['balance'], 'balance'), 1000000);
+      _cents(portfolio['balance'], 'balance');
       expect(portfolio['unit'], 'practice_points');
 
-      final score = portfolio['forecastScore']! as _Json;
-      _hasKeys(score, <String>{'brier', 'resolvedCount'}, 'forecastScore');
-      expect(_cents(score['brier'], 'brier'), inInclusiveRange(0, 100));
-      _count(score['resolvedCount'], 'resolvedCount');
-
       final positions = _list(portfolio['positions'], 'positions');
-      expect(positions, <_Json>[position]);
+      for (final item in positions) {
+        _hasKeys(item, _positionFields, '${item['ticker']}');
+        _checkPosition(item);
+      }
+      expect(positions.first, position);
+      expect(positions.map((item) => item['status']).toSet(), <String>{
+        'open',
+        'settled',
+      });
       expect(
         _cents(portfolio['openPositionsValue'], 'openPositionsValue'),
-        positions.fold<int>(
-          0,
-          (sum, item) => sum + _cents(item['marketValue'], 'marketValue'),
-        ),
+        positions
+            .where((item) => item['status'] == 'open')
+            .fold<int>(
+              0,
+              (sum, item) => sum + _cents(item['marketValue'], 'marketValue'),
+            ),
       );
+    });
+
+    test('forecast score: the Brier score of the settled positions', () {
+      final score = portfolio['forecastScore']! as _Json;
+      _hasKeys(score, <String>{'brier', 'resolvedCount'}, 'forecastScore');
+      final settled = _list(
+        portfolio['positions'],
+        'positions',
+      ).where((item) => item['status'] == 'settled').toList();
+      expect(_count(score['resolvedCount'], 'resolvedCount'), settled.length);
+      // Each forecast is the side's average price as the chance of that side:
+      // (1 − p)² when it won, p² when it lost. In ten-thousandths.
+      final sum = settled.fold<int>(0, (total, item) {
+        final p = _price(item['averagePrice'], 'averagePrice');
+        final miss = item['result'] == item['side'] ? 100 - p : p;
+        return total + miss * miss;
+      });
+      expect(_cents(score['brier'], 'brier') * 100, sum ~/ settled.length);
     });
 
     test('order filled: cost, payout and loss add up; no fee', () {
@@ -612,11 +672,13 @@ void main() {
       final items = _list(activity['items'], 'items');
 
       expect(items.map((item) => item['type']).toSet(), <String>{
-        'order_filled',
-        'position_closed',
+        'buy',
+        'sell',
         'payout',
+        'grant',
       });
       DateTime? previous;
+      var balance = 0;
       for (final item in items) {
         final where = '${item['id']}';
         _hasKeys(item, <String>{
@@ -630,28 +692,60 @@ void main() {
           'occurredAt',
         }, where);
         expect(item['id']! as String, startsWith('act_'));
+        final amount = _cents(item['amount'], '$where amount');
+        balance += amount;
+        final at = _time(item['occurredAt'], where);
+        if (previous != null) expect(at.isBefore(previous), isTrue);
+        previous = at;
+        if (item['type'] == 'grant') {
+          for (final key in <String>['ticker', 'side', 'contracts', 'price']) {
+            expect(item[key], isNull, reason: '$where $key');
+          }
+          expect(amount, greaterThan(0), reason: where);
+          continue;
+        }
         expect(item['side'], isIn(<String>['yes', 'no']));
         final contracts = _count(item['contracts'], where, min: 1);
         final price = _cents(item['price'], '$where price');
         expect(price, inInclusiveRange(1, 100), reason: where);
         if (item['type'] == 'payout') expect(price, 100, reason: where);
         final value = contracts * price;
-        expect(
-          _cents(item['amount'], '$where amount'),
-          item['type'] == 'order_filled' ? -value : value,
-          reason: where,
-        );
-        final at = _time(item['occurredAt'], where);
-        if (previous != null) expect(at.isBefore(previous), isTrue);
-        previous = at;
+        expect(amount, item['type'] == 'buy' ? -value : value, reason: where);
       }
+      expect(items.last['type'], 'grant', reason: 'the first entry');
+      expect(balance, _cents(portfolio['balance'], 'balance'));
+    });
+
+    test('the app reads every practice fixture', () {
+      final read = Portfolio.fromJson(portfolio);
+      expect(read.balance, Points.parse('9979.60', 'balance'));
+      expect(read.openPositions.single.ticker, position['ticker']);
+      expect(read.settledPositions.single.won, isTrue);
+      expect(read.forecastScore.brier?.display, '0.16');
+      expect(PracticePosition.fromJson(position).isOpen, isTrue);
+      expect(
+        OrderFill.fromJson(_read('practice/order_filled.json')).contracts,
+        100,
+      );
+      expect(
+        ClosedPosition.fromJson(_read('practice/position_closed.json'))
+            .realizedPnl,
+        Points.whole(1),
+      );
+      final page = ActivityPage.fromJson(_read('practice/activity.json'));
+      expect(page.items, hasLength(6));
+      expect(page.items.last.type, ActivityType.grant);
+      expect(page.hasMore, isFalse);
+      final book = Orderbook.fromJson(_read('markets/orderbook.json'));
+      expect(book.askFor(MarketSide.yes), Price.parse('0.43', 'ask'));
+      expect(book.yesBids, hasLength(3));
     });
   });
 
   group('every fixture', () {
     final fixtures = _allFixtures();
 
-    test('there are nineteen', () {
+    test('there are twenty', () {
       expect(fixtures, hasLength(20));
     });
 
@@ -693,10 +787,12 @@ void main() {
       };
       for (final MapEntry(key: file, value: json) in fixtures.entries) {
         for (final (key, value) in _pairs(json)) {
-          if (!enums.contains(key) || value is List) continue;
+          if (!enums.contains(key) || value is List || value == null) {
+            continue;
+          }
           expect(value, isA<String>(), reason: '$file: $key');
           expect(
-            _lowerSnake.hasMatch(value! as String),
+            _lowerSnake.hasMatch(value as String),
             isTrue,
             reason: '$file: $key = $value',
           );

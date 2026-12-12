@@ -102,4 +102,20 @@ void main() {
     }
     expect(total, Points.whole(1));
   });
+
+  group('Points.toJson', () {
+    test('writes two decimal places and a minus sign for a loss', () {
+      expect(Points.whole(25).toJson(), '25.00');
+      expect(Points(5).toJson(), '0.05');
+      expect(Points(-150).toJson(), '-1.50');
+      expect(Points(-5).toJson(), '-0.05');
+      expect(Points.zero.toJson(), '0.00');
+    });
+
+    test('round-trips through parse', () {
+      for (final raw in <String>['0.00', '10000.00', '-42.10', '0.99']) {
+        expect(Points.parse(raw, 'amount').toJson(), raw);
+      }
+    });
+  });
 }

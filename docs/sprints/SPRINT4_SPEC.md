@@ -60,8 +60,13 @@ computes a balance itself.
   maxLoss, filledAt}`. The same key returns the same fill. Errors (code in the error body):
   400 `invalid_order`, 409 `insufficient_balance`, 409 `market_closed`, 409 `no_liquidity`.
 - `GET /practice/portfolio` → `{balance, unit: "practice_points", openPositionsValue,
-  forecastScore: {brier, resolvedCount}, positions: [...]}`. Positions carry `status` open,
-  closed or settled; settled ones add `result` ("yes"|"no") and `payout`.
+  forecastScore: {brier, resolvedCount}, positions: [...]}`. Positions carry `ticker, side,
+  contracts, averagePrice, cost, maxPayout, status, openedAt` and `status` open, closed or
+  settled. Open ones add `currentPrice`, `marketValue` and `unrealizedPnl`; closed and settled
+  ones add `realizedPnl` (from the server, so the app never computes it); settled ones also add
+  `result` ("yes"|"no") and `payout`. Fields that don't apply are null. `unit` must be
+  `practice_points`, or the app rejects the answer. `brier` is a decimal from 0 to 1, null (or
+  ignored) while `resolvedCount` is 0.
 - `GET /practice/positions/{ticker}` → one position (fields as in the portfolio); 404 when the
   user holds none.
 - `POST /practice/positions/{ticker}/close`, header `Idempotency-Key` → `{ticker, side,
@@ -69,6 +74,8 @@ computes a balance itself.
   position (S4-4).
 - `GET /practice/activity?cursor=` → `{items: [{id, type, ticker, side, contracts, price,
   amount, occurredAt}], cursor}`; `type` is buy, sell, payout or grant (the starting points).
+  `amount` is the signed change to the balance (negative for a buy); a grant's `ticker`, `side`,
+  `contracts` and `price` are null.
 - Realtime has no `position_update` yet: the screens refresh instead (§4).
 
 ## 4. Screens

@@ -16,11 +16,25 @@ enum MarketStatus {
       values.firstWhere((status) => status.name == raw, orElse: () => unknown);
 }
 
+/// The two sides of a market's contract.
+enum MarketSide {
+  yes,
+  no;
+
+  /// The API value: "yes" or "no".
+  String get apiValue => name;
+
+  /// A required JSON field: anything but "yes" or "no" is a
+  /// [FormatException] that names [field], never the value.
+  static MarketSide fromJson(Object? json, String field) => switch (json) {
+    'yes' => yes,
+    'no' => no,
+    _ => throw FormatException('$field is not a side'),
+  };
+}
+
 /// The Phase 1 categories (no sports). The server may send others; they show
 /// without a category label.
-/// The two sides of a market's contract.
-enum MarketSide { yes, no }
-
 enum MarketCategory {
   economy,
   crypto,
