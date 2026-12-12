@@ -1,6 +1,6 @@
 // An onboarded user over the dev mock API (assets/mocks) reaches the
-// Sprint 5 screens through the app's own links: Portfolio's Invite friends
-// and the bell on Market detail.
+// Sprint 5 screens through the app's own links: Portfolio's Invite friends,
+// the bell on Market detail and Profile's Alerts.
 
 import 'dart:async';
 
@@ -71,5 +71,15 @@ void main() {
     expect(find.text(bitcoinTitle), findsOneWidget);
     expect(find.text('Big price moves'), findsOneWidget);
     expect(find.text('Closing soon'), findsOneWidget);
+  });
+
+  testWidgets('the Profile tab opens Alerts', (tester) async {
+    await boot(tester);
+
+    await tapAndSettle(tester, find.text('Profile').last);
+    expect(title('Profile and settings'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Alerts'));
+
+    expect(title('Alerts'), findsOneWidget);
   });
 }
