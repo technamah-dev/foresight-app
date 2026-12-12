@@ -157,6 +157,12 @@ const Map<String, String> enUs = {
   'otp.title': 'Verify code',
   'payout.title': 'Payout',
   'placeholder.coming_in_sprint': 'This screen arrives in Sprint @sprint.',
+  'points.down': '▼ @amount',
+  'points.down_label': 'Down @amount',
+  'points.many': '@amount points',
+  'points.one': '@amount point',
+  'points.up': '▲ @amount',
+  'points.up_label': 'Up @amount',
   'portfolio.title': 'Portfolio',
   'position.title': 'Position',
   'practice.disclaimer':
@@ -199,6 +205,12 @@ const Map<String, String> enUs = {
       'Policy.',
   'sign_up.title': 'Sign up',
   'trade_sheet.title': 'Trade',
+  'trade_summary.estimate_note':
+      'Estimates at the current price. The final fill decides.',
+  'trade_summary.fee': 'Fee',
+  'trade_summary.max_loss': 'Max loss',
+  'trade_summary.max_payout': 'Max payout',
+  'trade_summary.shares': 'Shares',
   'welcome.get_started': 'Get started',
   'welcome.have_account': 'I already have an account',
   'welcome.tagline':

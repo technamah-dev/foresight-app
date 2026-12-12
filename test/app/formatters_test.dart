@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/formatters.dart';
+import 'package:foresight/data/models/points.dart';
 import 'package:foresight/data/models/price.dart';
 import 'package:intl/intl.dart';
 
@@ -63,5 +64,19 @@ void main() {
     );
     expect(Formatters.date(time), contains('2027'));
     expect(Formatters.date(time), isNot(contains(':')));
+  });
+
+  test('points: separators, two places only when needed, a minus for loss', () {
+    expect(Formatters.points(Points.whole(10000)), '10,000');
+    expect(Formatters.points(Points(997960)), '9,979.60');
+    expect(Formatters.points(Points(5)), '0.05');
+    expect(Formatters.points(Points.zero), '0');
+    expect(Formatters.points(Points(-150)), '-1.50');
+    expect(Formatters.points(Points.whole(-2100)), '-2,100');
+  });
+
+  test('counts have thousands separators', () {
+    expect(Formatters.count(58), '58');
+    expect(Formatters.count(1250000), '1,250,000');
   });
 }

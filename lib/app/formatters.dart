@@ -1,3 +1,4 @@
+import 'package:foresight/data/models/points.dart';
 import 'package:foresight/data/models/price.dart';
 import 'package:intl/intl.dart';
 
@@ -20,6 +21,23 @@ abstract final class Formatters {
   /// A number of contracts, compact: "18K", "1.2M".
   static String quantity(Quantity quantity) =>
       NumberFormat.compact(locale: _locale).format(quantity.whole);
+
+  /// Practice points with thousands separators: "10,000" when whole, else
+  /// two places, "9,979.60". A loss keeps its minus sign: "-1.50".
+  static String points(Points points) {
+    final hundredths = points.hundredths.abs();
+    final whole = NumberFormat.decimalPattern(_locale)
+        .format(hundredths ~/ 100);
+    final fraction = hundredths % 100;
+    final sign = points.isNegative ? '-' : '';
+    return fraction == 0
+        ? '$sign$whole'
+        : '$sign$whole.${fraction.toString().padLeft(2, '0')}';
+  }
+
+  /// A whole number of contracts with thousands separators: "1,250".
+  static String count(int count) =>
+      NumberFormat.decimalPattern(_locale).format(count);
 
   /// A day in the device's time zone: "Jan 13, 2027".
   static String date(DateTime time) =>
