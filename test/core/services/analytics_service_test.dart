@@ -14,6 +14,11 @@ void main() {
     RealMoneyNotifyRequested(),
     DisclosuresAccepted(),
     AccountDeleted(),
+    MarketViewed(ticker: 'SAMPLE-IDX-27JAN13'),
+    MarketsFiltered(category: 'economy'),
+    MarketsFiltered(category: 'all'),
+    MarketsSearched(),
+    ChartRangeSelected(range: '1W'),
   ];
 
   test('every event has a snake_case name', () {
@@ -40,9 +45,39 @@ void main() {
       ).parameters,
       <String, Object>{'practice_allowed': false, 'real_money_allowed': true},
     );
+    expect(
+      const MarketViewed(ticker: 'SAMPLE-IDX-27JAN13').parameters,
+      <String, Object>{'ticker': 'SAMPLE-IDX-27JAN13'},
+    );
+    expect(
+      const MarketsFiltered(category: 'crypto').parameters,
+      <String, Object>{'category': 'crypto'},
+    );
+    expect(const MarketsSearched().parameters, isEmpty);
+    expect(const ChartRangeSelected(range: 'ALL').parameters, <String, Object>{
+      'range': 'ALL',
+    });
+    const words = <String>[
+      'phone',
+      'email',
+      'all',
+      'economy',
+      'crypto',
+      'culture',
+      'weather',
+      '1D',
+      '1W',
+      '1M',
+      'ALL',
+    ];
+    final ticker = RegExp(r'^[A-Z0-9][A-Z0-9._-]{0,99}$');
     for (final event in events) {
-      for (final value in event.parameters.values) {
-        expect(value, anyOf(isA<bool>(), isIn(<String>['phone', 'email'])));
+      for (final MapEntry(:key, :value) in event.parameters.entries) {
+        if (key == 'ticker') {
+          expect(value, isA<String>().having(ticker.hasMatch, 'ticker', true));
+        } else {
+          expect(value, anyOf(isA<bool>(), isIn(words)), reason: key);
+        }
       }
     }
   });

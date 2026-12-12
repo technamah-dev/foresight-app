@@ -373,6 +373,23 @@ void main() {
       expect(picks, <MarketCategory?>[MarketCategory.weather, null]);
     });
 
+    testWidgets('as links, none is chosen and every tap reports', (
+      tester,
+    ) async {
+      final picks = <MarketCategory?>[];
+      await pumpScreen(
+        tester,
+        frame(CategoryChips.links(onSelected: picks.add)),
+      );
+
+      final chips = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip));
+      expect(chips.any((chip) => chip.selected), isFalse);
+      await tester.tap(find.text('All'));
+      await tester.tap(find.text('All'));
+      await tester.tap(find.text('Crypto'));
+      expect(picks, <MarketCategory?>[null, null, MarketCategory.crypto]);
+    });
+
     test('has a label for every choice', () {
       expect(CategoryChips.labelKey(null), 'category.all');
       for (final category in MarketCategory.values) {

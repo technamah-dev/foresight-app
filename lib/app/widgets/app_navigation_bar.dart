@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:foresight/app/routes/app_routes.dart';
 import 'package:get/get.dart';
 
 /// The top-level tabs.
-enum AppTab { home, markets, portfolio, profile }
+enum AppTab {
+  home(Routes.home),
+  markets(Routes.markets),
+  portfolio(Routes.portfolio),
+  profile(Routes.profile);
+
+  AppTab(this.route);
+
+  /// The tab's screen. Switching tabs replaces the stack with it.
+  final String route;
+}
 
 /// The bottom bar shared by the four tabs. It reports a change of tab; the
 /// screen decides how to switch.

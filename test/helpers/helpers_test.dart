@@ -108,6 +108,7 @@ void main() {
         same(Get.find<AppLockService>().isLocked),
       );
       expect(Get.isRegistered<SessionExpiryListener>(), isTrue);
+      expect(Get.find<RealtimeService>(), isA<FakeRealtimeService>());
     });
 
     test('a plain SessionService fake leaves SessionManager to its own '

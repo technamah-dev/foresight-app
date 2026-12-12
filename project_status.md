@@ -318,7 +318,7 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **E2.** Data: `MarketsRemoteDataSource`, `MarketRepository` and its implementation (caches), `Discover.from`, the mock routes (filter by `category` and `q`, `nextCursor` paging, candles by `range`). Tests. Done: every new file is at 100% line coverage.
 - [x] **E3.** Realtime: add `web_socket_channel ^3.0.3`; throttle, backoff, messages, `WebSocketRealtimeService` (pinned client, headers, reference-counted subscriptions, reconnect, close in the background), `MockRealtimeService`; register by flavour. Tests with a fake channel and fake_async. Done: the services are in `data/realtime/` (they stream a data model); a real local socket server tests the connector; 100% line coverage.
 - [x] **E4.** Shared widgets: `MarketCard`, `PricePill`, `CategoryChips`, `AppNavigationBar`, `ProbabilityChart`, `StaleDataBanner`, `EmptyView`, with goldens. First look at the wireframe for Home, Markets and Market detail (the design canvas linked in section 6 of the context file; read it with the web-fetch agent or the browser pane), and settle the price display (S3-1).
-- [ ] **E5.** Home and Markets: modules, view model tests, and every screen state at 100% and 200% text.
+- [x] **E5.** Home and Markets: modules, view model tests, and every screen state at 100% and 200% text.
 - [ ] **E6.** Market detail: module and tests (chart ranges, ticks, polling while realtime is not live, invalid ticker, Pro teaser).
 - [ ] **E7.** Wiring: routes, bindings, translations, analytics events; the flow test; README.
 - [ ] **E8.** Full `tool/check.sh`, coverage, security review, then the PR "Sprint 3: markets" with base `sprint-2-onboarding`. Update this file.

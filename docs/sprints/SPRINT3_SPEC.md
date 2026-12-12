@@ -72,7 +72,9 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
 - **Navigation shell.** Home, Markets, Portfolio and Profile are top-level tabs on a shared
   `AppNavigationBar`. Switching tabs replaces the stack (`offAllNamed`), so there is no back stack
   between tabs. Market detail is pushed on top. Portfolio and Profile stay placeholders until
-  Sprints 4 and 5. If the wireframe draws a different tab set, the wireframe wins.
+  Sprints 4 and 5. If the wireframe draws a different tab set, the wireframe wins. Home's
+  category shortcuts open the Markets tab filtered: the category travels as the route's
+  arguments, and a link can say `/markets?category=economy`.
 - **Realtime.** `RealtimeService.ticker(ticker)` returns a stream of `MarketTick`, and `status`
   reports `live`, `connecting` or `offline`.
   - One socket to `Env.wsUrl` (`/v1/ws`), using the BFF protocol:
@@ -97,9 +99,11 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
   - Throttle: at most 4 updates per second per market. The first update passes at once, and the
     latest update wins after that.
   - The BFF answers `/ws` with 503 `realtime_disabled` until Kalshi keys are set. The app then
-    tries again every 2 minutes instead of backing off from 1 s. In that state,
-    and whenever `status` is not `live`, Market detail refreshes the market every 15 s while it is
-    open.
+    tries again every 2 minutes instead of backing off from 1 s. In that state, and whenever
+    `status` is not `live`, Home and Market detail refresh quietly every 15 s while they are open
+    (`LivePrices`, one refresh at a time). A failed quiet refresh keeps what is on screen and
+    shows the stale banner. Live prices update cards in place and never reorder Home; the next
+    load ranks it again.
   - In the dev flavour, `MockRealtimeService` sends deterministic ticks (a seeded walk from the
     fixture price, one every 2 s), so dev shows movement with no server.
 - **Market detail.** It shows:
@@ -121,11 +125,13 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
 - **Kalshi attribution.** If `GET /config` sends `attributionText` (already in the config fixture),
   it is shown under market data on Home, Markets and Market detail. The app never writes its own
   (open question S3-3).
-- **Analytics.** No personal data, and the search text is never sent.
+- **Analytics.** No personal data, and the search text is never sent. The events live in
+  `core/`, so they carry plain strings.
   - `MarketViewed(ticker)`.
-  - `MarketsFiltered(category)`.
-  - `MarketsSearched()`.
-  - `ChartRangeSelected(range)`.
+  - `MarketsFiltered(category)`: the category's API value, or `all`. Sent by the Markets chips
+    and by Home's category shortcuts.
+  - `MarketsSearched()`: when a new search runs, not on every keystroke.
+  - `ChartRangeSelected(range)`: the range's API value, such as `1W`.
 - **Tickers** are validated with the BFF's pattern, `^[A-Z0-9][A-Z0-9._-]{0,99}$`
   (`Validators.isMarketTicker`), in the binding before any request.
 
@@ -146,6 +152,8 @@ New, under `lib/`:
 - `data/realtime/`: the services stream `MarketTick`, a data model, so they live in `data/` and
   `core/` stays free of `data/` imports.
   - `realtime_service.dart` (the interface and `RealtimeStatus`).
+  - `live_prices.dart`: `LivePrices` watches a screen's tickers while the socket is live and
+    polls while it is not. Home and Market detail use it.
   - `web_socket_realtime_service.dart` (with `RealtimeSocket`, the connector and
     `ioRealtimeConnector`, which wraps `IOWebSocketChannel` over the pinned client).
   - `mock_realtime_service.dart`.

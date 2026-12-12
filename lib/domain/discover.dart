@@ -1,4 +1,5 @@
 import 'package:foresight/data/models/market.dart';
+import 'package:foresight/data/models/market_tick.dart';
 
 /// What Home shows: one featured market and a trending list. The BFF has no
 /// curation yet (Sprint 3 spec, S3-2), so the open markets of the first page
@@ -32,6 +33,25 @@ final class Discover {
   final List<MarketSummary> trending;
 
   bool get isEmpty => featured == null;
+
+  /// Every market shown, the featured one first.
+  List<MarketSummary> get markets => <MarketSummary>[?featured, ...trending];
+
+  List<String> get tickers => <String>[
+    for (final market in markets) market.ticker,
+  ];
+
+  /// The same markets in the same places, with [tick] applied to its own.
+  /// Live prices never reorder the list; the next load ranks it again.
+  Discover applyTick(MarketTick tick) {
+    MarketSummary apply(MarketSummary market) =>
+        market.ticker == tick.ticker ? market.applyTick(tick) : market;
+    final featured = this.featured;
+    return Discover(
+      featured: featured == null ? null : apply(featured),
+      trending: List<MarketSummary>.unmodifiable(trending.map(apply)),
+    );
+  }
 
   /// Unknown volume ranks last.
   static int _volume(MarketSummary market) =>

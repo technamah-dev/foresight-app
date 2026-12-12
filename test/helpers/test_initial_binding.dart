@@ -15,6 +15,7 @@ import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
@@ -23,6 +24,7 @@ import 'fake_app_lock_service.dart';
 import 'fake_biometric_service.dart';
 import 'fake_dialog_service.dart';
 import 'fake_rasp_service.dart';
+import 'fake_realtime_service.dart';
 import 'fake_screen_protection_service.dart';
 import 'fake_secure_storage_service.dart';
 import 'fake_session_manager.dart';
@@ -53,6 +55,7 @@ class TestInitialBinding extends Bindings {
     AppLockService? appLock,
     DialogService? dialog,
     AnalyticsService? analytics,
+    RealtimeService? realtime,
   }) : env = env ?? Env.forFlavor(Flavor.dev),
        session = session ?? FakeSessionManager(),
        navigation = navigation ?? const GetNavigationService(),
@@ -66,7 +69,8 @@ class TestInitialBinding extends Bindings {
        biometrics = biometrics ?? FakeBiometricService(),
        appLock = appLock ?? FakeAppLockService(),
        dialog = dialog ?? FakeDialogService(),
-       analytics = analytics ?? RecordingAnalyticsService();
+       analytics = analytics ?? RecordingAnalyticsService(),
+       realtime = realtime ?? FakeRealtimeService();
 
   final Env env;
   final SessionService session;
@@ -82,6 +86,7 @@ class TestInitialBinding extends Bindings {
   final AppLockService appLock;
   final DialogService dialog;
   final AnalyticsService analytics;
+  final RealtimeService realtime;
 
   /// [session] when it is a `SessionManager`, otherwise its own fake.
   late final SessionManager sessionManager = switch (session) {
@@ -108,6 +113,7 @@ class TestInitialBinding extends Bindings {
       ..put<NavigationService>(navigation)
       ..put<DialogService>(dialog)
       ..put<AnalyticsService>(analytics)
+      ..put<RealtimeService>(realtime)
       ..put<SessionExpiryListener>(
         SessionExpiryListener(session: sessionManager, navigation: navigation)
           ..start(),

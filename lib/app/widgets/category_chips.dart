@@ -5,14 +5,22 @@ import 'package:get/get.dart';
 
 /// All, then each Phase 1 category, in one scrolling row. Null is All.
 class CategoryChips extends StatelessWidget {
+  /// A filter: [selected] shows as chosen, and only a new choice reports.
   const CategoryChips({
     required this.selected,
     required this.onSelected,
     super.key,
-  });
+  }) : _links = false;
+
+  /// Shortcuts that open something, as on Home: no chip shows as chosen,
+  /// and every tap reports, All included.
+  const CategoryChips.links({required this.onSelected, super.key})
+    : selected = null,
+      _links = true;
 
   final MarketCategory? selected;
   final ValueChanged<MarketCategory?> onSelected;
+  final bool _links;
 
   static String labelKey(MarketCategory? category) => switch (category) {
     null => 'category.all',
@@ -40,16 +48,16 @@ class CategoryChips extends StatelessWidget {
               padding: const EdgeInsets.only(right: AppSpacing.s8),
               child: ChoiceChip(
                 label: Text(labelKey(category).tr),
-                selected: category == selected,
+                selected: !_links && category == selected,
                 showCheckmark: false,
                 selectedColor: colors.primary,
                 labelStyle: TextStyle(
-                  color: category == selected
+                  color: !_links && category == selected
                       ? colors.onPrimary
                       : colors.onSurface,
                 ),
                 onSelected: (_) {
-                  if (category != selected) onSelected(category);
+                  if (_links || category != selected) onSelected(category);
                 },
               ),
             ),
