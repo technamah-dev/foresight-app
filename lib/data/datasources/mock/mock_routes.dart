@@ -93,6 +93,17 @@ abstract final class MockRoutes {
   static String marketDetailFixture(String ticker) =>
       'markets/detail/$ticker.json';
 
+  /// Fixture of `GET /practice/positions/<ticker>` for the markets whose
+  /// sample position has settled, as the portfolio lists it.
+  static const Map<String, String> settledPositions = <String, String>{
+    'SAMPLE-GDP-26Q3': 'practice/position_settled.json',
+  };
+
+  /// The settled sample where the portfolio has one, else the open sample,
+  /// which carries the requested ticker.
+  static String practicePositionFixture(String ticker) =>
+      settledPositions[ticker] ?? 'practice/position.json';
+
   static RegExp _path(String pattern) => RegExp('^$pattern\$');
 
   static final List<MockRoute> all = <MockRoute>[
@@ -180,7 +191,7 @@ abstract final class MockRoutes {
     MockRoute(
       method: 'GET',
       pattern: _path('/practice/positions/$ticker'),
-      fixture: 'practice/position.json',
+      fixtureForMatch: (match) => practicePositionFixture(match[1]!),
       substituteTicker: true,
     ),
     MockRoute(

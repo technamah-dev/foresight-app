@@ -50,20 +50,40 @@ List<String> _listedTickers() => <String>[
       (market! as Map<String, Object?>)['ticker']! as String,
 ];
 
+/// Tickers of the markets the practice fixtures trade in: the dev app reads
+/// their details for the titles, listed or not.
+Set<String> _practiceTickers() => <String>{
+  for (final (fixture, key) in <(String, String)>[
+    ('practice/portfolio.json', 'positions'),
+    ('practice/activity.json', 'items'),
+  ])
+    for (final item in _readJson(fixture)[key]! as List<Object?>)
+      if ((item! as Map<String, Object?>)['ticker'] case final String ticker)
+        ticker,
+};
+
 /// Every fixture a route can serve.
 Set<String> _referencedFixtures() {
-  final detail = MockRoutes.all.singleWhere(
-    (route) => route.fixtureForMatch != null,
-  );
+  // The fixture the GET route for [path] picks from the path.
+  String picked(String path) {
+    final route = MockRoutes.all.singleWhere(
+      (route) => route.matches('GET', path),
+    );
+    return route.fixtureForMatch!(route.pattern.firstMatch(path)!);
+  }
+
   return <String>{
     for (final route in MockRoutes.all) ...<String>[
       ?route.fixture,
       ...route.pages.values,
     ],
-    for (final ticker in _listedTickers())
-      detail.fixtureForMatch!(
-        detail.pattern.firstMatch(ApiEndpoints.market(ticker))!,
-      ),
+    for (final ticker in <String>{
+      ..._listedTickers(),
+      ..._practiceTickers(),
+    }) ...<String>[
+      picked(ApiEndpoints.market(ticker)),
+      picked(ApiEndpoints.practicePosition(ticker)),
+    ],
   };
 }
 

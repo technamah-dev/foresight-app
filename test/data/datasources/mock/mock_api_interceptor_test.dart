@@ -226,6 +226,21 @@ void main() {
     }
   });
 
+  test('a settled sample position answers as the portfolio lists it', () async {
+    final dio = build();
+
+    for (final MapEntry(key: ticker, value: fixture)
+        in MockRoutes.settledPositions.entries) {
+      final response = await send(
+        dio,
+        'GET',
+        ApiEndpoints.practicePosition(ticker),
+      );
+
+      expect(response.data, _fixture(fixture), reason: ticker);
+    }
+  });
+
   test('candles echo the requested range', () async {
     final dio = build();
     final path = ApiEndpoints.candles(_tickers.first);

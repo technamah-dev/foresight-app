@@ -9,6 +9,8 @@ import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/translations/en_us.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_binding.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_view.dart';
+import 'package:foresight/modules/activity/activity_binding.dart';
+import 'package:foresight/modules/activity/activity_view.dart';
 import 'package:foresight/modules/age_risk/age_risk_binding.dart';
 import 'package:foresight/modules/age_risk/age_risk_view.dart';
 import 'package:foresight/modules/home/home_binding.dart';
@@ -21,13 +23,23 @@ import 'package:foresight/modules/markets/markets_binding.dart';
 import 'package:foresight/modules/markets/markets_view.dart';
 import 'package:foresight/modules/not_found/not_found_binding.dart';
 import 'package:foresight/modules/not_found/not_found_view.dart';
+import 'package:foresight/modules/order_result/order_result_binding.dart';
+import 'package:foresight/modules/order_result/order_result_view.dart';
 import 'package:foresight/modules/otp/otp_binding.dart';
 import 'package:foresight/modules/otp/otp_view.dart';
+import 'package:foresight/modules/payout/payout_binding.dart';
+import 'package:foresight/modules/payout/payout_view.dart';
 import 'package:foresight/modules/placeholder/sprint_placeholder_view.dart';
+import 'package:foresight/modules/portfolio/portfolio_binding.dart';
+import 'package:foresight/modules/portfolio/portfolio_view.dart';
+import 'package:foresight/modules/position/position_binding.dart';
+import 'package:foresight/modules/position/position_view.dart';
 import 'package:foresight/modules/region_check/region_check_binding.dart';
 import 'package:foresight/modules/region_check/region_check_view.dart';
 import 'package:foresight/modules/sign_up/sign_up_binding.dart';
 import 'package:foresight/modules/sign_up/sign_up_view.dart';
+import 'package:foresight/modules/trade_sheet/trade_sheet_binding.dart';
+import 'package:foresight/modules/trade_sheet/trade_sheet_view.dart';
 import 'package:foresight/modules/welcome/welcome_binding.dart';
 import 'package:foresight/modules/welcome/welcome_view.dart';
 import 'package:get/get.dart';
@@ -67,18 +79,18 @@ final _screens = <String, (Type, Type)>{
   Routes.home: (HomeView, HomeBinding),
   Routes.markets: (MarketsView, MarketsBinding),
   Routes.marketDetail: (MarketDetailView, MarketDetailBinding),
+  Routes.tradeSheet: (TradeSheetView, TradeSheetBinding),
+  Routes.orderResult: (OrderResultView, OrderResultBinding),
+  Routes.portfolio: (PortfolioView, PortfolioBinding),
+  Routes.position: (PositionView, PositionBinding),
+  Routes.payout: (PayoutView, PayoutBinding),
+  Routes.activity: (ActivityView, ActivityBinding),
   Routes.accountDeletion: (AccountDeletionView, AccountDeletionBinding),
 };
 
 // The sprint that replaces each placeholder with the real screen.
 const _sprints = <String, int>{
-  Routes.tradeSheet: 4,
   Routes.aiBrief: 5,
-  Routes.orderResult: 4,
-  Routes.portfolio: 4,
-  Routes.position: 4,
-  Routes.payout: 4,
-  Routes.activity: 4,
   Routes.alerts: 5,
   Routes.pro: 5,
   Routes.referral: 5,

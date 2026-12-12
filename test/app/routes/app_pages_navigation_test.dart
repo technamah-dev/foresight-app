@@ -349,13 +349,28 @@ void main() {
         // Launch has no guard; its view model moves on by design (tested in
         // the launch tests).
         if (route == Routes.launch) continue;
+        // Opened without a fill, the order result moves on to the portfolio,
+        // which has the same guards (tested in the order result tests).
+        final landing = switch (expectedLanding(route, state)) {
+          Routes.orderResult => Routes.portfolio,
+          final other => other,
+        };
+        // GetX closes the view model of a page that replaces a page of the
+        // same route, so that page never loads. The app never opens a page
+        // over itself (it goes back to it with NavigationService.backTo), so
+        // this walk steps aside to the not-found page first.
+        if (Get.currentRoute == _concrete(landing) &&
+            landing != Routes.notFound) {
+          unawaited(Get.offAllNamed<Object?>(Routes.notFound));
+          await tester.pumpAndSettle();
+        }
         unawaited(Get.offAllNamed<Object?>(_concrete(route)));
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
         expect(
           Get.currentRoute,
-          _concrete(expectedLanding(route, state)),
+          _concrete(landing),
           reason: '$route with ${describeSession(state)}',
         );
       }

@@ -32,8 +32,12 @@ Changed:
 - `markets_remote_data_source.dart`, `market_repository.dart` and its impl: `orderbook(ticker)`.
 - `mock_routes.dart` and `mock_api_interceptor.dart`: `POST /practice/orders` answers with the
   request's ticker and side, so the app can check the fill matches the order.
+  `GET /practice/positions/:ticker` answers the settled sample (`practice/position_settled.json`)
+  for its market and the open sample, with the requested ticker, for any other.
 - `assets/mocks/practice/*`: settled positions (`result`, `payout`) and activity types, with the
-  contract test.
+  contract test. `markets/detail/SAMPLE-GDP-26Q3.json` is the settled sample market (unlisted),
+  so the dev app shows its title; the contract test checks that every practice ticker has a
+  detail.
 - `app_pages.dart`: the six routes become real; `analytics_service.dart`: the events in §5;
   `en_us.dart`; `README.md`.
 
@@ -156,7 +160,8 @@ Plain strings only, no amounts or balances:
 - View models with fake time: key reuse, refreshes, late answers dropped.
 - Views in every state at 100% and 200% text, with the guidelines and a trade summary golden.
 - Flow: Market detail → Buy Yes → trade sheet (a quick amount) → confirm → order result →
-  position → sell early → portfolio and activity.
+  position → sell early → portfolio (a settled position's payout) and activity
+  (`test/flows/trading_flow_test.dart`, with the shared start in `test/helpers/flow_harness.dart`).
 
 ## 8. Open questions
 

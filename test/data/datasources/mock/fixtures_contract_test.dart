@@ -549,6 +549,21 @@ void main() {
       _checkPosition(position);
     });
 
+    test('settled position: as the portfolio lists it', () {
+      final settled = _read('practice/position_settled.json');
+      _hasKeys(settled, _positionFields, 'position_settled');
+      _checkPosition(settled);
+
+      expect(
+        _list(
+          portfolio['positions'],
+          'positions',
+        ).where((item) => item['status'] == 'settled'),
+        <_Json>[settled],
+      );
+      expect(PracticePosition.fromJson(settled).won, isTrue);
+    });
+
     test('portfolio: balance, score and the value of its positions', () {
       _hasKeys(portfolio, <String>{
         'balance',
@@ -716,6 +731,45 @@ void main() {
       expect(balance, _cents(portfolio['balance'], 'balance'));
     });
 
+    test('every practice market has a detail, so the app shows its title; '
+        'the settled one resolved as its position says', () {
+      final positions = _list(portfolio['positions'], 'positions');
+      final items = _list(_read('practice/activity.json')['items'], 'items');
+      final tickers = <String>{
+        for (final item in <_Json>[...positions, ...items])
+          if (item['ticker'] case final String ticker) ticker,
+      };
+      expect(tickers, hasLength(3));
+      for (final ticker in tickers) {
+        final json = _read('markets/detail/$ticker.json');
+        _hasKeys(json, <String>{..._summaryFields, ..._detailFields}, ticker);
+        expect(json['title']! as String, startsWith('[Sample] '));
+        expect(MarketDetail.fromJson(json).market.ticker, ticker);
+      }
+
+      final settled = positions.singleWhere(
+        (item) => item['status'] == 'settled',
+      );
+      final market = _read('markets/detail/${settled['ticker']}.json');
+      expect(_tickers, isNot(contains(settled['ticker'])), reason: 'unlisted');
+      expect(market['status'], 'settled');
+      expect(market['result'], settled['result']);
+      final bought = _time(settled['openedAt'], 'openedAt');
+      expect(
+        _time(market['openTime'], 'openTime').isBefore(bought),
+        isTrue,
+        reason: 'bought while open',
+      );
+      expect(
+        _time(market['closeTime'], 'closeTime').isAfter(bought),
+        isTrue,
+        reason: 'bought while open',
+      );
+      for (final key in <String>['yesBid', 'yesAsk', 'noBid', 'noAsk']) {
+        expect(market[key], isNull, reason: 'a settled market has no book');
+      }
+    });
+
     test('the app reads every practice fixture', () {
       final read = Portfolio.fromJson(portfolio);
       expect(read.balance, Points.parse('9979.60', 'balance'));
@@ -745,8 +799,8 @@ void main() {
   group('every fixture', () {
     final fixtures = _allFixtures();
 
-    test('there are twenty', () {
-      expect(fixtures, hasLength(20));
+    test('there are twenty-two', () {
+      expect(fixtures, hasLength(22));
     });
 
     test('keys are camelCase', () {
