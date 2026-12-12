@@ -11,6 +11,12 @@ void main() {
     expect(Routes.marketDetailOf('A.B_C-1'), '/markets/A.B_C-1');
   });
 
+  test('the trade sheet and the AI brief carry the ticker too', () {
+    expect(Routes.tradeSheetOf('A.B_C-1'), '/markets/A.B_C-1/trade');
+    expect(Routes.aiBriefOf('A.B_C-1'), '/markets/A.B_C-1/brief');
+    expect(Routes.tradeSheetOf('a/b'), '/markets/a%2Fb/trade');
+  });
+
   test('a ticker that is not one cannot change the path', () {
     expect(Routes.marketDetailOf('../profile'), '/markets/..%2Fprofile');
     expect(Routes.marketDetailOf('A?b=1'), '/markets/A%3Fb%3D1');

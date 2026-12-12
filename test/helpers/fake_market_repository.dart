@@ -30,9 +30,18 @@ class FakeMarketRepository implements MarketRepository {
   Result<MarketDetail> Function(String ticker)? onDetail;
   final List<(String, bool)> detailCalls = <(String, bool)>[];
 
+  /// With [holdDetail] on, detail calls wait in [heldDetails].
+  bool holdDetail = false;
+  final List<Completer<Result<MarketDetail>>> heldDetails =
+      <Completer<Result<MarketDetail>>>[];
+
   Result<CandleSeries> Function(String ticker, CandleRange range)? onCandles;
   final List<(String, CandleRange, bool)> candleCalls =
       <(String, CandleRange, bool)>[];
+
+  bool holdCandles = false;
+  final List<(CandleRange, Completer<Result<CandleSeries>>)> heldCandles =
+      <(CandleRange, Completer<Result<CandleSeries>>)>[];
 
   @override
   Future<Result<MarketPage>> list(
@@ -59,6 +68,11 @@ class FakeMarketRepository implements MarketRepository {
   @override
   Future<Result<MarketDetail>> detail(String ticker, {bool refresh = false}) {
     detailCalls.add((ticker, refresh));
+    if (holdDetail) {
+      final answer = Completer<Result<MarketDetail>>();
+      heldDetails.add(answer);
+      return answer.future;
+    }
     return Future<Result<MarketDetail>>.value(
       onDetail?.call(ticker) ?? const Err<MarketDetail>(NotFoundFailure()),
     );
@@ -71,6 +85,11 @@ class FakeMarketRepository implements MarketRepository {
     bool refresh = false,
   }) {
     candleCalls.add((ticker, range, refresh));
+    if (holdCandles) {
+      final answer = Completer<Result<CandleSeries>>();
+      heldCandles.add((range, answer));
+      return answer.future;
+    }
     return Future<Result<CandleSeries>>.value(
       onCandles?.call(ticker, range) ??
           const Err<CandleSeries>(NotFoundFailure()),

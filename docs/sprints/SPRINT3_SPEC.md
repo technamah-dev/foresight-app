@@ -111,14 +111,17 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
     up or down in text, not by colour alone.
   - The chart, with range tabs 1D, 1W, 1M and All. It plots `priceClose`, falling back to the bid
     and ask midpoint. Candles with neither are skipped. Fewer than two points shows an empty chart
-    state.
+    state. It opens on 1W. An answer for a range the user has already left is dropped. A failed
+    chart says so with Retry and keeps the rest of the page.
   - The rules, the settlement sources, and the close time in local time (build prompt §10: on
-    every market).
+    every market). A source shows its name, with its https host under it; the app has no browser
+    package, so Sprint 3 opens no links.
   - A status badge when the market is not open. Buy Yes and Buy No are then disabled.
-  - The AI brief teaser: Pro users open the brief, others open Pro. Both are placeholders until
-    Sprint 5.
-  - Buy Yes and Buy No, which open the trade sheet route with the side as an argument. The route
-    is a placeholder until Sprint 4.
+  - The AI brief teaser: Pro users open the brief (`Routes.aiBriefOf(ticker)`), others open Pro.
+    Both are placeholders until Sprint 5.
+  - Buy Yes and Buy No, which open the trade sheet route (`Routes.tradeSheetOf(ticker)`) with the
+    side as a `MarketSide` argument. The route is a placeholder until Sprint 4.
+  - `MarketViewed` is sent once per visit, after the first successful load.
   - An invalid ticker parameter shows "market not found", with no request sent.
 - **Offline.** A failed refresh keeps the loaded data on screen, with an inline banner that the
   prices may be out of date. A failed first load shows the error view with Retry.

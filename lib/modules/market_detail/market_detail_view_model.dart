@@ -1,0 +1,201 @@
+import 'dart:async';
+
+import 'package:foresight/app/routes/app_routes.dart';
+import 'package:foresight/core/errors/app_failure.dart';
+import 'package:foresight/core/services/analytics_service.dart';
+import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/utils/result.dart';
+import 'package:foresight/core/utils/view_state.dart';
+import 'package:foresight/data/models/candle.dart';
+import 'package:foresight/data/models/market.dart';
+import 'package:foresight/data/models/market_tick.dart';
+import 'package:foresight/data/realtime/live_prices.dart';
+import 'package:foresight/data/realtime/realtime_service.dart';
+import 'package:foresight/data/repositories/config_repository.dart';
+import 'package:foresight/data/repositories/market_repository.dart';
+import 'package:get/get.dart';
+
+/// One market: its prices kept live, its chart by range, its rules.
+class MarketDetailViewModel extends GetxController {
+  /// `ticker` is null when the route's ticker is not a market ticker: the
+  /// screen then says the market was not found, and sends no request.
+  MarketDetailViewModel({
+    required this._ticker,
+    required this._markets,
+    required this._config,
+    required this._session,
+    required this._realtime,
+    required this._navigation,
+    required this._analytics,
+    this._pollInterval = LivePrices.defaultPollInterval,
+  });
+
+  /// The range the chart opens on.
+  static const CandleRange defaultRange = CandleRange.week;
+
+  final String? _ticker;
+  final MarketRepository _markets;
+  final ConfigRepository _config;
+  final SessionService _session;
+  final RealtimeService _realtime;
+  final NavigationService _navigation;
+  final AnalyticsService _analytics;
+  final Duration _pollInterval;
+
+  late final LivePrices _live = LivePrices(
+    realtime: _realtime,
+    onTick: _applyTick,
+    onPoll: _poll,
+    pollInterval: _pollInterval,
+  );
+
+  final Rx<ViewState<MarketDetail>> state = Rx<ViewState<MarketDetail>>(
+    const ViewLoading<MarketDetail>(),
+  );
+  final Rx<CandleRange> range = defaultRange.obs;
+  final Rx<ViewState<CandleSeries>> chart = Rx<ViewState<CandleSeries>>(
+    const ViewLoading<CandleSeries>(),
+  );
+
+  /// A refresh failed: what is on screen may be out of date.
+  final RxBool stale = false.obs;
+  final RxnString attribution = RxnString();
+
+  bool _viewed = false;
+  int _generation = 0;
+  int _chartGeneration = 0;
+
+  bool get isPro => _session.isPro;
+
+  @override
+  void onReady() {
+    super.onReady();
+    if (_ticker == null) {
+      state.value = const ViewFailure<MarketDetail>(NotFoundFailure());
+      chart.value = const ViewFailure<CandleSeries>(NotFoundFailure());
+      return;
+    }
+    unawaited(load());
+    unawaited(_loadChart());
+    unawaited(_loadAttribution());
+  }
+
+  /// The market; [refresh] skips the cache. A failure keeps what is on
+  /// screen and marks it stale; with nothing on screen, it shows the error.
+  Future<void> load({bool refresh = false}) =>
+      _load(refresh: refresh, silent: false);
+
+  Future<void> _load({required bool refresh, required bool silent}) async {
+    final ticker = _ticker;
+    if (ticker == null) return;
+    final generation = ++_generation;
+    final shown = state.value;
+    if (!silent && shown is! ViewData<MarketDetail>) {
+      state.value = const ViewLoading<MarketDetail>();
+    }
+    final result = await _markets.detail(ticker, refresh: refresh);
+    if (generation != _generation) return;
+    switch (result) {
+      case Ok(:final value):
+        stale.value = false;
+        state.value = ViewData<MarketDetail>(value);
+        if (!_viewed) {
+          _viewed = true;
+          _analytics.track(MarketViewed(ticker: ticker));
+        }
+        _live.watch(<String>[ticker]);
+      case Err(:final failure):
+        if (shown is ViewData<MarketDetail>) {
+          stale.value = true;
+        } else if (!silent) {
+          state.value = ViewFailure<MarketDetail>(failure);
+        }
+    }
+  }
+
+  /// Pull to refresh: the market and the chart, past the cache.
+  Future<void> refreshAll() async {
+    await Future.wait(<Future<void>>[
+      load(refresh: true),
+      _loadChart(refresh: true),
+    ]);
+  }
+
+  Future<void> _poll() async {
+    if (state.value is ViewData<MarketDetail>) {
+      await _load(refresh: true, silent: true);
+    }
+  }
+
+  void _applyTick(MarketTick tick) {
+    if (state.value case ViewData<MarketDetail>(data: final detail)) {
+      state.value = ViewData<MarketDetail>(detail.applyTick(tick));
+    }
+  }
+
+  void selectRange(CandleRange value) {
+    if (value == range.value) return;
+    range.value = value;
+    _analytics.track(ChartRangeSelected(range: value.apiValue));
+    unawaited(_loadChart());
+  }
+
+  Future<void> retryChart() => _loadChart();
+
+  /// The chart for the selected range. An answer for a range the user has
+  /// already left is dropped.
+  Future<void> _loadChart({bool refresh = false}) async {
+    final ticker = _ticker;
+    if (ticker == null) return;
+    final generation = ++_chartGeneration;
+    chart.value = const ViewLoading<CandleSeries>();
+    final result = await _markets.candles(
+      ticker,
+      range.value,
+      refresh: refresh,
+    );
+    if (generation != _chartGeneration) return;
+    chart.value = switch (result) {
+      Ok(:final value) => ViewData<CandleSeries>(value),
+      Err(:final failure) => ViewFailure<CandleSeries>(failure),
+    };
+  }
+
+  Future<void> _loadAttribution() async {
+    if (await _config.load() case Ok(:final value)) {
+      attribution.value = value.attributionText;
+    }
+  }
+
+  /// Opens the trade sheet for [side]; only while the market is open.
+  void buy(MarketSide side) {
+    final ticker = _ticker;
+    if (ticker == null) return;
+    if (state.value case ViewData<MarketDetail>(:final data)
+        when data.market.isOpen) {
+      unawaited(
+        _navigation.toNamed(Routes.tradeSheetOf(ticker), arguments: side),
+      );
+    }
+  }
+
+  /// The AI brief for Pro users; Pro for everyone else.
+  void openBrief() {
+    final ticker = _ticker;
+    if (ticker == null) return;
+    unawaited(
+      _navigation.toNamed(isPro ? Routes.aiBriefOf(ticker) : Routes.pro),
+    );
+  }
+
+  void openMarkets() => unawaited(_navigation.offAllNamed(Routes.markets));
+
+  @override
+  void onClose() {
+    _generation++;
+    _chartGeneration++;
+    _live.dispose();
+    super.onClose();
+  }
+}
