@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 3 in progress** on `sprint-3-markets`: E0 to E5 done (models, data layer, realtime, shared widgets, Home and Markets); next E6 (Market detail). Sprint 2 is in review as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3) (base `sprint-1-core-security`), stacked on Sprint 1 (in review, PR #2). The staging backend is deployed.
+Last updated: 2026-12-12. **Status: Sprint 3 in progress** on `sprint-3-markets`: E0 to E7 done (models, data layer, realtime, shared widgets, Home, Markets, Market detail, real routes and the flow test); next E8 (coverage, security review, PR). Sprint 2 is in review as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3) (base `sprint-1-core-security`), stacked on Sprint 1 (in review, PR #2). The staging backend is deployed.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -288,14 +288,16 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-**Resume here (2026-12-12, after E5):** E0 to E5 are done and committed (E4 `74cb40b`, E5 `06b155f`). Continue with E6. The spec's contract comes from the staging BFF's code in `../foresight-backend/src` (`markets/mapper.ts`, `markets/service.ts`, `routes/markets.ts`, `routes/ws.ts`, `realtime/feed.ts`); read those files again when a shape is in doubt.
+**Resume here (2026-12-12, after E7):** E0 to E7 are done and committed (E5 `06b155f`, E6 `7a8993d`, E7 `921156a`); the 5-hour window was at 85% after E7, so E8 waits for the reset at 05:30 UTC. Continue with E8:
+- Coverage: `flutter test --coverage`, then check every Sprint 3 file under `lib/` (models, data/realtime, domain/discover, app/widgets, modules/home, markets, market_detail) is at or near 100% lines; add tests for real gaps only.
+- Security review: run the `/security-review` skill on the branch (it starts subagents, so only with usage headroom), or review by hand: tickers validated before any request (binding and repository), settlement-source URLs https only and never opened, no search text or personal data in analytics or logs, the WebSocket over the pinned client with the token in a header, no secrets in the diff, mock fixtures dev-only.
+- Then the PR "Sprint 3: markets" from `sprint-3-markets` with base `sprint-2-onboarding`, via `gh` in the terminal, body ending with the Claude Code line. Never merge it.
+- Then Sprint 4 (trading): write `docs/sprints/SPRINT4_SPEC.md` from the build prompt and the BFF, cut `sprint-4-trading` from `sprint-3-markets`, add the task list to this file.
 
-E6 plan (Market detail, `lib/modules/market_detail/`):
-- Binding: read `Get.parameters['ticker']`; if `Validators.isMarketTicker` fails, the view shows "market not found" and no request is sent.
-- View model: `detail(ticker)` and `candles(ticker, range)` (default 1W) from `MarketRepository`; `LivePrices` (`lib/data/realtime/live_prices.dart`) with the one ticker, applying ticks to the detail's market, polling while not live; `MarketViewed(ticker)` once after the first successful load; `ChartRangeSelected(range.apiValue)` on a range change (late candle answers for an old range dropped); a failed refresh keeps the data and shows `StaleDataBanner`; Buy Yes / Buy No open `Routes.tradeSheet` for the ticker with the `MarketSide` as arguments, disabled unless open; the AI brief teaser opens `Routes.aiBrief` for Pro users (`SessionService.isPro`) and `Routes.pro` otherwise.
-- View: header, chance with `ChangeLabel`, `ProbabilityChart` + `ChartRangeTabs`, both `PricePill`s, rules, settlement sources (https links only), close time with `Formatters.dateTime`, a status label when not open, `AttributionNote`, at 100% and 200% text.
-- Test fakes ready: `FakeMarketRepository` (`onDetail`, `onCandles`, call lists), `FakeConfigRepository`, `FakeRealtimeService`, `TestInitialBinding(realtime:)`. Widget test gotchas: finders skip off-stage widgets (use `skipOffstage: false`), a list scrolled far down no longer builds its top rows, and a tick from the fake realtime needs two pumps.
-- Then E7: make Home, Markets and Market detail real pages in `app_pages.dart` (today `SprintPlaceholderView`; `test/app/routes/app_pages_test.dart` lists them with sprint 3), the flow test, README.
+Sprint 3 lessons for later sprints:
+- get 4.7.3 closes the new page's view model when a route replaces a stack that still holds its own page. Never `offAllNamed` to a page already in the stack (use `NavigationService.backToRoot`). Two pages of the same view model type on one stack also share one view model, so a Market detail on top of another needs per-route tags first (Sprint 5 alerts deep links).
+- Widget tests: finders skip off-stage widgets; in long lists scroll with `scrollUntilVisible` and pump after it (it jumps the item to the top without a layout); a list scrolled down no longer builds its top rows; a tick from the fake realtime needs two pumps; pump a pending debounce before a test ends.
+- `testWidgets` checks tap targets, labels and contrast with `meetsGuideline`; Market detail does, and new screens should too.
 
 E4 notes, decided before the context was compacted:
 - The wireframe frame (`https://8cdd454b-5d2b-4fe5-9ffb-6ac5502ca05a.frame.claudeusercontent.com/_f/current/`) now asks for a claude.ai sign-in, and `read_artifact` says "not found". Build from the tokens and type scale already measured from it (`lib/app/theme/`) and the screen list in the context file §6, and ask the owner to sign in to claude.ai in the browser pane so the screens can be compared later (open question 15).
