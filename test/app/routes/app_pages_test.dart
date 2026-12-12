@@ -13,10 +13,18 @@ import 'package:foresight/modules/activity/activity_binding.dart';
 import 'package:foresight/modules/activity/activity_view.dart';
 import 'package:foresight/modules/age_risk/age_risk_binding.dart';
 import 'package:foresight/modules/age_risk/age_risk_view.dart';
+import 'package:foresight/modules/ai_brief/ai_brief_binding.dart';
+import 'package:foresight/modules/ai_brief/ai_brief_view.dart';
+import 'package:foresight/modules/alerts/alerts_binding.dart';
+import 'package:foresight/modules/alerts/alerts_view.dart';
 import 'package:foresight/modules/home/home_binding.dart';
 import 'package:foresight/modules/home/home_view.dart';
 import 'package:foresight/modules/launch/launch_binding.dart';
 import 'package:foresight/modules/launch/launch_view.dart';
+import 'package:foresight/modules/limits/limits_binding.dart';
+import 'package:foresight/modules/limits/limits_view.dart';
+import 'package:foresight/modules/market_alerts/market_alerts_binding.dart';
+import 'package:foresight/modules/market_alerts/market_alerts_view.dart';
 import 'package:foresight/modules/market_detail/market_detail_binding.dart';
 import 'package:foresight/modules/market_detail/market_detail_view.dart';
 import 'package:foresight/modules/markets/markets_binding.dart';
@@ -34,6 +42,12 @@ import 'package:foresight/modules/portfolio/portfolio_binding.dart';
 import 'package:foresight/modules/portfolio/portfolio_view.dart';
 import 'package:foresight/modules/position/position_binding.dart';
 import 'package:foresight/modules/position/position_view.dart';
+import 'package:foresight/modules/pro/pro_binding.dart';
+import 'package:foresight/modules/pro/pro_view.dart';
+import 'package:foresight/modules/profile/profile_binding.dart';
+import 'package:foresight/modules/profile/profile_view.dart';
+import 'package:foresight/modules/referral/referral_binding.dart';
+import 'package:foresight/modules/referral/referral_view.dart';
 import 'package:foresight/modules/region_check/region_check_binding.dart';
 import 'package:foresight/modules/region_check/region_check_view.dart';
 import 'package:foresight/modules/sign_up/sign_up_binding.dart';
@@ -86,18 +100,18 @@ final _screens = <String, (Type, Type)>{
   Routes.payout: (PayoutView, PayoutBinding),
   Routes.activity: (ActivityView, ActivityBinding),
   Routes.accountDeletion: (AccountDeletionView, AccountDeletionBinding),
+  Routes.aiBrief: (AiBriefView, AiBriefBinding),
+  Routes.marketAlerts: (MarketAlertsView, MarketAlertsBinding),
+  Routes.alerts: (AlertsView, AlertsBinding),
+  Routes.pro: (ProView, ProBinding),
+  Routes.referral: (ReferralView, ReferralBinding),
+  Routes.profile: (ProfileView, ProfileBinding),
+  Routes.limits: (LimitsView, LimitsBinding),
 };
 
-// The sprint that replaces each placeholder with the real screen.
-const _sprints = <String, int>{
-  Routes.aiBrief: 5,
-  Routes.marketAlerts: 5,
-  Routes.alerts: 5,
-  Routes.pro: 5,
-  Routes.referral: 5,
-  Routes.profile: 5,
-  Routes.limits: 5,
-};
+// The sprint that replaces each placeholder with the real screen. Every
+// route has its screen now; a later sprint's new route starts here.
+const _sprints = <String, int>{};
 
 void main() {
   tearDown(Get.reset);
