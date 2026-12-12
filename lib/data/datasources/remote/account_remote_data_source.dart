@@ -1,3 +1,4 @@
+import 'package:foresight/core/errors/app_exception.dart';
 import 'package:foresight/core/network/api_client.dart';
 import 'package:foresight/core/network/api_endpoints.dart';
 import 'package:foresight/data/models/account.dart';
@@ -35,6 +36,21 @@ final class AccountRemoteDataSource {
   }
 
   Future<void> deleteAccount() => _api.delete(ApiEndpoints.me);
+
+  /// Sends the name as [DisplayName.normalize] leaves it; the server may
+  /// still refuse it (`invalid_display_name`).
+  Future<Account> updateDisplayName(String name) async {
+    final normalized = DisplayName.normalize(name);
+    if (normalized == null) {
+      throw const ValidationException(fields: <String>{'displayName'});
+    }
+    return Account.fromJson(
+      await _api.patch(
+        ApiEndpoints.me,
+        body: <String, Object?>{'displayName': normalized},
+      ),
+    );
+  }
 
   static String _isoDate(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-'

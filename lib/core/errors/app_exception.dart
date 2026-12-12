@@ -91,6 +91,42 @@ final class TradeRejectedException extends AppException {
   final TradeRejection reason;
 }
 
+/// HTTP 403 `pro_required`: the request needs Pro (Sprint 5 spec §3).
+final class ProRequiredException extends AppException {
+  const ProRequiredException();
+}
+
+/// Why the server refused an engagement request (Sprint 5 spec §3): a 409,
+/// or a 400 whose code the user can act on.
+enum Refusal {
+  alertExists('alert_exists'),
+  alertLimit('alert_limit'),
+  invalidCode('invalid_code'),
+  alreadyRedeemed('already_redeemed'),
+  ownCode('own_code'),
+  invalidDisplayName('invalid_display_name');
+
+  Refusal(this.code);
+
+  /// The error code in the server's error body.
+  final String code;
+
+  /// Null for a code the app does not know.
+  static Refusal? fromCode(String? code) {
+    for (final refusal in values) {
+      if (refusal.code == code) return refusal;
+    }
+    return null;
+  }
+}
+
+/// A [Refusal].
+final class RefusedException extends AppException {
+  const RefusedException(this.refusal);
+
+  final Refusal refusal;
+}
+
 /// Anything else, including an unreadable response body.
 final class UnknownException extends AppException {
   const UnknownException();

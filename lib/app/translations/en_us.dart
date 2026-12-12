@@ -69,12 +69,18 @@ const Map<String, String> enUs = {
   'common.loading': 'Loading',
   'common.retry': 'Try again',
   'common.sign_out': 'Sign out',
+  'failure.alert_exists': 'You already have this alert.',
+  'failure.alert_limit':
+      'You have as many alerts as you can. Delete one to add another.',
+  'failure.already_redeemed': "You've already used a friend's code.",
   'failure.forbidden_region': "This isn't available in your region.",
   'failure.insufficient_balance':
       "You don't have enough practice points for this trade.",
   'failure.integrity':
       "We couldn't verify this device or app, so some features are "
       'unavailable.',
+  'failure.invalid_code': "That code doesn't work. Check it and try again.",
+  'failure.invalid_display_name': "That name can't be used. Try another.",
   'failure.market_closed': 'This market is closed to new trades.',
   'failure.network':
       "You're offline or the connection dropped. Check your connection and "
@@ -82,6 +88,8 @@ const Map<String, String> enUs = {
   'failure.no_liquidity':
       'Nobody is offering that side right now. Please try again soon.',
   'failure.not_found': "We couldn't find that. It may have been removed.",
+  'failure.own_code': "That's your own code. Ask a friend for theirs.",
+  'failure.pro_required': 'This needs Pro.',
   'failure.rate_limited':
       'Too many attempts. Please wait a moment and try again.',
   'failure.server': 'Something went wrong on our side. Please try again.',

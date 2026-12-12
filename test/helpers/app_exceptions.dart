@@ -13,6 +13,8 @@ const List<AppException> allAppExceptions = <AppException>[
   ValidationException(),
   NotFoundException(),
   TradeRejectedException(TradeRejection.noLiquidity),
+  ProRequiredException(),
+  RefusedException(Refusal.ownCode),
   ServerException(statusCode: 500),
   UnknownException(),
 ];

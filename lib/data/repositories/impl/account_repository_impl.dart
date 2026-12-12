@@ -56,6 +56,15 @@ final class AccountRepositoryImpl implements AccountRepository {
       }, logger: _logger);
 
   @override
+  Future<Result<Account>> updateDisplayName(String name) =>
+      ErrorMapper.guard(() async {
+        final generation = _cache.generation;
+        final account = await _remote.updateDisplayName(name);
+        _cache.update(generation, (_) => account);
+        return account;
+      }, logger: _logger);
+
+  @override
   Future<Result<void>> deleteAccount() => ErrorMapper.guard(() async {
     await _remote.deleteAccount();
     _cache.clear();

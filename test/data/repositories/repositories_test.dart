@@ -14,6 +14,7 @@ import 'package:foresight/data/datasources/remote/account_remote_data_source.dar
 import 'package:foresight/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/config_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/eligibility_remote_data_source.dart';
+import 'package:foresight/data/models/account.dart';
 import 'package:foresight/data/models/otp_challenge.dart';
 import 'package:foresight/data/repositories/impl/account_repository_impl.dart';
 import 'package:foresight/data/repositories/impl/auth_repository_impl.dart';
@@ -233,6 +234,35 @@ void main() {
       expect(accepted.acceptedCurrent, isTrue);
       expect(_ok(await repository.me()).disclosures.acceptedCurrent, isTrue);
       expect(calls('GET'), 1);
+    });
+
+    test('a new display name updates the kept account', () async {
+      api.respond = (call) => call.method == 'GET'
+          ? _account()
+          : (_account()..['displayName'] = 'Sample Renamed');
+
+      expect(_ok(await repository.me()).displayName, isNull);
+      final renamed = _ok(await repository.updateDisplayName('Sample Renamed'));
+
+      expect(renamed.displayName, 'Sample Renamed');
+      expect(_ok(await repository.me()).displayName, 'Sample Renamed');
+      expect(calls('GET'), 1);
+    });
+
+    test('a refused display name is its own failure', () async {
+      api.respond = (_) =>
+          throw const RefusedException(Refusal.invalidDisplayName);
+
+      final result = await repository.updateDisplayName('Sample Renamed');
+
+      expect(
+        (result as Err<Account>).failure,
+        isA<RefusedFailure>().having(
+          (failure) => failure.refusal,
+          'refusal',
+          Refusal.invalidDisplayName,
+        ),
+      );
     });
 
     test('accepting with nothing kept stores nothing', () async {

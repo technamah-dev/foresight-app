@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/app/translations/en_us.dart';
 import 'package:foresight/core/errors/app_exception.dart';
 import 'package:foresight/core/errors/app_failure.dart';
 
@@ -15,6 +16,8 @@ String _expectedKey(AppFailure failure) => switch (failure) {
   ValidationFailure() => 'failure.validation',
   NotFoundFailure() => 'failure.not_found',
   TradeRejectedFailure() => 'failure.insufficient_balance',
+  ProRequiredFailure() => 'failure.pro_required',
+  RefusedFailure() => 'failure.alert_exists',
   ServerFailure() => 'failure.server',
   IntegrityFailure() => 'failure.integrity',
   UnknownFailure() => 'failure.unknown',
@@ -22,10 +25,20 @@ String _expectedKey(AppFailure failure) => switch (failure) {
 
 void main() {
   group('AppFailure', () {
-    test('has exactly eleven cases, each listed once in allAppFailures', () {
+    test('has exactly thirteen cases, each listed once in allAppFailures', () {
       final types = allAppFailures.map((f) => f.runtimeType).toSet();
-      expect(allAppFailures, hasLength(11));
-      expect(types, hasLength(11));
+      expect(allAppFailures, hasLength(13));
+      expect(types, hasLength(13));
+    });
+
+    test('every refusal has its own translated message', () {
+      for (final refusal in Refusal.values) {
+        final failure = RefusedFailure(refusal);
+        expect(failure.refusal, refusal);
+        expect(failure.messageKey, 'failure.${refusal.code}');
+        expect(enUs, contains(failure.messageKey), reason: refusal.code);
+      }
+      expect(enUs, contains(const ProRequiredFailure().messageKey));
     });
 
     for (final failure in allAppFailures) {
