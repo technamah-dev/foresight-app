@@ -53,6 +53,13 @@ extension type const JsonReader(Map<String, Object?> _json) {
   /// DateTime's limit: 100,000,000 days after 1970.
   static const _maxEpochSeconds = 8640000000000;
 
+  /// A list whose items [parse] reads, each with its own errors.
+  List<T> list<T>(String key, T Function(Object? item) parse) =>
+      switch (_json[key]) {
+        final List<Object?> items => List<T>.unmodifiable(items.map(parse)),
+        _ => throw FormatException('$key is not a list'),
+      };
+
   List<String> strings(String key) => switch (_json[key]) {
     null => const <String>[],
     final List<Object?> list when list.every((item) => item is String) =>

@@ -1,0 +1,26 @@
+{
+  "ticker": "SAMPLE-BTC-27JAN-100K",
+  "summary": "[Sample] The chance moved after a sample report. This text stands in for the brief the server writes.",
+  "keyDates": [
+    {
+      "date": "2027-01-15",
+      "label": "[Sample] First key date"
+    },
+    {
+      "date": "2027-01-27",
+      "label": "[Sample] Second key date"
+    }
+  ],
+  "sources": [
+    {
+      "title": "[Sample] First source",
+      "url": "https://example.com/sample-source-1"
+    },
+    {
+      "title": "[Sample] Second source",
+      "url": "https://example.org/sample-source-2"
+    }
+  ],
+  "disclaimer": "[TODO: legal copy: AI brief disclaimer]",
+  "generatedAt": "2026-12-12T08:00:00Z"
+}

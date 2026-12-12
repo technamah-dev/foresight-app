@@ -94,8 +94,15 @@ final class MockApiInterceptor extends Interceptor {
       final request = options.data;
       if (request is Map<String, Object?>) {
         for (final key in route.echoRequest) {
+          if (!request.containsKey(key)) continue;
           final value = request[key];
-          if (value is String) body[key] = value;
+          // Scalars only: a list or an object is not echoed.
+          if (value == null ||
+              value is String ||
+              value is num ||
+              value is bool) {
+            body[key] = value;
+          }
         }
       }
     }

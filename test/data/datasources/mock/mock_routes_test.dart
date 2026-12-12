@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/core/network/api_endpoints.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
 import 'package:foresight/data/datasources/mock/mock_routes.dart';
+import 'package:foresight/data/models/alert.dart';
 
 const _ticker = 'SAMPLE-CPI-27JAN';
+const _alertId = 'alr_sample_1';
 
 /// One example per route, in [MockRoutes.all] order, built from the
 /// endpoints the app really calls.
@@ -32,6 +34,16 @@ final List<(String, String)> _examples = <(String, String)>[
   ('GET', ApiEndpoints.practicePosition(_ticker)),
   ('POST', ApiEndpoints.closePracticePosition(_ticker)),
   ('GET', ApiEndpoints.practiceActivity),
+  ('GET', ApiEndpoints.alerts),
+  ('POST', ApiEndpoints.alerts),
+  ('DELETE', ApiEndpoints.alert(_alertId)),
+  ('POST', ApiEndpoints.devices),
+  ('GET', ApiEndpoints.aiBrief(_ticker)),
+  ('GET', ApiEndpoints.referrals),
+  ('POST', ApiEndpoints.redeemReferral),
+  ('GET', ApiEndpoints.friendsLeaderboard),
+  ('GET', ApiEndpoints.limits),
+  ('PUT', ApiEndpoints.limits),
 ];
 
 List<int> _matching(String method, String path) => <int>[
@@ -134,14 +146,15 @@ void main() {
     expect(_matching('get', ApiEndpoints.me), hasLength(1));
   });
 
-  test('statuses: 204 without a body for logout and account deletion, '
-      '201 for orders', () {
+  test('statuses: 204 without a body for logout, deletions, devices and '
+      'redeeming a code; 201 for orders and alerts', () {
     for (final (index, route) in MockRoutes.all.indexed) {
       final (method, path) = _examples[index];
       final expected = switch ((method, path)) {
         ('POST', ApiEndpoints.logout || ApiEndpoints.logoutAll) => 204,
-        ('DELETE', ApiEndpoints.me) => 204,
-        ('POST', ApiEndpoints.practiceOrders) => 201,
+        ('POST', ApiEndpoints.devices || ApiEndpoints.redeemReferral) => 204,
+        ('DELETE', _) => 204,
+        ('POST', ApiEndpoints.practiceOrders || ApiEndpoints.alerts) => 201,
         _ => 200,
       };
       expect(route.status, expected, reason: '$method $path');
@@ -149,6 +162,23 @@ void main() {
         expect(route.fixture, isNull);
         expect(route.fixtureForMatch, isNull);
       }
+    }
+  });
+
+  test('the alert id pattern is the one Alert.isId accepts', () {
+    final id = RegExp('^${MockRoutes.alertId}\$');
+    for (final sample in <String>[
+      'alr_sample_1',
+      'A',
+      'a-b_C9',
+      'x' * 64,
+      '',
+      'x' * 65,
+      'alr/1',
+      'alr 1',
+      'alr.1',
+    ]) {
+      expect(id.hasMatch(sample), Alert.isId(sample), reason: sample);
     }
   });
 

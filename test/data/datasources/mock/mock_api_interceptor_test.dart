@@ -148,6 +148,20 @@ void main() {
       ('POST', ApiEndpoints.practiceOrders, 201, 'practice/order_filled.json'),
       ('GET', ApiEndpoints.practicePortfolio, 200, 'practice/portfolio.json'),
       ('GET', ApiEndpoints.practiceActivity, 200, 'practice/activity.json'),
+      ('GET', ApiEndpoints.alerts, 200, 'alerts/list.json'),
+      ('POST', ApiEndpoints.alerts, 201, 'alerts/created.json'),
+      ('DELETE', ApiEndpoints.alert('alr_sample_1'), 204, null),
+      ('POST', ApiEndpoints.devices, 204, null),
+      ('GET', ApiEndpoints.referrals, 200, 'referrals/summary.json'),
+      ('POST', ApiEndpoints.redeemReferral, 204, null),
+      (
+        'GET',
+        ApiEndpoints.friendsLeaderboard,
+        200,
+        'referrals/leaderboard.json',
+      ),
+      ('GET', ApiEndpoints.limits, 200, 'limits/limits.json'),
+      ('PUT', ApiEndpoints.limits, 200, 'limits/limits.json'),
     ];
 
     for (final (method, path, status, fixture) in cases) {
@@ -183,12 +197,79 @@ void main() {
         'side': 'no',
       }),
     );
-    // Only the named keys, and only strings, are echoed.
+    // Only the named keys, and only scalars, are echoed.
     final odd = await dio.post<Object?>(
       ApiEndpoints.practiceOrders,
-      data: <String, Object?>{'side': 3},
+      data: <String, Object?>{
+        'side': <Object?>['no'],
+        'ticker': <String, Object?>{'a': 1},
+      },
     );
     expect(odd.data, _fixture('practice/order_filled.json'));
+  });
+
+  test("a new alert echoes the request's ticker, type and threshold", () async {
+    final dio = build();
+
+    final custom = await dio.post<Object?>(
+      ApiEndpoints.alerts,
+      data: <String, Object?>{
+        'ticker': 'SAMPLE-CPI-27JAN',
+        'type': 'price_above',
+        'threshold': '0.6000',
+      },
+    );
+    final standard = await dio.post<Object?>(
+      ApiEndpoints.alerts,
+      data: <String, Object?>{'ticker': 'SAMPLE-CPI-27JAN', 'type': 'result'},
+    );
+
+    expect(
+      custom.data,
+      _fixtureWith('alerts/created.json', <String, Object?>{
+        'ticker': 'SAMPLE-CPI-27JAN',
+        'type': 'price_above',
+        'threshold': '0.6000',
+      }),
+    );
+    expect(
+      standard.data,
+      _fixtureWith('alerts/created.json', <String, Object?>{
+        'ticker': 'SAMPLE-CPI-27JAN',
+        'type': 'result',
+      }),
+    );
+  });
+
+  test('limits and the display name echo what was saved', () async {
+    final dio = build();
+
+    final on = await dio.put<Object?>(
+      ApiEndpoints.limits,
+      data: <String, Object?>{'sessionReminderMinutes': 30},
+    );
+    final off = await dio.put<Object?>(
+      ApiEndpoints.limits,
+      data: <String, Object?>{'sessionReminderMinutes': null},
+    );
+    final named = await dio.patch<Object?>(
+      ApiEndpoints.me,
+      data: <String, Object?>{'displayName': 'Sample Renamed'},
+    );
+
+    expect(
+      on.data,
+      _fixtureWith('limits/limits.json', <String, Object?>{
+        'sessionReminderMinutes': 30,
+      }),
+    );
+    expect(off.data, _fixture('limits/limits.json'));
+    expect(
+      named.data,
+      _fixtureWith('account/me.json', <String, Object?>{
+        'displayName': 'Sample Renamed',
+      }),
+    );
   });
 
   test('each market has its own detail fixture', () async {
@@ -208,6 +289,7 @@ void main() {
       ('GET', ApiEndpoints.orderbook(ticker), 'markets/orderbook.json'),
       ('GET', ApiEndpoints.candles(ticker), 'markets/candles.json'),
       ('GET', ApiEndpoints.practicePosition(ticker), 'practice/position.json'),
+      ('GET', ApiEndpoints.aiBrief(ticker), 'ai_brief/brief.json'),
       (
         'POST',
         ApiEndpoints.closePracticePosition(ticker),

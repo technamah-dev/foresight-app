@@ -1,0 +1,4 @@
+{
+  "sessionReminderMinutes": null,
+  "reminderOptions": [15, 30, 60]
+}

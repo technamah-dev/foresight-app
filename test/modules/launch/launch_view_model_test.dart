@@ -38,6 +38,8 @@ void main() {
     when(() => account.me()).thenAnswer(
       (_) async => Ok<Account>(
         Account(
+          id: 'usr_test',
+          region: 'IN',
           isPro: false,
           disclosures: Disclosures(
             currentVersion: 'v1',

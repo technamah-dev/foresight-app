@@ -8,6 +8,7 @@ final class LegalDisclosures {
     required this.version,
     required this.howContractsWork,
     required this.riskDisclosure,
+    this.subscriptionTerms,
   });
 
   factory LegalDisclosures.fromJson(Object? json) {
@@ -16,12 +17,16 @@ final class LegalDisclosures {
       version: reader.required<String>('version'),
       howContractsWork: reader.required<String>('howContractsWork'),
       riskDisclosure: reader.required<String>('riskDisclosure'),
+      subscriptionTerms: reader.optional<String>('subscriptionTerms'),
     );
   }
 
   final String version;
   final String howContractsWork;
   final String riskDisclosure;
+
+  /// The Pro paywall's terms. Without them the paywall sells nothing.
+  final String? subscriptionTerms;
 }
 
 /// What the app uses from `GET /config`.
@@ -30,6 +35,7 @@ final class AppConfig {
     required this.featureFlags,
     required this.disclosures,
     this.attributionText,
+    this.proProductIds = const <String>[],
   });
 
   factory AppConfig.fromJson(Object? json) {
@@ -42,6 +48,7 @@ final class AppConfig {
       ),
       disclosures: LegalDisclosures.fromJson(reader['disclosures']),
       attributionText: reader.optional<String>('attributionText'),
+      proProductIds: reader.strings('proProductIds'),
     );
   }
 
@@ -51,4 +58,7 @@ final class AppConfig {
   /// The market data attribution, shown under market data when present.
   /// The app never writes its own.
   final String? attributionText;
+
+  /// The store products the Pro paywall may sell; empty sells nothing.
+  final List<String> proProductIds;
 }

@@ -28,6 +28,8 @@ import '../../helpers/recording_logger.dart';
 const _phone = OtpDestination.phone('+919876543210');
 
 Map<String, Object?> _account({String? accepted}) => <String, Object?>{
+  'id': 'usr_test',
+  'region': 'IN',
   'isPro': false,
   'disclosures': <String, Object?>{
     'currentVersion': 'v1',

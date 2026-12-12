@@ -50,3 +50,11 @@ flutter:
       flavors: [dev]
     - path: assets/mocks/practice/
       flavors: [dev]
+    - path: assets/mocks/alerts/
+      flavors: [dev]
+    - path: assets/mocks/ai_brief/
+      flavors: [dev]
+    - path: assets/mocks/referrals/
+      flavors: [dev]
+    - path: assets/mocks/limits/
+      flavors: [dev]

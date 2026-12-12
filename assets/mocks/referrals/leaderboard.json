@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "rank": 1,
+      "displayName": "Sample Friend A",
+      "brier": "0.12",
+      "resolvedCount": 4,
+      "isYou": false
+    },
+    {
+      "rank": 2,
+      "displayName": "Sample Trader",
+      "brier": "0.16",
+      "resolvedCount": 1,
+      "isYou": true
+    },
+    {
+      "rank": null,
+      "displayName": "Sample Friend B",
+      "brier": null,
+      "resolvedCount": 0,
+      "isYou": false
+    }
+  ]
+}

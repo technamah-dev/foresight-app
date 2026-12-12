@@ -10,6 +10,8 @@ Object? onboardedServer(ApiCall call) => switch ((call.method, call.path)) {
     'realMoneyAllowed': false,
   },
   ('GET', ApiEndpoints.me) => <String, Object?>{
+    'id': 'usr_test',
+    'region': 'IN',
     'isPro': false,
     'disclosures': <String, Object?>{
       'currentVersion': 'v1',

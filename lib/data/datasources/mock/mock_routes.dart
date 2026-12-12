@@ -41,7 +41,8 @@ final class MockRoute {
   final Set<String> substituteQuery;
 
   /// Top-level keys of a JSON request body written into the answer, e.g. the
-  /// order's ticker and side, so a fill matches its order.
+  /// order's ticker and side, so a fill matches its order. Only keys the
+  /// request carries, and only scalars (null included), are copied.
   final Set<String> echoRequest;
 
   /// Changes the answer for the request's query, after the substitutions.
@@ -57,6 +58,9 @@ abstract final class MockRoutes {
   /// A market ticker in a path: upper-case letters, digits, `.`, `_`, `-`.
   /// The BFF's ticker pattern (`src/markets/routes.ts`), captured.
   static const ticker = '([A-Z0-9][A-Z0-9._-]{0,99})';
+
+  /// An alert id, as `Alert.isId` accepts it.
+  static const alertId = '([A-Za-z0-9_-]{1,64})';
 
   /// Fixture of `GET /markets` per `cursor` query value; any other cursor, or
   /// none, gets the route's own fixture.
@@ -134,6 +138,7 @@ abstract final class MockRoutes {
       method: 'PATCH',
       pattern: _path('/me'),
       fixture: 'account/me.json',
+      echoRequest: <String>{'displayName'},
     ),
     MockRoute(method: 'DELETE', pattern: _path('/me'), status: 204),
     MockRoute(
@@ -204,6 +209,52 @@ abstract final class MockRoutes {
       method: 'GET',
       pattern: _path('/practice/activity'),
       fixture: 'practice/activity.json',
+    ),
+    MockRoute(
+      method: 'GET',
+      pattern: _path('/alerts'),
+      fixture: 'alerts/list.json',
+    ),
+    MockRoute(
+      method: 'POST',
+      pattern: _path('/alerts'),
+      fixture: 'alerts/created.json',
+      status: 201,
+      echoRequest: <String>{'ticker', 'type', 'threshold'},
+    ),
+    MockRoute(
+      method: 'DELETE',
+      pattern: _path('/alerts/$alertId'),
+      status: 204,
+    ),
+    MockRoute(method: 'POST', pattern: _path('/devices'), status: 204),
+    MockRoute(
+      method: 'GET',
+      pattern: _path('/ai-brief/$ticker'),
+      fixture: 'ai_brief/brief.json',
+      substituteTicker: true,
+    ),
+    MockRoute(
+      method: 'GET',
+      pattern: _path('/referrals'),
+      fixture: 'referrals/summary.json',
+    ),
+    MockRoute(method: 'POST', pattern: _path('/referrals/redeem'), status: 204),
+    MockRoute(
+      method: 'GET',
+      pattern: _path('/leaderboard/friends'),
+      fixture: 'referrals/leaderboard.json',
+    ),
+    MockRoute(
+      method: 'GET',
+      pattern: _path('/limits'),
+      fixture: 'limits/limits.json',
+    ),
+    MockRoute(
+      method: 'PUT',
+      pattern: _path('/limits'),
+      fixture: 'limits/limits.json',
+      echoRequest: <String>{'sessionReminderMinutes'},
     ),
   ];
 }

@@ -35,6 +35,20 @@ Matcher _formatError(String field) => isA<FormatException>().having(
 
 void main() {
   group('Price', () {
+    test('toJson writes four places, and parses back', () {
+      for (final (tenThousandths, text) in <(int, String)>[
+        (0, '0.0000'),
+        (6000, '0.6000'),
+        (4150, '0.4150'),
+        (5, '0.0005'),
+        (10000, '1.0000'),
+      ]) {
+        final price = Price(tenThousandths);
+        expect(price.toJson(), text);
+        expect(Price.parse(price.toJson(), 'price'), price);
+      }
+    });
+
     test('parses dollar strings exactly', () {
       expect(_p('0.41').tenThousandths, 4100);
       expect(_p('0.4100').tenThousandths, 4100);

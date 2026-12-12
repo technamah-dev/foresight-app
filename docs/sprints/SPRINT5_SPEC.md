@@ -99,8 +99,9 @@ and what a brief says; the app shows what it returns.
   url}], disclaimer, generatedAt}`, all plain text. `disclaimer` is the server's versioned legal
   copy ("not advice"); a brief without one is rejected. 403 `pro_required`; 404
   `brief_unavailable`.
-- `GET /referrals` → `{code, invitedCount, joinedCount, rewardNote}`. `code` is 6 to 12
-  capital letters and digits. `rewardNote` is server copy, null while there is no reward
+- `GET /referrals` → `{code, joinedCount, rewardNote}`. `code` is 6 to 12 capital letters and
+  digits. `joinedCount` counts friends who joined with it (the app only copies the code, so no
+  one can count invitations). `rewardNote` is server copy, null while there is no reward
   (S5-4).
 - `POST /referrals/redeem {code}` → 204. Errors: 400 `invalid_code`, 409 `already_redeemed`,
   409 `own_code`. This route is new: build prompt §7 has no way to use a friend's code, so the
@@ -144,8 +145,8 @@ and what a brief says; the app shows what it returns.
   purchase or restore it reads `/me` up to three times, two seconds apart: Pro on says "You have
   Pro" and goes back; still off says the purchase is being confirmed. A cancelled purchase
   changes nothing. Someone who has Pro sees "Pro is on" and no buy buttons.
-- **Invite friends** (`/invite`): the code with Copy, the invited and joined counts, the reward
-  note when the server sends one, "Have a friend's code?" with a field and Redeem, and the
+- **Invite friends** (`/invite`): the code with Copy, how many friends joined with it, the
+  reward note when the server sends one, "Have a friend's code?" with a field and Redeem, and the
   friends leaderboard (rank, name, forecast score, resolved forecasts; the user's row marked
   "You"). With no friends yet: "Invite friends to compare forecasts."
 - **Limits** (`/limits`): session reminders, Off or one of the server's options ("Every 30
