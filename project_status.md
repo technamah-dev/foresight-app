@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 3 in progress** on `sprint-3-markets`: E0 to E7 done (models, data layer, realtime, shared widgets, Home, Markets, Market detail, real routes and the flow test); next E8 (coverage, security review, PR). Sprint 2 is in review as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3) (base `sprint-1-core-security`), stacked on Sprint 1 (in review, PR #2). The staging backend is deployed.
+Last updated: 2026-12-12. **Status: Sprint 3 done and in review** as [PR #4](https://github.com/technamah-dev/foresight-app/pull/4) (`sprint-3-markets`, base `sprint-2-onboarding`). Next: Sprint 4 (practice trading), branched from `sprint-3-markets`. Sprint 2 is in review as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3) (base `sprint-1-core-security`), stacked on Sprint 1 (in review, PR #2). The staging backend is deployed.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -288,11 +288,11 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-**Resume here (2026-12-12, after E7):** E0 to E7 are done and committed (E5 `06b155f`, E6 `7a8993d`, E7 `921156a`); the 5-hour window was at 85% after E7, so E8 waits for the reset at 05:30 UTC. Continue with E8:
-- Coverage: done after E7 (`19add09`): 1,241 tests, 99.64% of lines overall, and every Sprint 3 file at 100%. The only misses near Sprint 3 are in `core/services/navigation_service.dart`: a const constructor (never counted) and GetX's no-navigator fallback, both older than Sprint 3. The rest are Sprint 1 platform paths (RASP, App Check, privacy cover).
-- Security review: run the `/security-review` skill on the branch (it starts subagents, so only with usage headroom), or review by hand: tickers validated before any request (binding and repository), settlement-source URLs https only and never opened, no search text or personal data in analytics or logs, the WebSocket over the pinned client with the token in a header, no secrets in the diff, mock fixtures dev-only.
-- Then the PR "Sprint 3: markets" from `sprint-3-markets` with base `sprint-2-onboarding`, via `gh` in the terminal, body ending with the Claude Code line. Never merge it.
-- Then Sprint 4 (trading): write `docs/sprints/SPRINT4_SPEC.md` from the build prompt and the BFF, cut `sprint-4-trading` from `sprint-3-markets`, add the task list to this file.
+**Resume here (2026-12-12, after Sprint 3):** Sprint 3 is finished and in review as PR #4. The last full check before it passed: 1,241 tests, 99.64% of lines overall, every Sprint 3 file at 100%. The security review was done by hand (no subagents, to save the weekly budget) and found nothing. Continue with Sprint 4 (practice trading):
+1. Cut `sprint-4-trading` from `sprint-3-markets` and push it.
+2. Write `docs/sprints/SPRINT4_SPEC.md` from the build prompt (§13 Sprint 4, and the screens it names: trade sheet, order result, position, portfolio, activity, resolved payout, forecast score) and from the staging BFF's practice routes in `../foresight-backend/src`. List the files and packages first (build prompt §14). Fixtures already exist: `assets/mocks/practice/*` (portfolio, position, position_closed, order_filled, activity), `markets/orderbook.json`.
+3. Add a Sprint 4 task list (like Sprint 3's E0 to E8) to this file, then build task by task with full tests, the quick check before each commit and the full check before each push.
+4. Points are practice only: no money words, no real-money paths, and anything about fees, payouts or Kalshi rules that the spec does not settle is a `[TODO: ...]` and a question for the owner.
 
 Sprint 3 lessons for later sprints:
 - get 4.7.3 closes the new page's view model when a route replaces a stack that still holds its own page. Never `offAllNamed` to a page already in the stack (use `NavigationService.backToRoot`). Two pages of the same view model type on one stack also share one view model, so a Market detail on top of another needs per-route tags first (Sprint 5 alerts deep links).
@@ -330,13 +330,13 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **E5.** Home and Markets: modules, view model tests, and every screen state at 100% and 200% text.
 - [x] **E6.** Market detail: module and tests (chart ranges, ticks, polling while realtime is not live, invalid ticker, Pro teaser).
 - [x] **E7.** Wiring: routes, bindings, translations, analytics events; the flow test; README.
-- [ ] **E8.** Full `tool/check.sh`, coverage, security review, then the PR "Sprint 3: markets" with base `sprint-2-onboarding`. Update this file.
+- [x] **E8.** Full `tool/check.sh`, coverage, security review, then the PR "Sprint 3: markets" with base `sprint-2-onboarding`. Update this file. Done: PR #4.
 
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
 - [x] **Sprint 2, onboarding:** Welcome, Sign up, OTP, Region check, Age and risk, consent storage, account deletion. In review as PR #3.
-- [ ] **Sprint 3, markets:** Home, Markets list, Market detail with chart, a realtime service with throttling.
+- [x] **Sprint 3, markets:** Home, Markets list, Market detail with chart, a realtime service with throttling. In review as PR #4.
 - [ ] **Sprint 4, practice trading:** trade sheet, order result, position, portfolio, activity, resolved payout, forecast score.
 - [ ] **Sprint 5, engagement:** alerts with push, AI brief (Pro), Pro paywall with RevenueCat, referral and leaderboard, limits, profile.
 - [ ] **Sprint 6, Phase 2 shells:** behind the flag only. Needs Kalshi TSV details from the owner first.
