@@ -56,7 +56,14 @@ flutter build apk --debug --flavor dev -t lib/main_dev.dart
 flutter build ios --simulator --debug --flavor dev -t lib/main_dev.dart
 ```
 
-For staging and prod builds, replace `dev` in both places.
+For staging and prod builds, replace `dev` in both places. Staging and prod sell Pro only when
+the build is given the flavour's public Android SDK key from RevenueCat. It is not a secret, but
+it stays out of the repository:
+
+```sh
+flutter build apk --flavor staging -t lib/main_staging.dart \
+  --dart-define=REVENUECAT_ANDROID_KEY=<the staging app's key from RevenueCat>
+```
 
 There is deliberately no `lib/main.dart` and no `default-flavor` in `pubspec.yaml`. A command
 without `-t` or without `--flavor` fails instead of building the wrong configuration. If the two
@@ -71,6 +78,8 @@ Not decided or not set up yet:
   from mock data.
 - Enforced certificate pinning (see "Certificate pinning" below).
 - RASP settings: the watcher e-mail and signing-certificate hashes.
+- Pro in staging and prod: the RevenueCat project, the Play subscriptions, their prices and the
+  SDK keys (open question S5-2 in `docs/sprints/SPRINT5_SPEC.md`).
 - Firebase on iOS (iOS work is postponed).
 - Release signing. No signed or store build is configured.
 - The bundle ids above are placeholders until the app name is final.
@@ -167,8 +176,10 @@ There is one Firebase project per flavour: `foresight-tn-dev`, `foresight-tn-sta
 Each flavour's `android/app/src/<flavour>/google-services.json` is client configuration, not a
 secret, and is committed. Never commit a service-account key or any other server credential.
 
-iOS has no Firebase app yet (no `GoogleService-Info.plist`), so on iOS Firebase does not start and
-App Check is off. If Firebase fails to start on Android, the app still starts, without App Check.
+Firebase Cloud Messaging carries alert pushes in staging and prod (free; the backend sends them,
+open question S5-1). iOS has no Firebase app yet (no `GoogleService-Info.plist`), so on iOS
+Firebase does not start, App Check is off and there is no push. If Firebase fails to start on
+Android, the app still starts, without App Check or push.
 
 ## App Check
 
@@ -310,9 +321,13 @@ engine exists (open question S4-1).
   first alert asks for the notification permission; refused, alerts are still saved.
 - The Pro paywall lists the plans with the store's price, Subscribe, Restore purchases and the
   terms from `/config`, and reads `/me` again after a purchase: the server decides Pro.
-- Until the owner approves `firebase_messaging` and `purchases_flutter`, no push is sent and
-  staging and prod say "Pro isn't available yet." The dev flavour has a mock store: buying is
-  free, turns Pro on in the mock `/me`, and its prices read `[TODO: price]`.
+- Push comes through Firebase Cloud Messaging in staging and prod: the app sends its token to
+  the BFF after sign-in and opens the market of an alert the user taps. The dev flavour has no
+  push, since its mock API sends none.
+- Pro is sold through RevenueCat over Google Play Billing, in an Android build given RevenueCat's
+  key (see "Flavours"); without it, staging and prod say "Pro isn't available yet." The dev
+  flavour has a mock store: buying is free, turns Pro on in the mock `/me`, and its prices read
+  `[TODO: price]`.
 
 The contract with the BFF is section 3 of `docs/sprints/SPRINT5_SPEC.md`; its open questions
 (S5-1 to S5-7) list what the backend and the owner still decide.

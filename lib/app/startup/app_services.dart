@@ -15,8 +15,10 @@ import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/firebase_push_service.dart';
 import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/services/push_service.dart';
+import 'package:foresight/core/services/revenuecat_purchases_service.dart';
 import 'package:foresight/core/services/secure_session_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
@@ -59,11 +61,12 @@ final class AppServices {
   /// Live prices: from the fixtures in dev, from the BFF's socket otherwise.
   final RealtimeService realtime;
 
-  /// Unavailable until a push provider is added (spec §1, the owner's OK).
+  /// Firebase Cloud Messaging in staging and prod once Firebase is up;
+  /// unavailable in dev, whose mock API pushes nothing (spec §1).
   final PushService push;
 
-  /// The Pro store: the mock store in dev, unavailable until RevenueCat is
-  /// added (spec §1, the owner's OK).
+  /// The Pro store: the mock store in dev; RevenueCat in an Android build
+  /// given its key; otherwise unavailable (spec §1).
   final PurchasesService purchases;
 }
 
@@ -163,9 +166,24 @@ final class DefaultAppStartup implements AppStartup {
       biometrics: biometrics,
       appLock: appLock,
       realtime: realtime,
-      purchases: mockAccount == null
-          ? const UnavailablePurchasesService()
-          : MockPurchasesService(mockAccount),
+      push: firebaseReady && !env.useMockData
+          ? FirebasePushService(logger: logger)
+          : const UnavailablePushService(),
+      purchases: _purchases(env, mockAccount, logger),
     );
+  }
+
+  /// iOS is postponed: it would take its own key.
+  static PurchasesService _purchases(
+    Env env,
+    MockAccountState? mockAccount,
+    AppLogger logger,
+  ) {
+    if (mockAccount != null) return MockPurchasesService(mockAccount);
+    final key = env.revenueCatAndroidKey;
+    if (key.isEmpty || defaultTargetPlatform != TargetPlatform.android) {
+      return const UnavailablePurchasesService();
+    }
+    return RevenueCatPurchasesService(apiKey: key, logger: logger);
   }
 }

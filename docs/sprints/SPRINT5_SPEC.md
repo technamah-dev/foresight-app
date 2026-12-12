@@ -9,7 +9,8 @@ points with money. Branch `sprint-5-engagement`, cut from `sprint-4-trading`; th
 ## 1. Files and packages
 
 Packages, each added only with the owner's OK (asked before G7 and G8; nothing before them needs
-a package):
+a package). The owner approved both on 2026-12-13, after G10: `firebase_messaging` 17.1.0 and
+`purchases_flutter` 12.2.0.
 - `firebase_messaging` (FlutterFire, like `firebase_core` and `firebase_app_check`): push for
   alerts through Firebase Cloud Messaging, which is free. Android 13 and later need the
   notification permission; the app asks when the user turns on an alert, never at launch.
@@ -35,12 +36,14 @@ New:
 - Repositories, an interface and an impl each: `AlertsRepository`, `AiBriefRepository`,
   `ReferralsRepository`, `LimitsRepository`.
 - `lib/core/services/push_service.dart`: `PushService` (permission, token, new tokens, opened
-  notifications, messages in the foreground), with `FirebasePushService` for staging and prod
-  and a fake for dev and tests.
+  notifications, messages in the foreground), with `FirebasePushService`
+  (`firebase_push_service.dart`) for staging and prod, `UnavailablePushService` for dev, and a
+  fake for tests.
 - `lib/core/services/device_registration.dart`: sends the push token to `POST /devices` after
   sign-in and for every new token, once per token; an opened notification goes to its market.
 - `lib/core/services/purchases_service.dart`: `PurchasesService` (offer, buy, restore), with
-  `RevenueCatPurchasesService`, `UnavailablePurchasesService` (no key) and, for the dev flavour,
+  `RevenueCatPurchasesService` (`revenuecat_purchases_service.dart`, Android only while iOS
+  waits), `UnavailablePurchasesService` (no key) and, for the dev flavour,
   `lib/data/datasources/mock/mock_purchases_service.dart`.
 - `lib/app/startup/session_reminder_service.dart`: counts time in the foreground and shows the
   reminder (§4). It lives beside the session expiry listener, not in `core/`, because it reads
@@ -115,7 +118,8 @@ and what a brief says; the app shows what it returns.
   the minutes the server allows. `PUT /limits {sessionReminderMinutes}` → the limits; 400
   `invalid_limits`.
 - Pro: `/config` lists `proProductIds`, and the paywall shows only RevenueCat packages for those
-  products. RevenueCat's app user id is the account `id`, which is opaque (never the email or
+  products, named as RevenueCat names them (a Play subscription is `<product id>:<base plan
+  id>`), and only the offering's monthly and annual packages. RevenueCat's app user id is the account `id`, which is opaque (never the email or
   phone). The server learns of a purchase through RevenueCat's webhook and sets `isPro`; the app
   reads `/me` again after a purchase or a restore and never decides Pro itself.
 

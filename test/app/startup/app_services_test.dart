@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/startup/app_services.dart';
@@ -18,7 +17,10 @@ import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/firebase_push_service.dart';
 import 'package:foresight/core/services/purchases_service.dart';
+import 'package:foresight/core/services/push_service.dart';
+import 'package:foresight/core/services/revenuecat_purchases_service.dart';
 import 'package:foresight/core/services/secure_session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/datasources/mock/mock_purchases_service.dart';
@@ -107,8 +109,54 @@ void main() {
               ? isA<MockPurchasesService>()
               : isA<UnavailablePurchasesService>(),
         );
+        expect(services.push, isA<UnavailablePushService>());
       });
     }
+
+    test('with Firebase up, staging and prod push through Firebase; dev, '
+        'whose mock API pushes nothing, does not', () async {
+      final pushes = <Flavor, PushService>{
+        for (final flavor in Flavor.values)
+          flavor: (await start(
+            Env.forFlavor(flavor),
+            firebase: _firebaseUp,
+          )).push,
+      };
+
+      expect(pushes[Flavor.dev], isA<UnavailablePushService>());
+      expect(pushes[Flavor.staging], isA<FirebasePushService>());
+      expect(pushes[Flavor.prod], isA<FirebasePushService>());
+    });
+
+    test("an Android build given RevenueCat's key sells Pro through "
+        'RevenueCat; dev keeps the mock store, and iOS has none', () async {
+      Env withKey(Flavor flavor) {
+        final env = Env.forFlavor(flavor);
+        return Env(
+          flavor: env.flavor,
+          apiBaseUrl: env.apiBaseUrl,
+          wsUrl: env.wsUrl,
+          useMockData: env.useMockData,
+          pinning: env.pinning,
+          appCheck: env.appCheck,
+          rasp: env.rasp,
+          appLockTimeout: env.appLockTimeout,
+          revenueCatAndroidKey: 'goog_sample_public_key',
+        );
+      }
+
+      final staging = await start(withKey(Flavor.staging));
+      final prod = await start(withKey(Flavor.prod));
+      final dev = await start(withKey(Flavor.dev));
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final ios = await start(withKey(Flavor.prod));
+
+      expect(staging.purchases, isA<RevenueCatPurchasesService>());
+      expect(prod.purchases, isA<RevenueCatPurchasesService>());
+      expect(dev.purchases, isA<MockPurchasesService>());
+      expect(ios.purchases, isA<UnavailablePurchasesService>());
+    });
 
     test('with Firebase up, App Check goes through Firebase and a failed '
         'activation does not stop the app', () async {
@@ -136,6 +184,7 @@ void main() {
           appCheck: const AppCheckConfig(enabled: false),
           rasp: staging.rasp,
           appLockTimeout: staging.appLockTimeout,
+          revenueCatAndroidKey: staging.revenueCatAndroidKey,
         );
 
         final services = await start(env, firebase: _firebaseUp);

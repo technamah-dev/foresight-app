@@ -4,7 +4,8 @@ import 'package:foresight/core/security/app_check_service.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 
 /// Per-flavour configuration. Holds no secrets: partner keys live only on the
-/// backend.
+/// backend. RevenueCat's public SDK key is not one: it can only read the
+/// offering and start a purchase.
 final class Env {
   const Env({
     required this.flavor,
@@ -15,6 +16,7 @@ final class Env {
     required this.appCheck,
     required this.rasp,
     required this.appLockTimeout,
+    required this.revenueCatAndroidKey,
   });
 
   // Every flavour talks to the staging backend for now (the owner's
@@ -40,6 +42,8 @@ final class Env {
         iosBundleIds: <String>['com.technamah.foresight.dev'],
       ),
       appLockTimeout: _appLockTimeout,
+      // The mock store sells Pro in dev.
+      revenueCatAndroidKey: '',
     ),
     Flavor.staging => Env(
       flavor: flavor,
@@ -53,6 +57,7 @@ final class Env {
         iosBundleIds: <String>['com.technamah.foresight.staging'],
       ),
       appLockTimeout: _appLockTimeout,
+      revenueCatAndroidKey: _revenueCatAndroidKey,
     ),
     Flavor.prod => Env(
       flavor: flavor,
@@ -66,10 +71,17 @@ final class Env {
         iosBundleIds: <String>['com.technamah.foresight'],
       ),
       appLockTimeout: _appLockTimeout,
+      revenueCatAndroidKey: _revenueCatAndroidKey,
     ),
   };
 
   static const _appLockTimeout = Duration(minutes: 5);
+
+  // Given per flavour build with --dart-define=REVENUECAT_ANDROID_KEY=goog_…
+  // (the staging or the prod app's key in RevenueCat); never committed.
+  static const _revenueCatAndroidKey = String.fromEnvironment(
+    'REVENUECAT_ANDROID_KEY',
+  );
 
   /// The staging backend on Cloud Run (project foresight-tn-bff-staging).
   static const stagingHost = 'foresight-bff-775369890866.us-central1.run.app';
@@ -107,4 +119,8 @@ final class Env {
 
   /// Inactivity before the app lock asks for biometrics or the passcode.
   final Duration appLockTimeout;
+
+  /// RevenueCat's public SDK key for Android, for the Pro store. Empty in dev,
+  /// which has the mock store, and in any build not given one: no store.
+  final String revenueCatAndroidKey;
 }

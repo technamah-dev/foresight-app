@@ -33,9 +33,9 @@ String? alertTicker(Map<String, Object?> data) => switch (data) {
   _ => null,
 };
 
-/// The push service until a provider is added (`firebase_messaging` waits
-/// for the owner's OK): it never has permission, so alerts are saved but
-/// nothing is pushed, and the Alerts screens say notifications are off.
+/// The push service in dev and wherever Firebase is down: it never has
+/// permission, so alerts are saved but nothing is pushed, and the Alerts
+/// screens say notifications are off.
 final class UnavailablePushService implements PushService {
   const UnavailablePushService();
 

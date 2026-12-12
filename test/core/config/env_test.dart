@@ -77,6 +77,10 @@ void main() {
         test('locks the app after 5 minutes in the background', () {
           expect(env.appLockTimeout, const Duration(minutes: 5));
         });
+
+        test('has no RevenueCat key unless the build is given one', () {
+          expect(env.revenueCatAndroidKey, isEmpty);
+        });
       });
     }
 

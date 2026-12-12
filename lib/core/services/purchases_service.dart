@@ -23,6 +23,8 @@ final class ProPackage {
   final String id;
 
   /// The store product, matched against `/config`'s `proProductIds`.
+  /// RevenueCat names a Play subscription `<product id>:<base plan id>`, so
+  /// `/config` lists it that way.
   final String productId;
   final ProPlan plan;
   final String priceText;
@@ -57,9 +59,8 @@ abstract interface class PurchasesService {
   Future<PurchaseOutcome> restore();
 }
 
-/// The store until RevenueCat is added (`purchases_flutter` waits for the
-/// owner's OK), and in a build without its key: nothing is on offer, so the
-/// paywall says Pro isn't available yet.
+/// The store in a build without RevenueCat's key: nothing is on offer, so
+/// the paywall says Pro isn't available yet.
 final class UnavailablePurchasesService implements PurchasesService {
   const UnavailablePurchasesService();
 
