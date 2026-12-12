@@ -14,6 +14,12 @@ class SideToggle extends StatelessWidget {
   /// Null disables the toggle, e.g. while an order is being sent.
   final ValueChanged<MarketSide>? onChanged;
 
+  /// "Yes" or "No".
+  static String label(MarketSide side) => switch (side) {
+    MarketSide.yes => 'market.yes'.tr,
+    MarketSide.no => 'market.no'.tr,
+  };
+
   @override
   Widget build(BuildContext context) {
     final colors = SemanticColors.of(context);
@@ -26,11 +32,11 @@ class SideToggle extends StatelessWidget {
       segments: <ButtonSegment<MarketSide>>[
         ButtonSegment<MarketSide>(
           value: MarketSide.yes,
-          label: Text('market.yes'.tr),
+          label: Text(label(MarketSide.yes)),
         ),
         ButtonSegment<MarketSide>(
           value: MarketSide.no,
-          label: Text('market.no'.tr),
+          label: Text(label(MarketSide.no)),
         ),
       ],
       selected: <MarketSide>{side},

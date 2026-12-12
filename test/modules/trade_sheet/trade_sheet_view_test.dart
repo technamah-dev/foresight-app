@@ -282,7 +282,8 @@ void main() {
     await tester.tap(find.text('Browse markets'));
     await tester.pump();
 
-    expect(navigation.calls.single.route, Routes.markets);
+    expect(navigation.calls.last.method, 'offAllNamed');
+    expect(navigation.calls.last.route, Routes.markets);
   });
 
   sheetTest('a failed load shows the error, and Retry loads', (tester) async {

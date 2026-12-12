@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
-import 'package:foresight/app/theme/app_spacing.dart';
-import 'package:foresight/app/theme/app_typography.dart';
+import 'package:foresight/app/widgets/detail_card.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/data/models/points.dart';
 import 'package:foresight/data/models/practice.dart';
@@ -48,68 +47,13 @@ class TradeSummary extends StatelessWidget {
   final bool isEstimate;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final labelStyle = theme.textTheme.bodyMedium?.copyWith(
-      color: colors.onSurfaceVariant,
-    );
-    final valueStyle = theme.textTheme.bodyMedium?.copyWith(
-      color: colors.onSurface,
-      fontWeight: AppTypography.semiBold,
-    );
-    Widget row(String labelKey, String value) => MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(child: Text(labelKey.tr, style: labelStyle)),
-            const SizedBox(width: AppSpacing.s12),
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: Text(value, style: valueStyle, textAlign: TextAlign.end),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.card)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.cardPaddingDense,
-          vertical: AppSpacing.s8,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            row('trade_summary.shares', Formatters.count(contracts)),
-            row('trade_summary.max_payout', PointsText.amount(maxPayout)),
-            row('trade_summary.max_loss', PointsText.amount(maxLoss)),
-            row('trade_summary.fee', PointsText.amount(fee)),
-            if (isEstimate)
-              Padding(
-                padding: const EdgeInsets.only(
-                  top: AppSpacing.s6,
-                  bottom: AppSpacing.s4,
-                ),
-                child: Text(
-                  'trade_summary.estimate_note'.tr,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DetailCard(
+    rows: <DetailRow>[
+      DetailRow('trade_summary.shares'.tr, Formatters.count(contracts)),
+      DetailRow('trade_summary.max_payout'.tr, PointsText.amount(maxPayout)),
+      DetailRow('trade_summary.max_loss'.tr, PointsText.amount(maxLoss)),
+      DetailRow('trade_summary.fee'.tr, PointsText.amount(fee)),
+    ],
+    note: isEstimate ? 'trade_summary.estimate_note'.tr : null,
+  );
 }

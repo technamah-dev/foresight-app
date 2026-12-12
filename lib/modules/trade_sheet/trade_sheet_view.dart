@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
-import 'package:foresight/app/theme/semantic_colors.dart';
+import 'package:foresight/app/widgets/failure_note.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
 import 'package:foresight/app/widgets/price_pill.dart';
@@ -175,7 +175,7 @@ class _Sheet extends StatelessWidget {
         ],
         if (error != null) ...<Widget>[
           const SizedBox(height: AppSpacing.sectionGap),
-          _OrderError(failure: error),
+          FailureNote(failure: error),
         ],
         const SizedBox(height: AppSpacing.sectionGap),
         const PracticeDisclaimer(),
@@ -246,33 +246,4 @@ class _AmountFieldState extends State<_AmountField> {
       suffixText: 'trade_sheet.amount_unit'.tr,
     ),
   );
-}
-
-class _OrderError extends StatelessWidget {
-  const _OrderError({required this.failure});
-
-  final AppFailure failure;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = SemanticColors.of(context);
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.warningContainer,
-          borderRadius: const BorderRadius.all(Radius.circular(AppRadius.card)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.s12),
-          child: Text(
-            failure.messageKey.tr,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: colors.warning),
-          ),
-        ),
-      ),
-    );
-  }
 }

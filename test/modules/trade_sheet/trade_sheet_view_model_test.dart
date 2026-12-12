@@ -98,8 +98,17 @@ void main() {
     expect(trading.orderCalls, isEmpty);
 
     viewModel.openMarkets();
-    expect(navigation.calls.single.method, 'offAllNamed');
-    expect(navigation.calls.single.route, Routes.markets);
+    expect(navigation.calls.map((call) => call.method), <String>[
+      'backTo',
+      'offAllNamed',
+    ]);
+    expect(navigation.calls.last.route, Routes.markets);
+
+    navigation
+      ..calls.clear()
+      ..openRoutes.add(Routes.markets);
+    viewModel.openMarkets();
+    expect(navigation.calls.single.method, 'backTo');
   });
 
   test(

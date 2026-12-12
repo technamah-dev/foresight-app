@@ -39,13 +39,17 @@ class PointsText extends StatelessWidget {
         .trParams(params);
   }
 
+  /// What [PointsText.change] shows: "▲ 1.00 points", "▼ 21 points", or
+  /// the plain amount for no change. Read it out with [label].
+  static String changeText(Points points) => points == Points.zero
+      ? amount(points)
+      : (points.isNegative ? 'points.down' : 'points.up').trParams(
+          <String, String>{'amount': amount(points, unsigned: true)},
+        );
+
   @override
   Widget build(BuildContext context) {
-    final text = !_change || points == Points.zero
-        ? amount(points)
-        : (points.isNegative ? 'points.down' : 'points.up').trParams(
-            <String, String>{'amount': amount(points, unsigned: true)},
-          );
+    final text = _change ? changeText(points) : amount(points);
     return Semantics(
       label: label(points, change: _change),
       excludeSemantics: true,

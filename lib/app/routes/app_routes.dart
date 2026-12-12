@@ -16,6 +16,12 @@ abstract final class Routes {
   /// [tradeSheet] for one market.
   static String tradeSheetOf(String ticker) => _of(tradeSheet, ticker);
 
+  /// [position] in one market.
+  static String positionOf(String ticker) => _of(position, ticker);
+
+  /// [payout] of one market's settled position.
+  static String payoutOf(String ticker) => _of(payout, ticker);
+
   /// [aiBrief] for one market.
   static String aiBriefOf(String ticker) => _of(aiBrief, ticker);
 

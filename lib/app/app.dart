@@ -4,6 +4,7 @@ import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/theme/app_theme.dart';
 import 'package:foresight/app/translations/app_translations.dart';
 import 'package:foresight/core/security/privacy_cover.dart';
+import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/modules/app_lock/app_lock_view.dart';
 import 'package:get/get.dart';
 
@@ -27,6 +28,8 @@ class ForesightApp extends StatelessWidget {
       initialRoute: Routes.launch,
       getPages: AppPages.buildPages(),
       unknownRoute: AppPages.notFound(),
+      // Lets NavigationService.backTo see which pages are open.
+      navigatorObservers: <NavigatorObserver>[RouteStack.app],
       // Above the Navigator: the lock covers every route, and the privacy
       // cover hides even the lock screen in the iOS app switcher.
       builder: (context, child) => PrivacyCover(

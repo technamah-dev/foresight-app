@@ -9,8 +9,9 @@ const _first = '/first';
 const _second = '/second';
 const _third = '/third';
 
-Widget _app() => GetMaterialApp(
+Widget _app([RouteStack? stack]) => GetMaterialApp(
   initialRoute: _first,
+  navigatorObservers: <NavigatorObserver>[?stack],
   getPages: <GetPage<dynamic>>[
     for (final name in <String>[_first, _second, _third])
       GetPage<dynamic>(name: name, page: () => Text('page:$name')),
@@ -126,6 +127,104 @@ void main() {
 
       expect(find.text('page:$_first'), findsOneWidget);
       expect(Get.currentRoute, _first);
+    });
+
+    testWidgets('backTo pops to the topmost page with that name', (
+      tester,
+    ) async {
+      final stack = RouteStack();
+      final navigation = GetNavigationService(stack);
+      await tester.pumpWidget(_app(stack));
+      unawaited(navigation.toNamed(_second));
+      await tester.pumpAndSettle();
+      unawaited(navigation.toNamed(_third));
+      await tester.pumpAndSettle();
+      expect(stack.names, <String>[_first, _second, _third]);
+
+      expect(navigation.backTo(_second), isTrue);
+      await tester.pumpAndSettle();
+
+      expect(find.text('page:$_second'), findsOneWidget);
+      expect(Get.currentRoute, _second);
+      expect(stack.names, <String>[_first, _second]);
+    });
+
+    testWidgets('backTo a page that is not open changes nothing', (
+      tester,
+    ) async {
+      final stack = RouteStack();
+      final navigation = GetNavigationService(stack);
+      await tester.pumpWidget(_app(stack));
+      unawaited(navigation.toNamed(_second));
+      await tester.pumpAndSettle();
+
+      expect(navigation.backTo(_third), isFalse);
+      await tester.pumpAndSettle();
+
+      expect(Get.currentRoute, _second);
+      expect(stack.names, <String>[_first, _second]);
+    });
+
+    test("backTo reads the app's stack by default", () {
+      expect(navigation.backTo('/not-open'), isFalse);
+    });
+  });
+
+  group('RouteStack', () {
+    testWidgets('follows pages replaced and removed', (tester) async {
+      final stack = RouteStack();
+      final navigation = GetNavigationService(stack);
+      await tester.pumpWidget(_app(stack));
+      unawaited(navigation.toNamed(_second));
+      await tester.pumpAndSettle();
+
+      unawaited(navigation.offNamed(_third));
+      await tester.pumpAndSettle();
+      expect(stack.names, <String>[_first, _third]);
+
+      unawaited(navigation.offAllNamed(_second));
+      await tester.pumpAndSettle();
+      expect(stack.names, <String>[_second]);
+      expect(stack.contains(_first), isFalse);
+      expect(stack.contains(_second), isTrue);
+    });
+
+    testWidgets("a new navigator's first page starts a new stack", (
+      tester,
+    ) async {
+      final stack = RouteStack();
+      await tester.pumpWidget(_app(stack));
+      unawaited(GetNavigationService(stack).toNamed(_second));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(stack));
+      await tester.pumpAndSettle();
+
+      expect(stack.names, <String>[_first]);
+    });
+
+    test('a replace without a new page removes the old one', () {
+      Route<void> page(String name) => PageRouteBuilder<void>(
+        settings: RouteSettings(name: name),
+        pageBuilder: (_, _, _) => const SizedBox(),
+      );
+      final first = page(_first);
+      final second = page(_second);
+      final stack = RouteStack()
+        ..didPush(first, null)
+        ..didPush(second, first)
+        ..didReplace(oldRoute: second);
+      expect(stack.names, <String>[_first]);
+
+      stack
+        ..didReplace(newRoute: second, oldRoute: page(_third))
+        ..didReplace(oldRoute: page(_third));
+      expect(stack.names, <String>[_first, _second]);
+    });
+
+    test('the app has one', () {
+      expect(RouteStack.app, same(RouteStack.app));
     });
   });
 }

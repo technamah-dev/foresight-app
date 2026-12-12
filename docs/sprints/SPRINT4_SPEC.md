@@ -100,13 +100,21 @@ cashed out (build prompt §6).
   - The ask refreshes every 15 s while the sheet is open (orderbook, not ticks: the asks come
     from the bids).
 - **Order result** (`/order-result`, the `OrderFill` as arguments): contracts, side, average
-  price, cost, max payout, fee and time; "View position" and "Done" (back to the market). Opened
-  without a fill (a link), it goes to the portfolio.
+  price, cost, max payout, fee and time; "View position" and "Done" (back to the page the trade
+  started from: the market, or the position after "Buy more"). "View position" goes back to the
+  position when it is open below, else the position replaces the order result. Opened without a
+  fill (a link), it goes to the portfolio.
 - **Position** (`/positions/:ticker`): side, contracts, average and current price, value, P/L
   (up or down in words, not by colour alone), max payout, opened date. "Sell early" confirms
-  with the server's current value, closes the position and shows the realized P/L. "Buy more"
-  opens the trade sheet on the same side. No position → a message and a link to the market. A
-  settled position shows the payout screen. It refreshes on open, on pull, and every 15 s.
+  with the server's current value (the position's `marketValue` as last read), closes the
+  position and shows the realized P/L. One idempotency key per sale, as for orders; "Buy more"
+  starts a new one. "Buy more" opens the trade sheet on the same side, and the position is read
+  again when the sheet closes. No position → a message and a link to the market. A closed
+  position shows its realized P/L and the link. A settled position shows the payout screen. It
+  refreshes on open, on pull, and every 15 s while open.
+- **Navigation**: two pages of one view model type on a stack share one view model (Sprint 3
+  lesson), so a page that may already be open is reached with `NavigationService.backTo`
+  (it goes back to it, using the `RouteStack` navigator observer) before it is opened anew.
 - **Resolved payout** (`/payouts/:ticker`): the result, contracts, payout (in points), cost and
   realized P/L.
 - **Portfolio** (`/portfolio`, a tab):

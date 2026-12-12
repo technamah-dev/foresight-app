@@ -34,6 +34,15 @@ class FakeNavigationService implements NavigationService {
     return root;
   }
 
+  /// The routes [backTo] finds open.
+  final List<String> openRoutes = <String>[];
+
+  @override
+  bool backTo(String route) {
+    calls.add((method: 'backTo', route: route, arguments: null));
+    return openRoutes.contains(route);
+  }
+
   Future<Object?> _record(String method, String route, Object? arguments) {
     calls.add((method: method, route: route, arguments: arguments));
     return Future<Object?>.value(result);

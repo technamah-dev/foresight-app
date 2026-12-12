@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/theme/semantic_colors.dart';
+import 'package:foresight/app/widgets/detail_card.dart';
+import 'package:foresight/app/widgets/failure_note.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/side_toggle.dart';
 import 'package:foresight/app/widgets/trade_summary.dart';
+import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/points.dart';
 import 'package:foresight/data/models/practice.dart';
@@ -91,6 +94,9 @@ void main() {
       expect(PointsText.label(Points(-150)), '-1.50 points');
       expect(PointsText.label(Points(-150), change: true), 'Down 1.50 points');
       expect(PointsText.label(Points.zero, change: true), '0 points');
+      expect(PointsText.changeText(Points(-150)), '▼ 1.50 points');
+      expect(PointsText.changeText(Points.whole(20)), '▲ 20 points');
+      expect(PointsText.changeText(Points.zero), '0 points');
     });
 
     testWidgets('keeps the style and alignment it is given', (tester) async {
@@ -280,6 +286,82 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('1,000,000,000 points'), findsOneWidget);
+    });
+  });
+
+  group('DetailCard', () {
+    testWidgets('each row reads out as one pair, in the words given', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpScreen(
+        tester,
+        frame(
+          const DetailCard(
+            rows: <DetailRow>[
+              DetailRow('Shares', '58'),
+              DetailRow('Profit or loss', '▲ 2 points', valueLabel: 'Up 2'),
+            ],
+            note: 'A note.',
+          ),
+        ),
+      );
+
+      expect(find.bySemanticsLabel('Shares\n58'), findsOneWidget);
+      expect(find.bySemanticsLabel('Profit or loss\nUp 2'), findsOneWidget);
+      expect(find.text('▲ 2 points'), findsOneWidget);
+      expect(find.text('A note.'), findsOneWidget);
+      await meetsGuidelines(tester);
+      handle.dispose();
+    });
+
+    testWidgets('fits at 200% text without a note', (tester) async {
+      await pumpScreen(
+        tester,
+        frame(
+          const DetailCard(
+            rows: <DetailRow>[
+              DetailRow('Average price per share', '43'),
+              DetailRow('Filled', 'Jan 13, 2027 7:55 PM'),
+            ],
+          ),
+        ),
+        textScale: 2,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Jan 13, 2027 7:55 PM'), findsOneWidget);
+    });
+  });
+
+  group('FailureNote', () {
+    testWidgets('says why, on the warning colours, as a live region', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpScreen(
+        tester,
+        frame(
+          node(const FailureNote(failure: TradeRejectedFailure.marketClosed())),
+        ),
+      );
+
+      final text = find.text('This market is closed to new trades.');
+      expect(text, findsOneWidget);
+      final context = tester.element(text);
+      expect(
+        tester.widget<Text>(text).style?.color,
+        SemanticColors.of(context).warning,
+      );
+      expect(
+        tester.getSemantics(text),
+        matchesSemantics(
+          label: 'This market is closed to new trades.',
+          isLiveRegion: true,
+        ),
+      );
+      await meetsGuidelines(tester);
+      handle.dispose();
     });
   });
 }

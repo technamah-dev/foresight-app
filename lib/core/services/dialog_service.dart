@@ -6,13 +6,15 @@ import 'package:get/get.dart';
 /// Every text is a translation key.
 abstract interface class DialogService {
   /// Asks a yes-or-no question. True only when the user confirms; closing the
-  /// dialog any other way is a no.
+  /// dialog any other way is a no. [messageParams] fill the message's `@`
+  /// placeholders.
   Future<bool> confirm({
     required String titleKey,
     required String messageKey,
     required String confirmKey,
     String cancelKey = 'common.cancel',
     bool destructive = false,
+    Map<String, String> messageParams = const <String, String>{},
   });
 
   /// A short message at the bottom of the screen.
@@ -31,12 +33,13 @@ final class GetDialogService implements DialogService {
     required String confirmKey,
     String cancelKey = 'common.cancel',
     bool destructive = false,
+    Map<String, String> messageParams = const <String, String>{},
   }) async {
     final confirmed = await Get.dialog<bool>(
       Builder(
         builder: (context) => AlertDialog(
           title: Text(titleKey.tr),
-          content: Text(messageKey.tr),
+          content: Text(messageKey.trParams(messageParams)),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),

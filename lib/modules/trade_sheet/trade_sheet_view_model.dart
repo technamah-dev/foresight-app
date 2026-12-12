@@ -281,8 +281,13 @@ class TradeSheetViewModel extends GetxController {
     }
   }
 
-  /// From the not-found state.
-  void openMarkets() => unawaited(_navigation.offAllNamed(Routes.markets));
+  /// From the not-found state: back to Markets when it is open below, else
+  /// Markets alone.
+  void openMarkets() {
+    if (!_navigation.backTo(Routes.markets)) {
+      unawaited(_navigation.offAllNamed(Routes.markets));
+    }
+  }
 
   @override
   void onClose() {
