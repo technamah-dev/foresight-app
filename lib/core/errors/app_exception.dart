@@ -59,6 +59,11 @@ final class ServerException extends AppException {
   final int statusCode;
 }
 
+/// 404: the thing asked for does not exist, such as an unknown market.
+final class NotFoundException extends AppException {
+  const NotFoundException();
+}
+
 /// Anything else, including an unreadable response body.
 final class UnknownException extends AppException {
   const UnknownException();

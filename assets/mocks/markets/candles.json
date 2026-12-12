@@ -1,198 +1,199 @@
 {
   "ticker": "SAMPLE-CPI-27JAN",
-  "range": "1d",
+  "range": "1D",
+  "periodMinutes": 60,
   "candles": [
     {
-      "start": "2026-12-10T11:00:00Z",
-      "open": "0.40",
-      "high": "0.41",
-      "low": "0.39",
-      "close": "0.40",
-      "volume": 120
+      "ts": 1796950800,
+      "priceClose": "0.3900",
+      "yesBidClose": "0.3800",
+      "yesAskClose": "0.4000",
+      "volume": "40.00",
+      "openInterest": "7000.00"
     },
     {
-      "start": "2026-12-10T12:00:00Z",
-      "open": "0.40",
-      "high": "0.41",
-      "low": "0.40",
-      "close": "0.41",
-      "volume": 157
+      "ts": 1796954400,
+      "priceClose": "0.3900",
+      "yesBidClose": "0.3800",
+      "yesAskClose": "0.4000",
+      "volume": "47.00",
+      "openInterest": "7015.00"
     },
     {
-      "start": "2026-12-10T13:00:00Z",
-      "open": "0.41",
-      "high": "0.41",
-      "low": "0.41",
-      "close": "0.41",
-      "volume": 194
+      "ts": 1796958000,
+      "priceClose": "0.3950",
+      "yesBidClose": "0.3850",
+      "yesAskClose": "0.4050",
+      "volume": "54.00",
+      "openInterest": "7030.00"
     },
     {
-      "start": "2026-12-10T14:00:00Z",
-      "open": "0.41",
-      "high": "0.42",
-      "low": "0.40",
-      "close": "0.40",
-      "volume": 231
+      "ts": 1796961600,
+      "priceClose": "0.3950",
+      "yesBidClose": "0.3850",
+      "yesAskClose": "0.4050",
+      "volume": "61.00",
+      "openInterest": "7045.00"
     },
     {
-      "start": "2026-12-10T15:00:00Z",
-      "open": "0.40",
-      "high": "0.40",
-      "low": "0.38",
-      "close": "0.39",
-      "volume": 268
+      "ts": 1796965200,
+      "priceClose": "0.4000",
+      "yesBidClose": "0.3900",
+      "yesAskClose": "0.4100",
+      "volume": "68.00",
+      "openInterest": "7060.00"
     },
     {
-      "start": "2026-12-10T16:00:00Z",
-      "open": "0.39",
-      "high": "0.39",
-      "low": "0.39",
-      "close": "0.39",
-      "volume": 305
+      "ts": 1796968800,
+      "priceClose": "0.3980",
+      "yesBidClose": "0.3880",
+      "yesAskClose": "0.4080",
+      "volume": "75.00",
+      "openInterest": "7075.00"
     },
     {
-      "start": "2026-12-10T17:00:00Z",
-      "open": "0.39",
-      "high": "0.41",
-      "low": "0.39",
-      "close": "0.40",
-      "volume": 142
+      "ts": 1796972400,
+      "priceClose": "0.3950",
+      "yesBidClose": "0.3850",
+      "yesAskClose": "0.4050",
+      "volume": "82.00",
+      "openInterest": "7090.00"
     },
     {
-      "start": "2026-12-10T18:00:00Z",
-      "open": "0.40",
-      "high": "0.41",
-      "low": "0.40",
-      "close": "0.41",
-      "volume": 179
+      "ts": 1796976000,
+      "priceClose": "0.3990",
+      "yesBidClose": "0.3890",
+      "yesAskClose": "0.4090",
+      "volume": "89.00",
+      "openInterest": "7105.00"
     },
     {
-      "start": "2026-12-10T19:00:00Z",
-      "open": "0.41",
-      "high": "0.42",
-      "low": "0.40",
-      "close": "0.42",
-      "volume": 216
+      "ts": 1796979600,
+      "priceClose": "0.4020",
+      "yesBidClose": "0.3920",
+      "yesAskClose": "0.4120",
+      "volume": "96.00",
+      "openInterest": "7120.00"
     },
     {
-      "start": "2026-12-10T20:00:00Z",
-      "open": "0.42",
-      "high": "0.43",
-      "low": "0.42",
-      "close": "0.42",
-      "volume": 253
+      "ts": 1796983200,
+      "priceClose": "0.4050",
+      "yesBidClose": "0.3950",
+      "yesAskClose": "0.4150",
+      "volume": "103.00",
+      "openInterest": "7135.00"
     },
     {
-      "start": "2026-12-10T21:00:00Z",
-      "open": "0.42",
-      "high": "0.42",
-      "low": "0.41",
-      "close": "0.41",
-      "volume": 290
+      "ts": 1796986800,
+      "priceClose": "0.4000",
+      "yesBidClose": "0.3900",
+      "yesAskClose": "0.4100",
+      "volume": "110.00",
+      "openInterest": "7150.00"
     },
     {
-      "start": "2026-12-10T22:00:00Z",
-      "open": "0.41",
-      "high": "0.41",
-      "low": "0.40",
-      "close": "0.40",
-      "volume": 127
+      "ts": 1796990400,
+      "priceClose": "0.3980",
+      "yesBidClose": "0.3880",
+      "yesAskClose": "0.4080",
+      "volume": "117.00",
+      "openInterest": "7165.00"
     },
     {
-      "start": "2026-12-10T23:00:00Z",
-      "open": "0.40",
-      "high": "0.41",
-      "low": "0.39",
-      "close": "0.40",
-      "volume": 164
+      "ts": 1796994000,
+      "priceClose": null,
+      "yesBidClose": "0.3900",
+      "yesAskClose": "0.4100",
+      "volume": "0.00",
+      "openInterest": "7180.00"
     },
     {
-      "start": "2026-12-11T00:00:00Z",
-      "open": "0.40",
-      "high": "0.41",
-      "low": "0.40",
-      "close": "0.41",
-      "volume": 201
+      "ts": 1796997600,
+      "priceClose": "0.4010",
+      "yesBidClose": "0.3910",
+      "yesAskClose": "0.4110",
+      "volume": "131.00",
+      "openInterest": "7195.00"
     },
     {
-      "start": "2026-12-11T01:00:00Z",
-      "open": "0.41",
-      "high": "0.42",
-      "low": "0.41",
-      "close": "0.42",
-      "volume": 238
+      "ts": 1797001200,
+      "priceClose": "0.4060",
+      "yesBidClose": "0.3960",
+      "yesAskClose": "0.4160",
+      "volume": "138.00",
+      "openInterest": "7210.00"
     },
     {
-      "start": "2026-12-11T02:00:00Z",
-      "open": "0.42",
-      "high": "0.44",
-      "low": "0.42",
-      "close": "0.43",
-      "volume": 275
+      "ts": 1797004800,
+      "priceClose": "0.4100",
+      "yesBidClose": "0.4000",
+      "yesAskClose": "0.4200",
+      "volume": "145.00",
+      "openInterest": "7225.00"
     },
     {
-      "start": "2026-12-11T03:00:00Z",
-      "open": "0.43",
-      "high": "0.43",
-      "low": "0.42",
-      "close": "0.43",
-      "volume": 312
+      "ts": 1797008400,
+      "priceClose": "0.4080",
+      "yesBidClose": "0.3980",
+      "yesAskClose": "0.4180",
+      "volume": "152.00",
+      "openInterest": "7240.00"
     },
     {
-      "start": "2026-12-11T04:00:00Z",
-      "open": "0.43",
-      "high": "0.43",
-      "low": "0.42",
-      "close": "0.42",
-      "volume": 149
+      "ts": 1797012000,
+      "priceClose": "0.4050",
+      "yesBidClose": "0.3950",
+      "yesAskClose": "0.4150",
+      "volume": "159.00",
+      "openInterest": "7255.00"
     },
     {
-      "start": "2026-12-11T05:00:00Z",
-      "open": "0.42",
-      "high": "0.43",
-      "low": "0.41",
-      "close": "0.41",
-      "volume": 186
+      "ts": 1797015600,
+      "priceClose": "0.4100",
+      "yesBidClose": "0.4000",
+      "yesAskClose": "0.4200",
+      "volume": "166.00",
+      "openInterest": "7270.00"
     },
     {
-      "start": "2026-12-11T06:00:00Z",
-      "open": "0.41",
-      "high": "0.41",
-      "low": "0.41",
-      "close": "0.41",
-      "volume": 223
+      "ts": 1797019200,
+      "priceClose": "0.4150",
+      "yesBidClose": "0.4050",
+      "yesAskClose": "0.4250",
+      "volume": "173.00",
+      "openInterest": "7285.00"
     },
     {
-      "start": "2026-12-11T07:00:00Z",
-      "open": "0.41",
-      "high": "0.42",
-      "low": "0.40",
-      "close": "0.42",
-      "volume": 260
+      "ts": 1797022800,
+      "priceClose": "0.4120",
+      "yesBidClose": "0.4020",
+      "yesAskClose": "0.4220",
+      "volume": "180.00",
+      "openInterest": "7300.00"
     },
     {
-      "start": "2026-12-11T08:00:00Z",
-      "open": "0.42",
-      "high": "0.44",
-      "low": "0.42",
-      "close": "0.43",
-      "volume": 297
+      "ts": 1797026400,
+      "priceClose": "0.4180",
+      "yesBidClose": "0.4080",
+      "yesAskClose": "0.4280",
+      "volume": "187.00",
+      "openInterest": "7315.00"
     },
     {
-      "start": "2026-12-11T09:00:00Z",
-      "open": "0.43",
-      "high": "0.43",
-      "low": "0.42",
-      "close": "0.42",
-      "volume": 134
+      "ts": 1797030000,
+      "priceClose": "0.4150",
+      "yesBidClose": "0.4050",
+      "yesAskClose": "0.4250",
+      "volume": "194.00",
+      "openInterest": "7330.00"
     },
     {
-      "start": "2026-12-11T10:00:00Z",
-      "open": "0.42",
-      "high": "0.42",
-      "low": "0.42",
-      "close": "0.42",
-      "volume": 171
+      "ts": 1797033600,
+      "priceClose": "0.4200",
+      "yesBidClose": "0.4100",
+      "yesAskClose": "0.4300",
+      "volume": "201.00",
+      "openInterest": "7345.00"
     }
   ]
 }

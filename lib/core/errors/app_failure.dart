@@ -29,6 +29,11 @@ final class ValidationFailure extends AppFailure {
   const ValidationFailure({super.messageKey = 'failure.validation'});
 }
 
+/// The thing asked for does not exist, such as an unknown market.
+final class NotFoundFailure extends AppFailure {
+  const NotFoundFailure({super.messageKey = 'failure.not_found'});
+}
+
 final class ServerFailure extends AppFailure {
   const ServerFailure({super.messageKey = 'failure.server'});
 }

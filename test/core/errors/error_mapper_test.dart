@@ -51,6 +51,7 @@ Type _expectedFailure(AppException exception) => switch (exception) {
   IntegrityException() => IntegrityFailure,
   RateLimitedException() => RateLimitedFailure,
   ValidationException() => ValidationFailure,
+  NotFoundException() => NotFoundFailure,
   ServerException() => ServerFailure,
   UnknownException() => UnknownFailure,
 };
@@ -177,8 +178,16 @@ void main() {
       }
     });
 
-    test('404 and other unhandled 4xx → UnknownException', () {
-      for (final status in <int>[404, 405, 409, 410, 418]) {
+    test('404 → NotFoundException', () {
+      expect(ErrorMapper.fromDio(_status(404)), isA<NotFoundException>());
+      expect(
+        ErrorMapper.toFailure(const NotFoundException()),
+        isA<NotFoundFailure>(),
+      );
+    });
+
+    test('other unhandled 4xx → UnknownException', () {
+      for (final status in <int>[405, 409, 410, 418]) {
         expect(
           ErrorMapper.fromDio(_status(status)),
           isA<UnknownException>(),

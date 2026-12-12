@@ -12,6 +12,7 @@ String _expectedKey(AppFailure failure) => switch (failure) {
   ForbiddenRegionFailure() => 'failure.forbidden_region',
   RateLimitedFailure() => 'failure.rate_limited',
   ValidationFailure() => 'failure.validation',
+  NotFoundFailure() => 'failure.not_found',
   ServerFailure() => 'failure.server',
   IntegrityFailure() => 'failure.integrity',
   UnknownFailure() => 'failure.unknown',
@@ -19,10 +20,10 @@ String _expectedKey(AppFailure failure) => switch (failure) {
 
 void main() {
   group('AppFailure', () {
-    test('has exactly nine cases, each listed once in allAppFailures', () {
+    test('has exactly ten cases, each listed once in allAppFailures', () {
       final types = allAppFailures.map((f) => f.runtimeType).toSet();
-      expect(allAppFailures, hasLength(9));
-      expect(types, hasLength(9));
+      expect(allAppFailures, hasLength(10));
+      expect(types, hasLength(10));
     });
 
     for (final failure in allAppFailures) {

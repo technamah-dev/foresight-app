@@ -97,4 +97,34 @@ void main() {
       expect(Validators.ageOn(DateTime(2030), DateTime(2026, 12, 12)), -4);
     });
   });
+
+  group('isMarketTicker', () {
+    test('accepts the server spellings', () {
+      for (final ticker in <String>[
+        'SAMPLE-CPI-27JAN',
+        'KXCPI-27JAN-T0.3',
+        'A',
+        'INX_2026.Q1-B4700',
+        'X' * 100,
+      ]) {
+        expect(Validators.isMarketTicker(ticker), isTrue, reason: ticker);
+      }
+    });
+
+    test('rejects anything that could change a request path', () {
+      for (final ticker in <String>[
+        '',
+        'sample-cpi',
+        '-CPI',
+        '.CPI',
+        'CPI/../me',
+        'CPI?x=1',
+        'CPI 27',
+        'CPI%2F',
+        'X' * 101,
+      ]) {
+        expect(Validators.isMarketTicker(ticker), isFalse, reason: ticker);
+      }
+    });
+  });
 }

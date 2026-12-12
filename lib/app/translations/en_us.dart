@@ -46,6 +46,7 @@ const Map<String, String> enUs = {
   'failure.network':
       "You're offline or the connection dropped. Check your connection and "
       'try again.',
+  'failure.not_found': "We couldn't find that. It may have been removed.",
   'failure.rate_limited':
       'Too many attempts. Please wait a moment and try again.',
   'failure.server': 'Something went wrong on our side. Please try again.',

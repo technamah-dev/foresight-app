@@ -260,11 +260,25 @@ void main() {
     });
 
     test('a missing flag is off', () {
+      final flags = AppConfig.fromJson(json(flags: <String, Object?>{}))
+          .featureFlags;
+
+      expect(flags.realMoneyTrading, isFalse);
+      expect(flags.marketSort, isFalse);
+    });
+
+    test('reads the market sort flag and the attribution text', () {
+      final config = AppConfig.fromJson(
+        json(flags: <String, Object?>{'marketSort': true})
+          ..['attributionText'] = 'Data source text',
+      );
+
+      expect(config.featureFlags.marketSort, isTrue);
+      expect(config.attributionText, 'Data source text');
+      expect(AppConfig.fromJson(json()).attributionText, isNull);
       expect(
-        AppConfig.fromJson(json(flags: <String, Object?>{}))
-            .featureFlags
-            .realMoneyTrading,
-        isFalse,
+        () => AppConfig.fromJson(json()..['attributionText'] = 1),
+        throwsFormatException,
       );
     });
 

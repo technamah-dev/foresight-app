@@ -101,8 +101,9 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
   - An invalid ticker parameter shows "market not found", with no request sent.
 - **Offline.** A failed refresh keeps the loaded data on screen, with an inline banner that the
   prices may be out of date. A failed first load shows the error view with Retry.
-- **Kalshi attribution.** If `GET /config` sends attribution text, it is shown under market data on
-  Home, Markets and Market detail. The app never writes its own (open question S3-3).
+- **Kalshi attribution.** If `GET /config` sends `attributionText` (already in the config fixture),
+  it is shown under market data on Home, Markets and Market detail. The app never writes its own
+  (open question S3-3).
 - **Analytics.** No personal data, and the search text is never sent.
   - `MarketViewed(ticker)`.
   - `MarketsFiltered(category)`.
@@ -115,7 +116,7 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
 
 - `GET /markets` takes an optional `sort` (`volume`, `close_time`), and announces it with the
   `marketSort` flag in `GET /config`.
-- `GET /config` may send `attribution` (text) for market data.
+- `GET /config` may send `attributionText` for market data.
 - Curation for Home (S3-2), for example `GET /discover` → `{featured, trending}`.
 - Realtime: Kalshi keys in Secret Manager and `REALTIME_ENABLED=true`. Until then the app polls.
 
@@ -130,9 +131,10 @@ New, under `lib/`:
   - `realtime_message.dart`.
   - `throttle.dart`.
   - `backoff.dart`.
-- `core/utils/formatters.dart`: `PriceFormat`, compact quantities, close time.
+- `app/formatters.dart`: chance, change in points, compact quantities, times. It lives in `app/`
+  because it formats data models, and `core/` must not depend on `data/`.
 - `data/models/`:
-  - `price.dart`.
+  - `price.dart`: `Price` and `Quantity`.
   - `market.dart`: `MarketSummary`, `MarketDetail`, `MarketStatus`, `SettlementSource`.
   - `market_query.dart`.
   - `market_page.dart`.
@@ -157,7 +159,7 @@ Changed:
 - `core/errors/` (`NotFoundFailure`).
 - `core/utils/validators.dart` (`isMarketTicker`).
 - `core/config/feature_flags.dart` (`marketSort`).
-- `data/models/app_config.dart` (`attribution`).
+- `data/models/app_config.dart` (`attributionText`).
 - `core/services/analytics_service.dart`.
 - `app/routes/app_pages.dart` (Home, Markets and Market detail become real).
 - `app/bindings/` (the market repository, and the realtime service chosen by flavour).

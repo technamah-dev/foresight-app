@@ -11,6 +11,7 @@ const List<AppException> allAppExceptions = <AppException>[
   IntegrityException(),
   RateLimitedException(),
   ValidationException(),
+  NotFoundException(),
   ServerException(statusCode: 500),
   UnknownException(),
 ];
