@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 4 done and in review** as [PR #5](https://github.com/technamah-dev/foresight-app/pull/5) (`sprint-4-trading`, base `sprint-3-markets`). Sprint 5 (engagement) is started on `sprint-5-engagement` (cut from `sprint-4-trading`); its spec is next. Sprint 3 is in review as [PR #4](https://github.com/technamah-dev/foresight-app/pull/4) (base `sprint-2-onboarding`), Sprint 2 as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3), Sprint 1 as PR #2. The staging backend is deployed (markets and realtime; auth and practice are stubs).
+Last updated: 2026-12-12. **Status: Sprint 4 done and in review** as [PR #5](https://github.com/technamah-dev/foresight-app/pull/5) (`sprint-4-trading`, base `sprint-3-markets`). **Sprint 5 (engagement) in progress** on `sprint-5-engagement` (cut from `sprint-4-trading`): G0 (the spec) is done; next G1 (models and fixtures). Sprint 3 is in review as [PR #4](https://github.com/technamah-dev/foresight-app/pull/4) (base `sprint-2-onboarding`), Sprint 2 as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3), Sprint 1 as PR #2. The staging backend is deployed (markets and realtime; auth and practice are stubs).
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -288,11 +288,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-**Resume here (2026-12-12, after Sprint 4):** Sprint 4 is finished and in review as PR #5. The last full check before it passed: 1,599 tests, 99.23% of `lib/` lines, and in Sprint 4's files only const constructors are not run (plus an older GetX fallback). The security review was done by hand (no subagents, to save the usage budget) and found nothing. The owner said to start Sprint 5 on 2026-12-12; the 5-hour window was at 98% then (reset 12:20 UTC), so only step 1 is done. Continue with Sprint 5 (engagement) from step 2:
-1. Done: `sprint-5-engagement` cut from `sprint-4-trading` (at `74c5195`) and pushed.
-2. Write `docs/sprints/SPRINT5_SPEC.md` from the build prompt (§13 Sprint 5: alerts with push, the AI brief for Pro, the Pro paywall with RevenueCat, referral and leaderboard, limits, profile) and from the staging BFF in `../foresight-backend/src`. List the files and packages first (build prompt §14).
-3. Push notifications, RevenueCat and any AI provider need accounts and may cost money: ask the owner before adding any of them (section 2). Prices, the Pro offer and legal text stay `[TODO: ...]` until the owner gives them.
-4. Add a Sprint 5 task list (like Sprint 4's F0 to F8) to this file, then build task by task with full tests, the quick check before each commit and the full check before each push.
+**Resume here (2026-12-12, Sprint 5 in progress):** G0 is done: the spec is `docs/sprints/SPRINT5_SPEC.md`. The staging BFF answers every Sprint 5 route with a 501 stub, so Sprint 5 builds against the spec's contract over the dev mock, as Sprint 4 did. Next is the first unchecked task in list G below. Before G7 and G8, ask the owner whether to add `firebase_messaging` and `purchases_flutter` (spec §1); prices, legal text and the Pro offer stay `[TODO: ...]` until the owner gives them. Sprint 4 is in review as PR #5.
 
 Sprint 4 lessons for later sprints:
 - A view model with a periodic timer outlives the tree in widget tests that `Get.put` it: close it at the end of each test (`pageTest` / `sheetTest`). Pages opened through routes are closed with the tree.
@@ -347,13 +343,26 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **F7.** Wiring: the six routes are real in `app_pages.dart` (`app_pages_test` lists them as screens), so the Portfolio tab and Buy Yes/No open the real screens. GetX closes the view model of a page that replaces a page of the same route (the page never loads), so the app never opens a page over itself (`NavigationService.backTo`) and the landing walk in `app_pages_navigation_test` steps aside to not-found first; an order result opened without a fill lands on the portfolio. `test/flows/trading_flow_test.dart` (shared start in `test/helpers/flow_harness.dart`, also used by the markets flow, which now opens the real trade sheet) walks Market detail → Buy Yes → 50 points → order result → position → sell early → Portfolio tab → a settled payout → Activity, and checks the events `market_viewed`, `trade_sheet_opened`, `practice_order_placed`, `position_closed`, `portfolio_viewed`. The dev mock now answers the settled sample's position (`practice/position_settled.json`) and detail (`markets/detail/SAMPLE-GDP-26Q3.json`), with contract tests. README has a "Practice trading" section.
 - [x] **F8.** Full check, coverage, security review, then the PR "Sprint 4: practice trading" with base `sprint-3-markets`. Update this file. Done: PR #5. Full check: All checks passed (1,599 tests). Coverage: 99.23% of `lib/` lines; in the files Sprint 4 added or changed only const constructors are not run, plus GetX's no-navigator fallback in `navigation_service.dart` (Sprint 3). Security review by hand, without the skill's subagents: no findings (tickers validated in models, bindings and data sources; idempotency keys checked before sending and masked in logs; refusals show the app's own messages; analytics without amounts; the Phase 2 stub never registered; mocks dev-only).
 
+### G. Sprint 5 tasks (engagement; spec `docs/sprints/SPRINT5_SPEC.md`)
+- [x] **G0.** Branch `sprint-5-engagement` and the spec.
+- [ ] **G1.** Models and fixtures: `Alert`, `AlertType`, `NewAlert`; `AiBrief`, `KeyDate`, `BriefSource` (https only; a brief without its disclaimer is rejected); `ReferralSummary`, `Leaderboard`, `LeaderboardEntry`; `Limits`; `ProOffer`, `ProPackage`, `ProPlan`, `PurchaseOutcome`. `Account` gains `id`, `displayName`, `email`, `phone`, `region`; `AppConfig` gains `proProductIds` and `disclosures.subscriptionTerms`. Fixtures in `assets/mocks/{alerts,ai_brief,referrals,limits}/` with contract tests. Every new file at 100% line coverage.
+- [ ] **G2.** Data layer: the alerts (with `POST /devices`), AI brief, referrals and limits data sources and repositories; `updateDisplayName`; `ProRequiredFailure` and the refusal codes of spec §3, each with its own message key; mock routes (echoes, the dev-only mock Pro state); registration in `DataLayer`; fakes in `test/helpers/`.
+- [ ] **G3.** Profile and settings (the Profile tab): display name edit, contact, region, Pro, the links, App lock, sign out (this device or all), Delete account.
+- [ ] **G4.** Limits and session reminders: the screen and `SessionReminderService` (tests with fake time).
+- [ ] **G5.** Invite friends: the code with Copy, the counts, the reward note, redeeming a friend's code, the friends leaderboard.
+- [ ] **G6.** AI brief: summary, key dates, sources, disclaimer; 403 → the paywall, 404 → no brief yet.
+- [ ] **G7.** Alerts: the Alerts list, Market alerts (switches, and custom alerts for Pro), the bell on Market detail; `PushService`, `DeviceRegistration`, opened notifications. Ask the owner before adding `firebase_messaging`; without it, a push service that never has permission.
+- [ ] **G8.** Pro paywall: `PurchasesService` (RevenueCat through `purchases_flutter`, asked first; `UnavailablePurchasesService` without a key; the dev mock store), the `/me` rereads, Restore purchases.
+- [ ] **G9.** Wiring: the routes real in `app_pages.dart` (plus `marketAlerts`), Portfolio's Invite friends link, `test/flows/engagement_flow_test.dart`, README.
+- [ ] **G10.** Full check, coverage, security review, then the PR "Sprint 5: engagement" with base `sprint-4-trading`. Update this file.
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
 - [x] **Sprint 2, onboarding:** Welcome, Sign up, OTP, Region check, Age and risk, consent storage, account deletion. In review as PR #3.
 - [x] **Sprint 3, markets:** Home, Markets list, Market detail with chart, a realtime service with throttling. In review as PR #4.
 - [x] **Sprint 4, practice trading:** trade sheet, order result, position, portfolio, activity, resolved payout, forecast score. In review as PR #5.
-- [ ] **Sprint 5, engagement:** alerts with push, AI brief (Pro), Pro paywall with RevenueCat, referral and leaderboard, limits, profile. Started on `sprint-5-engagement`.
+- [ ] **Sprint 5, engagement:** alerts with push, AI brief (Pro), Pro paywall with RevenueCat, referral and leaderboard, limits, profile. In progress on `sprint-5-engagement` (list G).
 - [ ] **Sprint 6, Phase 2 shells:** behind the flag only. Needs Kalshi TSV details from the owner first.
 - [ ] **Sprint 7, hardening and store prep.**
 
@@ -399,6 +408,7 @@ For each sprint:
 14. **Sprint 3 (S3-1 to S3-3, `docs/sprints/SPRINT3_SPEC.md` §7):** how prices read in practice mode (no currency symbol); how Home's featured and trending markets are chosen; the data attribution Kalshi requires.
 15. **Wireframe access:** the design canvas now needs a claude.ai sign-in. Please sign in to claude.ai in the app's browser pane (or share an export of the canvas) so Home, Markets and Market detail can be checked against it.
 16. **Sprint 4 (S4-1 to S4-4, `docs/sprints/SPRINT4_SPEC.md` §8):** the backend's practice engine: where the ledger lives (Firestore's free tier is the likely choice, but it is a new GCP service) and real sign-in (SMS codes cost money), so trading on staging waits for the owner; quick amounts and per-trade limits (now 10, 50, 100 and 500 points, at least one contract, at most the balance); when the forecast score shows (now from the first resolved forecast); partial sells (Sprint 4 sells the whole position).
+17. **Sprint 5 (S5-1 to S5-6, `docs/sprints/SPRINT5_SPEC.md` §8):** alerts and push on the backend (FCM is free; the scheduler and database are new GCP resources); the RevenueCat project, Play subscription products, final Pro prices, SDK keys, webhook and subscription terms; who writes the AI brief (Claude API on the backend costs per brief), its sources and the "not advice" text; referral rewards (partner and CFTC marketing rules) and invite links; session reminder options; alert rules (big move, closing-soon timing, alerts per person, free or Pro). Also whether to add `firebase_messaging` and `purchases_flutter` (asked before G7 and G8).
 
 ## 8. Useful facts and gotchas
 - **GetX routing:**
