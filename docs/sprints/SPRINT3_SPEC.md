@@ -75,6 +75,13 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
   Sprints 4 and 5. If the wireframe draws a different tab set, the wireframe wins. Home's
   category shortcuts open the Markets tab filtered: the category travels as the route's
   arguments, and a link can say `/markets?category=economy`.
+- **GetX and repeated pages.** get 4.7.3 links a view model to its route by type only. When a
+  route replaces a stack that still holds its own page, the old route's cleanup closes the new
+  page's view model (its `delete()` reaches the new instance), and the new page stops loading. So
+  `offAllNamed` never targets a page already in the stack: Not found's "Go to home" first goes
+  back to the bottom page (`NavigationService.backToRoot`) and stays there when it is Home. For
+  the same reason, a second Market detail must not be pushed on top of another one until the
+  view models are tagged per route (relevant once alerts deep-link to markets, Sprint 5).
 - **Realtime.** `RealtimeService.ticker(ticker)` returns a stream of `MarketTick`, and `status`
   reports `live`, `connecting` or `offline`.
   - One socket to `Env.wsUrl` (`/v1/ws`), using the BFF protocol:

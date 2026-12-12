@@ -11,8 +11,14 @@ import 'package:foresight/modules/account_deletion/account_deletion_binding.dart
 import 'package:foresight/modules/account_deletion/account_deletion_view.dart';
 import 'package:foresight/modules/age_risk/age_risk_binding.dart';
 import 'package:foresight/modules/age_risk/age_risk_view.dart';
+import 'package:foresight/modules/home/home_binding.dart';
+import 'package:foresight/modules/home/home_view.dart';
 import 'package:foresight/modules/launch/launch_binding.dart';
 import 'package:foresight/modules/launch/launch_view.dart';
+import 'package:foresight/modules/market_detail/market_detail_binding.dart';
+import 'package:foresight/modules/market_detail/market_detail_view.dart';
+import 'package:foresight/modules/markets/markets_binding.dart';
+import 'package:foresight/modules/markets/markets_view.dart';
 import 'package:foresight/modules/not_found/not_found_binding.dart';
 import 'package:foresight/modules/not_found/not_found_view.dart';
 import 'package:foresight/modules/otp/otp_binding.dart';
@@ -58,14 +64,14 @@ final _screens = <String, (Type, Type)>{
   Routes.otp: (OtpView, OtpBinding),
   Routes.regionCheck: (RegionCheckView, RegionCheckBinding),
   Routes.ageRisk: (AgeRiskView, AgeRiskBinding),
+  Routes.home: (HomeView, HomeBinding),
+  Routes.markets: (MarketsView, MarketsBinding),
+  Routes.marketDetail: (MarketDetailView, MarketDetailBinding),
   Routes.accountDeletion: (AccountDeletionView, AccountDeletionBinding),
 };
 
 // The sprint that replaces each placeholder with the real screen.
 const _sprints = <String, int>{
-  Routes.home: 3,
-  Routes.markets: 3,
-  Routes.marketDetail: 3,
   Routes.tradeSheet: 4,
   Routes.aiBrief: 5,
   Routes.orderResult: 4,

@@ -49,6 +49,7 @@ void main() {
     await tester.pump();
 
     expect(navigation.calls, <NavigationCall>[
+      (method: 'backToRoot', route: null, arguments: null),
       (method: 'offAllNamed', route: Routes.home, arguments: null),
     ]);
   });
@@ -101,7 +102,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.text('Go to home'));
     await tester.tap(find.text('Go to home'));
-    expect(navigation.calls, hasLength(1));
+    expect(navigation.calls.last.route, Routes.home);
   });
 
   testWidgets('takes its colours from the theme', (tester) async {

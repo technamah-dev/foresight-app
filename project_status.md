@@ -327,7 +327,7 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **E4.** Shared widgets: `MarketCard`, `PricePill`, `CategoryChips`, `AppNavigationBar`, `ProbabilityChart`, `StaleDataBanner`, `EmptyView`, with goldens. First look at the wireframe for Home, Markets and Market detail (the design canvas linked in section 6 of the context file; read it with the web-fetch agent or the browser pane), and settle the price display (S3-1).
 - [x] **E5.** Home and Markets: modules, view model tests, and every screen state at 100% and 200% text.
 - [x] **E6.** Market detail: module and tests (chart ranges, ticks, polling while realtime is not live, invalid ticker, Pro teaser).
-- [ ] **E7.** Wiring: routes, bindings, translations, analytics events; the flow test; README.
+- [x] **E7.** Wiring: routes, bindings, translations, analytics events; the flow test; README.
 - [ ] **E8.** Full `tool/check.sh`, coverage, security review, then the PR "Sprint 3: markets" with base `sprint-2-onboarding`. Update this file.
 
 ### C. Next sprints (stacked; see build prompt §13)

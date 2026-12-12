@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/core/services/navigation_service.dart';
@@ -67,6 +69,32 @@ void main() {
       expect(Get.key.currentState!.canPop(), isFalse);
       expect(await pushed, isNull);
       expect(replaced, isA<Future<Object?>>());
+    });
+
+    testWidgets('backToRoot pops to the bottom page and names it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app());
+      unawaited(navigation.toNamed(_second));
+      await tester.pumpAndSettle();
+      unawaited(navigation.toNamed(_third));
+      await tester.pumpAndSettle();
+
+      expect(navigation.backToRoot(), _first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('page:$_first'), findsOneWidget);
+      expect(Get.currentRoute, _first);
+      expect(Get.key.currentState!.canPop(), isFalse);
+    });
+
+    testWidgets('backToRoot on the bottom page keeps it', (tester) async {
+      await tester.pumpWidget(_app());
+
+      expect(navigation.backToRoot(), _first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('page:$_first'), findsOneWidget);
     });
 
     testWidgets('back on the root route keeps it', (tester) async {

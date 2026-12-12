@@ -6,13 +6,14 @@ only phase being built, is practice mode: users trade with free practice points 
 value and cannot be bought, sold, transferred or cashed out. Real-money trading is a later phase,
 hidden behind a server feature flag and a compile-time guard, and it is never offered in India.
 
-Status: Sprint 2 (onboarding). Sprint 0 built the project structure, flavours, theme, routing
+Status: Sprint 3 (markets). Sprint 0 built the project structure, flavours, theme, routing
 stubs, translations and the local check script. Sprint 1 added the API client (interceptors,
 certificate pinning, token refresh), secure storage, the session, App Check, RASP, screen
 protection, the biometric app lock, the redacting logger and the mock API with its fixtures.
 Sprint 2 added the first screens: launch, welcome, sign-in with a one-time code, the region check,
-age and risk disclosures, and account deletion. Markets, trading and the rest of the app follow in
-Sprints 3 to 7.
+age and risk disclosures, and account deletion. Sprint 3 added Home, the Markets list and Market
+detail, with live prices and the probability chart. Trading, the portfolio and the rest of the app
+follow in Sprints 4 to 7.
 
 ## Requirements
 
@@ -101,7 +102,7 @@ Check each one locally with `tool/check.sh` before merging.
 ## Folder structure
 
 MVVM with GetX. The full target layout is in section 5 of the build spec; this is what exists
-after Sprint 2.
+after Sprint 3.
 
 ```
 lib/
@@ -114,10 +115,12 @@ lib/
     middlewares/                  route guards, and screen protection for sensitive pages
     theme/                        colours, typography, spacing, theme
     translations/                 every user-visible string (en_US only)
-    widgets/                      shared widgets: buttons, the practice disclaimer, loading and
-                                  error views, the one-time code field
+    widgets/                      shared widgets: buttons, the practice disclaimer, loading,
+                                  error and empty views, the one-time code field, market cards,
+                                  price pills, category chips, the probability chart, the tab bar
   core/
     config/                       Flavor, Env, feature flags
+    realtime/                     the latest-value throttle and reconnect backoff
     errors/                       AppFailure, AppException and the error mapper
     network/                      API client, Dio factory, interceptors, certificate pinning
     security/                     secure storage, App Check, RASP, screen protection, biometrics,
@@ -126,16 +129,23 @@ lib/
     utils/                        Result, ViewState, logger, validators, a time-limited cache
   data/
     models/                       API models with strict JSON parsing
-    datasources/remote/           one class per API area (auth, account, eligibility, config)
+    datasources/remote/           one class per API area (auth, account, eligibility, config,
+                                  markets)
     datasources/mock/             mock API interceptor, routes and fixture loader
+    realtime/                     live prices over the BFF's WebSocket, the dev mock, and
+                                  LivePrices (live ticks, or a quiet refresh while offline)
     repositories/                 repository interfaces; impl/ holds the implementations
-  domain/                         use cases that span repositories (the onboarding flow)
+  domain/                         use cases that span repositories (the onboarding flow, Home's
+                                  featured and trending markets)
   modules/                        one folder per screen: binding, view model, view
     app_lock/                     the lock screen over the whole app
     launch/                       loads the server state of a session, then routes
     welcome/, sign_up/, otp/      sign-in with a one-time code
     region_check/, age_risk/      eligibility, age and the risk disclosures
     account_deletion/             deletes the account
+    home/                         the featured and trending markets, category shortcuts, Pro
+    markets/                      search, category chips, sort, infinite scroll
+    market_detail/                one market: live prices, the chart, rules, Buy Yes and Buy No
 assets/mocks/                     JSON fixtures, bundled in the dev flavour only
 test/                             mirrors lib/; flows/ walks whole journeys over the mock API
 tool/ios_flavors.rb               generates the iOS flavours
@@ -227,6 +237,27 @@ disk when the code under test uses `rootBundle`.
   Home, then account deletion back to Welcome.
 
 The backend contract these screens need is section 3 of `docs/sprints/SPRINT2_SPEC.md`.
+
+## Markets
+
+- Home, Markets, Portfolio and Profile are tabs. Switching tabs replaces the stack; Market detail
+  opens on top. Portfolio and Profile are placeholders until Sprints 4 and 5.
+- Home shows the market with the most 24-hour volume as featured, then the next five as trending,
+  with category shortcuts that open Markets filtered.
+- Markets searches after a 300 ms pause (two characters at least), filters by category, and loads
+  the next page as the list ends. The BFF filters one upstream page at a time, so a filtered page
+  can be empty while more pages remain: the list loads up to five of those by itself, then offers
+  "Load more".
+- Market detail keeps its prices live and shows the chart for 1D, 1W, 1M or All. Buy Yes and Buy
+  No open the trade sheet route (a placeholder until Sprint 4), and only while the market is open.
+- Prices are live over the BFF's WebSocket. While it is not connected (the staging BFF answers
+  `realtime_disabled` until Kalshi keys are set), Home and Market detail refresh every 15 s, and
+  a failed refresh keeps what is on screen under a banner that prices may be out of date. In the
+  dev flavour a mock sends sample ticks every 2 s.
+- `test/flows/markets_flow_test.dart` walks Home, Markets (search, filter) and Market detail (a
+  range, a live tick) over the mock API, then Buy Yes.
+
+The contract with the BFF is in `docs/sprints/SPRINT3_SPEC.md`.
 
 ## App lock and screen protection
 

@@ -27,6 +27,7 @@ void main() {
     Get.find<NotFoundViewModel>().goHome();
 
     expect(navigation.calls, <NavigationCall>[
+      (method: 'backToRoot', route: null, arguments: null),
       (method: 'offAllNamed', route: Routes.home, arguments: null),
     ]);
   });

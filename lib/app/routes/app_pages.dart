@@ -7,8 +7,14 @@ import 'package:foresight/modules/account_deletion/account_deletion_binding.dart
 import 'package:foresight/modules/account_deletion/account_deletion_view.dart';
 import 'package:foresight/modules/age_risk/age_risk_binding.dart';
 import 'package:foresight/modules/age_risk/age_risk_view.dart';
+import 'package:foresight/modules/home/home_binding.dart';
+import 'package:foresight/modules/home/home_view.dart';
 import 'package:foresight/modules/launch/launch_binding.dart';
 import 'package:foresight/modules/launch/launch_view.dart';
+import 'package:foresight/modules/market_detail/market_detail_binding.dart';
+import 'package:foresight/modules/market_detail/market_detail_view.dart';
+import 'package:foresight/modules/markets/markets_binding.dart';
+import 'package:foresight/modules/markets/markets_view.dart';
 import 'package:foresight/modules/not_found/not_found_binding.dart';
 import 'package:foresight/modules/not_found/not_found_view.dart';
 import 'package:foresight/modules/otp/otp_binding.dart';
@@ -66,9 +72,24 @@ abstract final class AppPages {
       binding: AgeRiskBinding(),
       middlewares: _signedIn(),
     ),
-    _page(Routes.home, 'home.title', 3, _onboarded()),
-    _page(Routes.markets, 'markets.title', 3, _onboarded()),
-    _page(Routes.marketDetail, 'market_detail.title', 3, _onboarded()),
+    GetPage<dynamic>(
+      name: Routes.home,
+      page: () => const HomeView(),
+      binding: HomeBinding(),
+      middlewares: _onboarded(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.markets,
+      page: () => const MarketsView(),
+      binding: MarketsBinding(),
+      middlewares: _onboarded(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.marketDetail,
+      page: () => const MarketDetailView(),
+      binding: MarketDetailBinding(),
+      middlewares: _onboarded(),
+    ),
     _page(
       Routes.tradeSheet,
       'trade_sheet.title',
