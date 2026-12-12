@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/semantic_colors.dart';
 import 'package:get/get.dart';
@@ -30,6 +32,13 @@ abstract interface class DialogService {
 
   /// A short message at the bottom of the screen.
   void showMessage(String messageKey);
+
+  /// A short message with one action, such as View.
+  void showMessageWithAction(
+    String messageKey, {
+    required String actionKey,
+    required VoidCallback onAction,
+  });
 }
 
 final class GetDialogService implements DialogService {
@@ -90,6 +99,27 @@ final class GetDialogService implements DialogService {
       maxLength: maxLength,
     ),
   );
+
+  @override
+  void showMessageWithAction(
+    String messageKey, {
+    required String actionKey,
+    required VoidCallback onAction,
+  }) {
+    Get.showSnackbar(
+      GetSnackBar(
+        message: messageKey.tr,
+        duration: messageDuration,
+        mainButton: TextButton(
+          onPressed: () {
+            unawaited(Get.closeCurrentSnackbar());
+            onAction();
+          },
+          child: Text(actionKey.tr),
+        ),
+      ),
+    );
+  }
 
   @override
   void showMessage(String messageKey) {

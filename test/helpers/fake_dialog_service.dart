@@ -31,6 +31,8 @@ class FakeDialogService implements DialogService {
   >
   confirms = [];
   final List<String> messages = <String>[];
+  final List<({String messageKey, String actionKey, void Function() onAction})>
+  actions = [];
 
   @override
   Future<bool> confirm({
@@ -73,4 +75,15 @@ class FakeDialogService implements DialogService {
 
   @override
   void showMessage(String messageKey) => messages.add(messageKey);
+
+  @override
+  void showMessageWithAction(
+    String messageKey, {
+    required String actionKey,
+    required void Function() onAction,
+  }) => actions.add((
+    messageKey: messageKey,
+    actionKey: actionKey,
+    onAction: onAction,
+  ));
 }

@@ -269,6 +269,8 @@ const Map<String, String> enUs = {
   'profile.sign_out_message': "You'll need a code to sign in again.",
   'profile.sign_out_title': 'Sign out?',
   'profile.title': 'Profile and settings',
+  'push.alert_received': 'One of your alerts just went off.',
+  'push.view': 'View',
   'referral.alone': 'Invite friends to compare forecasts.',
   'referral.code_invalid': 'Codes are 6 to 12 letters and numbers.',
   'referral.copied': 'Code copied.',

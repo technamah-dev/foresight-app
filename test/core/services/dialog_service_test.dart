@@ -168,4 +168,25 @@ void main() {
       expect(await answer, isNull);
     });
   });
+
+  testWidgets('a message with an action runs it and closes', (tester) async {
+    await pumpApp(tester);
+    var acted = 0;
+
+    service.showMessageWithAction(
+      'message.key',
+      actionKey: 'action.key',
+      onAction: () => acted++,
+    );
+    // The snackbar slides in from below; tap once it is on screen.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('message.key'), findsOneWidget);
+    await tester.tap(find.text('action.key'));
+    await tester.pumpAndSettle();
+
+    expect(acted, 1);
+    expect(find.text('message.key'), findsNothing);
+  });
 }

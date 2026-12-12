@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/app.dart';
 import 'package:foresight/app/bindings/initial_binding.dart';
 import 'package:foresight/app/routes/app_routes.dart';
+import 'package:foresight/app/startup/push_notifications.dart';
 import 'package:foresight/app/startup/session_expiry_listener.dart';
 import 'package:foresight/app/startup/session_reminder_service.dart';
 import 'package:foresight/core/config/env.dart';
@@ -17,6 +18,7 @@ import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
@@ -98,6 +100,9 @@ void main() {
         Get.find<SessionReminderService>(),
         isA<TimedSessionReminderService>(),
       );
+      expect(Get.find<PushService>(), same(services.push));
+      expect(Get.isRegistered<DeviceRegistration>(), isTrue);
+      expect(Get.isRegistered<PushOpener>(), isTrue);
       expect(Get.find<RealtimeService>(), same(services.realtime));
       expect(Get.isRegistered<OnboardingFlow>(), isTrue);
     });

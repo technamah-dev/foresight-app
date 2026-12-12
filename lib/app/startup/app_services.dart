@@ -15,6 +15,7 @@ import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/secure_session_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
@@ -37,6 +38,7 @@ final class AppServices {
     required this.biometrics,
     required this.appLock,
     required this.realtime,
+    this.push = const UnavailablePushService(),
   });
 
   final AppLogger logger;
@@ -51,6 +53,9 @@ final class AppServices {
 
   /// Live prices: from the fixtures in dev, from the BFF's socket otherwise.
   final RealtimeService realtime;
+
+  /// Unavailable until a push provider is added (spec §1, the owner's OK).
+  final PushService push;
 }
 
 abstract interface class AppStartup {

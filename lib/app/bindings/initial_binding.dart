@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:foresight/app/bindings/data_layer.dart';
 import 'package:foresight/app/startup/app_services.dart';
+import 'package:foresight/app/startup/push_notifications.dart';
 import 'package:foresight/app/startup/session_expiry_listener.dart';
 import 'package:foresight/app/startup/session_reminder_service.dart';
 import 'package:foresight/core/config/env.dart';
@@ -16,9 +18,12 @@ import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
+import 'package:foresight/data/repositories/alerts_repository.dart';
 import 'package:foresight/data/repositories/limits_repository.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
@@ -52,6 +57,7 @@ class InitialBinding extends Bindings {
       ..put<BiometricService>(services.biometrics, permanent: true)
       ..put<AppLockService>(services.appLock, permanent: true)
       ..put<RealtimeService>(services.realtime, permanent: true)
+      ..put<PushService>(services.push, permanent: true)
       ..put<AppLockViewModel>(
         AppLockViewModel(lock: services.appLock),
         permanent: true,
@@ -81,7 +87,28 @@ class InitialBinding extends Bindings {
       navigation: navigation,
       analytics: Get.find<AnalyticsService>(),
     );
-    Get.put<SessionReminderService>(reminders, permanent: true);
+    Get
+      ..put<SessionReminderService>(reminders, permanent: true)
+      ..put<DeviceRegistration>(
+        DeviceRegistration(
+          session: services.session,
+          push: services.push,
+          alerts: Get.find<AlertsRepository>(),
+          platform: defaultTargetPlatform == TargetPlatform.iOS
+              ? DevicePlatform.ios
+              : DevicePlatform.android,
+        )..start(),
+        permanent: true,
+      )
+      ..put<PushOpener>(
+        PushOpener(
+          push: services.push,
+          session: services.session,
+          navigation: navigation,
+          dialog: Get.find<DialogService>(),
+        )..start(),
+        permanent: true,
+      );
     unawaited(reminders.init());
     // TODO(sprint-3): connectivity and the realtime service.
     // TODO(owner): crash reporting, once a provider is chosen.
