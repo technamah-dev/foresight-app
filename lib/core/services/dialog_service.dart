@@ -17,6 +17,17 @@ abstract interface class DialogService {
     Map<String, String> messageParams = const <String, String>{},
   });
 
+  /// Asks for one line of text, starting from [initial]. The text as typed
+  /// when the user confirms; null when the dialog is closed any other way.
+  Future<String?> prompt({
+    required String titleKey,
+    required String labelKey,
+    required String confirmKey,
+    String initial = '',
+    int? maxLength,
+    String cancelKey = 'common.cancel',
+  });
+
   /// A short message at the bottom of the screen.
   void showMessage(String messageKey);
 }
@@ -62,9 +73,85 @@ final class GetDialogService implements DialogService {
   }
 
   @override
+  Future<String?> prompt({
+    required String titleKey,
+    required String labelKey,
+    required String confirmKey,
+    String initial = '',
+    int? maxLength,
+    String cancelKey = 'common.cancel',
+  }) => Get.dialog<String>(
+    _PromptDialog(
+      titleKey: titleKey,
+      labelKey: labelKey,
+      confirmKey: confirmKey,
+      cancelKey: cancelKey,
+      initial: initial,
+      maxLength: maxLength,
+    ),
+  );
+
+  @override
   void showMessage(String messageKey) {
     Get.showSnackbar(
       GetSnackBar(message: messageKey.tr, duration: messageDuration),
     );
   }
+}
+
+/// Owns its text controller, so the text survives rebuilds and is disposed
+/// with the dialog.
+class _PromptDialog extends StatefulWidget {
+  const _PromptDialog({
+    required this.titleKey,
+    required this.labelKey,
+    required this.confirmKey,
+    required this.cancelKey,
+    required this.initial,
+    required this.maxLength,
+  });
+
+  final String titleKey;
+  final String labelKey;
+  final String confirmKey;
+  final String cancelKey;
+  final String initial;
+  final int? maxLength;
+
+  @override
+  State<_PromptDialog> createState() => _PromptDialogState();
+}
+
+class _PromptDialogState extends State<_PromptDialog> {
+  late final TextEditingController _text = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _confirm() => Navigator.of(context).pop(_text.text);
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.titleKey.tr),
+    content: TextField(
+      controller: _text,
+      autofocus: true,
+      maxLength: widget.maxLength,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => _confirm(),
+      decoration: InputDecoration(labelText: widget.labelKey.tr),
+    ),
+    actions: <Widget>[
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(widget.cancelKey.tr),
+      ),
+      TextButton(onPressed: _confirm, child: Text(widget.confirmKey.tr)),
+    ],
+  );
 }

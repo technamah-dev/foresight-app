@@ -216,6 +216,10 @@ Plain strings only: no names, codes, tokens, prices or amounts.
 - **S5-6** Alert rules on the server: what counts as a big price move, how soon "closing soon"
   fires, how many alerts one person may have, and whether price moves, results and closing soon
   stay free (the build prompt makes only custom alerts Pro).
+- **S5-7** Account security on the backend: changing the email or phone, and a fresh one-time
+  code before account deletion (the TODO in `account_deletion_view_model.dart`), need routes
+  that are not in the contract yet. Until then Profile shows the contact without editing it, and
+  deletion asks for the biometric or passcode check only.
 
 ## 9. Not in this sprint
 

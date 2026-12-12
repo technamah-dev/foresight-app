@@ -68,6 +68,7 @@ const Map<String, String> enUs = {
   'common.done': 'Done',
   'common.loading': 'Loading',
   'common.retry': 'Try again',
+  'common.save': 'Save',
   'common.sign_out': 'Sign out',
   'failure.alert_exists': 'You already have this alert.',
   'failure.alert_limit':
@@ -232,6 +233,28 @@ const Map<String, String> enUs = {
       "Practice mode. Points are free and have no cash value. They can't be "
       'bought, sold, transferred or cashed out.',
   'pro.title': 'Foresight Pro',
+  'profile.alerts': 'Alerts',
+  'profile.app_lock': 'App lock',
+  'profile.app_lock_note':
+      'Ask for your fingerprint, face or passcode when you come back.',
+  'profile.edit_name': 'Edit your name',
+  'profile.get_pro': 'Get Pro',
+  'profile.get_pro_note': 'AI briefs and custom alerts.',
+  'profile.invite': 'Invite friends',
+  'profile.name_invalid': 'Use 2 to 30 characters.',
+  'profile.name_label': 'Name',
+  'profile.name_saved': 'Name saved.',
+  'profile.name_title': 'Your name',
+  'profile.no_name': 'Add your name',
+  'profile.pro_on': 'Pro is on',
+  'profile.region': 'Region: @region',
+  'profile.reminders': 'Session reminders',
+  'profile.sign_out_all': 'Sign out of all devices',
+  'profile.sign_out_all_message':
+      "You'll be signed out here and on every other device.",
+  'profile.sign_out_all_title': 'Sign out everywhere?',
+  'profile.sign_out_message': "You'll need a code to sign in again.",
+  'profile.sign_out_title': 'Sign out?',
   'profile.title': 'Profile and settings',
   'referral.title': 'Invite friends',
   'region_check.blocked_body':

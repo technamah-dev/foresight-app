@@ -3,9 +3,22 @@ import 'package:foresight/core/services/dialog_service.dart';
 /// A [DialogService] that records what was asked and shown, and answers
 /// every confirmation with [confirmAnswer].
 class FakeDialogService implements DialogService {
-  FakeDialogService({this.confirmAnswer = true});
+  FakeDialogService({this.confirmAnswer = true, this.promptAnswer});
 
   bool confirmAnswer;
+
+  /// What every prompt answers: the typed text, or null for a cancel.
+  String? promptAnswer;
+  final List<
+    ({
+      String titleKey,
+      String labelKey,
+      String confirmKey,
+      String initial,
+      int? maxLength,
+    })
+  >
+  prompts = [];
   final List<
     ({
       String titleKey,
@@ -37,6 +50,25 @@ class FakeDialogService implements DialogService {
       messageParams: messageParams,
     ));
     return confirmAnswer;
+  }
+
+  @override
+  Future<String?> prompt({
+    required String titleKey,
+    required String labelKey,
+    required String confirmKey,
+    String initial = '',
+    int? maxLength,
+    String cancelKey = 'common.cancel',
+  }) async {
+    prompts.add((
+      titleKey: titleKey,
+      labelKey: labelKey,
+      confirmKey: confirmKey,
+      initial: initial,
+      maxLength: maxLength,
+    ));
+    return promptAnswer;
   }
 
   @override

@@ -1,0 +1,232 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/app/routes/app_routes.dart';
+import 'package:foresight/app/widgets/state_views.dart';
+import 'package:foresight/core/errors/app_failure.dart';
+import 'package:foresight/core/security/app_lock_service.dart';
+import 'package:foresight/core/security/biometric_service.dart';
+import 'package:foresight/core/services/dialog_service.dart';
+import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/utils/result.dart';
+import 'package:foresight/data/models/account.dart';
+import 'package:foresight/data/repositories/account_repository.dart';
+import 'package:foresight/modules/profile/profile_binding.dart';
+import 'package:foresight/modules/profile/profile_view.dart';
+import 'package:foresight/modules/profile/profile_view_model.dart';
+import 'package:get/get.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/fake_app_lock_service.dart';
+import '../../helpers/fake_biometric_service.dart';
+import '../../helpers/fake_dialog_service.dart';
+import '../../helpers/fake_navigation_service.dart';
+import '../../helpers/fake_session_manager.dart';
+import '../../helpers/screen_harness.dart';
+
+class _Account extends Mock implements AccountRepository;
+
+Account _sample({
+  String? name = 'Sample Trader',
+  String? email = 'sample@example.com',
+  bool isPro = false,
+}) => Account(
+  id: 'acc_sample',
+  region: 'US',
+  isPro: isPro,
+  disclosures: const Disclosures(currentVersion: 'v1', acceptedVersion: 'v1'),
+  displayName: name,
+  email: email,
+);
+
+void main() {
+  late _Account account;
+  late FakeSessionManager session;
+  late FakeAppLockService appLock;
+  late FakeBiometricService biometrics;
+  late FakeNavigationService navigation;
+  late FakeDialogService dialog;
+
+  setUp(() {
+    account = _Account();
+    session = FakeSessionManager(isAuthenticated: true);
+    appLock = FakeAppLockService(isEnabled: false);
+    biometrics = FakeBiometricService();
+    navigation = FakeNavigationService();
+    dialog = FakeDialogService();
+    when(() => account.me()).thenAnswer((_) async => Ok<Account>(_sample()));
+  });
+
+  tearDown(Get.reset);
+
+  Future<ProfileViewModel> open(
+    WidgetTester tester, {
+    double textScale = 1,
+  }) async {
+    final viewModel = Get.put<ProfileViewModel>(
+      ProfileViewModel(
+        account: account,
+        session: session,
+        appLock: appLock,
+        biometrics: biometrics,
+        navigation: navigation,
+        dialog: dialog,
+      ),
+    );
+    await pumpScreen(tester, const ProfileView(), textScale: textScale);
+    await tester.pump();
+    return viewModel;
+  }
+
+  Future<void> reveal(WidgetTester tester, Finder finder) =>
+      tester.scrollUntilVisible(
+        finder,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+  testWidgets('shows who the user is, Pro, the links and sign out', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await open(tester);
+
+    expect(find.text('Profile and settings'), findsOneWidget);
+    expect(find.text('Sample Trader'), findsOneWidget);
+    expect(find.text('sample@example.com\nRegion: US'), findsOneWidget);
+    expect(find.text('Get Pro'), findsOneWidget);
+    expect(find.text('Alerts'), findsOneWidget);
+    expect(find.text('Invite friends'), findsOneWidget);
+    expect(find.text('Session reminders'), findsOneWidget);
+    await reveal(tester, find.text('App lock'));
+    expect(find.byType(SwitchListTile), findsOneWidget);
+    await reveal(tester, find.text('Delete account'));
+    expect(find.text('Sign out'), findsOneWidget);
+    expect(find.text('Sign out of all devices'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    handle.dispose();
+  });
+
+  testWidgets('Pro on, no name and no contact', (tester) async {
+    when(() => account.me()).thenAnswer(
+      (_) async => Ok<Account>(_sample(name: null, email: null, isPro: true)),
+    );
+    biometrics.available = false;
+    await open(tester);
+
+    expect(find.text('Add your name'), findsOneWidget);
+    expect(find.text('Region: US'), findsOneWidget);
+    expect(find.text('Pro is on'), findsOneWidget);
+    expect(find.text('Get Pro'), findsNothing);
+    await reveal(tester, find.text('Delete account'));
+    expect(find.text('App lock'), findsNothing);
+  });
+
+  testWidgets('every row does its job', (tester) async {
+    dialog.promptAnswer = 'Sample Renamed';
+    when(() => account.updateDisplayName('Sample Renamed'))
+        .thenAnswer((_) async => Ok<Account>(_sample(name: 'Sample Renamed')));
+    await open(tester);
+
+    await tester.tap(find.byTooltip('Edit your name'));
+    await tester.pump();
+    expect(find.text('Sample Renamed'), findsOneWidget);
+
+    for (final row in <String>[
+      'Get Pro',
+      'Alerts',
+      'Invite friends',
+      'Session reminders',
+    ]) {
+      await tester.tap(find.text(row));
+    }
+    await reveal(tester, find.text('App lock'));
+    await tester.tap(find.text('App lock'));
+    await tester.pump();
+    expect(appLock.setEnabledCalls, <bool>[true]);
+
+    await reveal(tester, find.text('Delete account'));
+    await tester.tap(find.text('Delete account'));
+    await tester.tap(find.text('Sign out of all devices'));
+    await tester.pump();
+
+    expect(navigation.calls.map((call) => call.route), <String>[
+      Routes.pro,
+      Routes.alerts,
+      Routes.referral,
+      Routes.limits,
+      Routes.accountDeletion,
+      Routes.welcome,
+    ]);
+    expect(session.signOuts, <bool>[true]);
+  });
+
+  testWidgets('signing out of this device', (tester) async {
+    await open(tester);
+    await reveal(tester, find.text('Delete account'));
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pump();
+
+    expect(session.signOuts, <bool>[false]);
+  });
+
+  testWidgets('the bottom bar switches tabs', (tester) async {
+    await open(tester);
+
+    await tester.tap(find.text('Markets'));
+    await tester.pump();
+
+    expect(navigation.calls.single.route, Routes.markets);
+  });
+
+  testWidgets('a failure offers a retry', (tester) async {
+    when(() => account.me())
+        .thenAnswer((_) async => const Err<Account>(NetworkFailure()));
+    await open(tester);
+    expect(find.byType(ErrorView), findsOneWidget);
+
+    when(() => account.me()).thenAnswer((_) async => Ok<Account>(_sample()));
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+
+    expect(find.text('Sample Trader'), findsOneWidget);
+  });
+
+  testWidgets('loading shows the loading view', (tester) async {
+    final answer = Completer<Result<Account>>();
+    when(() => account.me()).thenAnswer((_) => answer.future);
+    await open(tester);
+
+    expect(find.byType(LoadingView), findsOneWidget);
+    answer.complete(Ok<Account>(_sample()));
+    await tester.pump();
+    expect(find.text('Sample Trader'), findsOneWidget);
+  });
+
+  testWidgets('fits at 200% text', (tester) async {
+    await open(tester, textScale: 2);
+
+    await reveal(tester, find.text('Delete account'));
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ProfileBinding registers the view model', (tester) async {
+    Get
+      ..put<AccountRepository>(account)
+      ..put<SessionManager>(session)
+      ..put<AppLockService>(appLock)
+      ..put<BiometricService>(biometrics)
+      ..put<NavigationService>(navigation)
+      ..put<DialogService>(dialog);
+    ProfileBinding().dependencies();
+
+    expect(Get.find<ProfileViewModel>().busy.value, isFalse);
+  });
+}
