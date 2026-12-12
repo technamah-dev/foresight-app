@@ -14,6 +14,10 @@ class FakeNavigationService implements NavigationService {
       _record('toNamed', route, arguments);
 
   @override
+  Future<Object?> offNamed(String route, {Object? arguments}) =>
+      _record('offNamed', route, arguments);
+
+  @override
   Future<Object?> offAllNamed(String route, {Object? arguments}) =>
       _record('offAllNamed', route, arguments);
 

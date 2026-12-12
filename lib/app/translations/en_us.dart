@@ -204,6 +204,17 @@ const Map<String, String> enUs = {
       'By continuing you agree to the Terms of Service and the Privacy '
       'Policy.',
   'sign_up.title': 'Sign up',
+  'trade_sheet.amount': 'Amount',
+  'trade_sheet.amount_over_balance': "That's more than your balance.",
+  'trade_sheet.amount_too_small': 'Enter enough points for at least one share.',
+  'trade_sheet.amount_unit': 'points',
+  'trade_sheet.balance': 'Balance: @points',
+  'trade_sheet.buy_no': 'Buy No',
+  'trade_sheet.buy_yes': 'Buy Yes',
+  'trade_sheet.market_closed': 'This market is closed to new trades.',
+  'trade_sheet.no_price': 'Nobody is offering this side right now.',
+  'trade_sheet.price': 'Price per share',
+  'trade_sheet.side': 'Your forecast',
   'trade_sheet.title': 'Trade',
   'trade_summary.estimate_note':
       'Estimates at the current price. The final fill decides.',

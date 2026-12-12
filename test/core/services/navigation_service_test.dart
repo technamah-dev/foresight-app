@@ -71,6 +71,27 @@ void main() {
       expect(replaced, isA<Future<Object?>>());
     });
 
+    testWidgets('offNamed replaces the current page only', (tester) async {
+      await tester.pumpWidget(_app());
+      unawaited(navigation.toNamed(_second));
+      await tester.pumpAndSettle();
+
+      unawaited(navigation.offNamed(_third, arguments: 'fill'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('page:$_third'), findsOneWidget);
+      expect(Get.arguments, 'fill');
+      navigation.back();
+      await tester.pumpAndSettle();
+      expect(Get.currentRoute, _first);
+    });
+
+    testWidgets('offNamed to the current route completes', (tester) async {
+      await tester.pumpWidget(_app());
+
+      expect(await navigation.offNamed(_first), isNull);
+    });
+
     testWidgets('backToRoot pops to the bottom page and names it', (
       tester,
     ) async {

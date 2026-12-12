@@ -4,6 +4,10 @@ import 'package:get/get.dart';
 abstract interface class NavigationService {
   Future<Object?> toNamed(String route, {Object? arguments});
 
+  /// Replaces the current page with [route], e.g. the trade sheet with the
+  /// order result.
+  Future<Object?> offNamed(String route, {Object? arguments});
+
   /// Replaces the whole stack with [route]. Never use it for a page that is
   /// already in the stack: get 4.7.3 then closes the new page's view model
   /// (the old route's cleanup deletes the new instance), so the new page
@@ -26,6 +30,11 @@ final class GetNavigationService implements NavigationService {
   @override
   Future<Object?> toNamed(String route, {Object? arguments}) =>
       Get.toNamed<Object?>(route, arguments: arguments) ??
+      Future<Object?>.value();
+
+  @override
+  Future<Object?> offNamed(String route, {Object? arguments}) =>
+      Get.offNamed<Object?>(route, arguments: arguments) ??
       Future<Object?>.value();
 
   @override
