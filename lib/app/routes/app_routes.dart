@@ -25,11 +25,15 @@ abstract final class Routes {
   /// [aiBrief] for one market.
   static String aiBriefOf(String ticker) => _of(aiBrief, ticker);
 
+  /// [marketAlerts] for one market.
+  static String marketAlertsOf(String ticker) => _of(marketAlerts, ticker);
+
   static String _of(String route, String ticker) =>
       route.replaceFirst(':ticker', Uri.encodeComponent(ticker));
 
   static const tradeSheet = '/markets/:ticker/trade';
   static const aiBrief = '/markets/:ticker/brief';
+  static const marketAlerts = '/markets/:ticker/alerts';
   static const orderResult = '/order-result';
   static const portfolio = '/portfolio';
   static const position = '/positions/:ticker';

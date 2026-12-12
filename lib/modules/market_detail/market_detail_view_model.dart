@@ -189,6 +189,16 @@ class MarketDetailViewModel extends GetxController {
     );
   }
 
+  /// Whether the route named a market, so its alerts can open.
+  bool get hasMarket => _ticker != null;
+
+  /// The alerts for this market.
+  void openAlerts() {
+    final ticker = _ticker;
+    if (ticker == null) return;
+    unawaited(_navigation.toNamed(Routes.marketAlertsOf(ticker)));
+  }
+
   /// Back to Markets when it is open below, else Markets alone.
   void openMarkets() {
     if (!_navigation.backTo(Routes.markets)) {

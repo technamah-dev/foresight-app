@@ -14,6 +14,7 @@ void main() {
   test('the trade sheet and the AI brief carry the ticker too', () {
     expect(Routes.tradeSheetOf('A.B_C-1'), '/markets/A.B_C-1/trade');
     expect(Routes.aiBriefOf('A.B_C-1'), '/markets/A.B_C-1/brief');
+    expect(Routes.marketAlertsOf('A.B_C-1'), '/markets/A.B_C-1/alerts');
     expect(Routes.tradeSheetOf('a/b'), '/markets/a%2Fb/trade');
   });
 

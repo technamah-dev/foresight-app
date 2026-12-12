@@ -91,6 +91,7 @@ final _screens = <String, (Type, Type)>{
 // The sprint that replaces each placeholder with the real screen.
 const _sprints = <String, int>{
   Routes.aiBrief: 5,
+  Routes.marketAlerts: 5,
   Routes.alerts: 5,
   Routes.pro: 5,
   Routes.referral: 5,
@@ -105,7 +106,7 @@ void main() {
     test('the test reads every constant from the source', () {
       final constants = _routesConstants();
 
-      expect(constants, hasLength(23));
+      expect(constants, hasLength(24));
       expect(constants['home'], Routes.home);
       expect(constants['notFound'], Routes.notFound);
       expect(constants.values.toSet(), hasLength(constants.length));

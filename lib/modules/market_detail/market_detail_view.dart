@@ -24,7 +24,17 @@ class MarketDetailView extends GetView<MarketDetailViewModel> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('market_detail.title'.tr)),
+    appBar: AppBar(
+      title: Text('market_detail.title'.tr),
+      actions: <Widget>[
+        if (controller.hasMarket)
+          IconButton(
+            tooltip: 'market_detail.alerts'.tr,
+            icon: const Icon(Icons.notifications_none_outlined),
+            onPressed: controller.openAlerts,
+          ),
+      ],
+    ),
     bottomNavigationBar: Obx(
       () => switch (controller.state.value) {
         ViewData(data: final detail) => _BuyBar(

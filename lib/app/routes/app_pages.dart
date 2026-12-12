@@ -109,6 +109,7 @@ abstract final class AppPages {
       middlewares: _noScreenshots(_onboarded()),
     ),
     _page(Routes.aiBrief, 'ai_brief.title', 5, _pro()),
+    _page(Routes.marketAlerts, 'market_alerts.title', 5, _onboarded()),
     GetPage<dynamic>(
       name: Routes.orderResult,
       page: () => const OrderResultView(),

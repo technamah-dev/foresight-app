@@ -1,0 +1,90 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:foresight/app/widgets/state_views.dart';
+import 'package:foresight/core/utils/view_state.dart';
+import 'package:foresight/data/models/alert.dart';
+import 'package:foresight/modules/alerts/alert_label.dart';
+import 'package:foresight/modules/alerts/alerts_view_model.dart';
+import 'package:get/get.dart';
+
+/// The user's alerts.
+class AlertsView extends GetView<AlertsViewModel> {
+  const AlertsView({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text('alerts.title'.tr)),
+    body: SafeArea(
+      child: Obx(
+        () => switch (controller.state.value) {
+          ViewData(data: final alerts) => _Alerts(
+            alerts: alerts,
+            controller: controller,
+          ),
+          ViewEmpty() => EmptyView(
+            messageKey: 'alerts.empty',
+            icon: Icons.notifications_none_outlined,
+            actionLabelKey: 'alerts.browse',
+            onAction: controller.browseMarkets,
+          ),
+          ViewFailure(:final failure) => ErrorView(
+            failure: failure,
+            onRetry: () => unawaited(controller.load()),
+          ),
+          _ => const LoadingView(),
+        },
+      ),
+    ),
+  );
+}
+
+class _Alerts extends StatelessWidget {
+  const _Alerts({required this.alerts, required this.controller});
+
+  final List<Alert> alerts;
+  final AlertsViewModel controller;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    children: <Widget>[
+      Obx(
+        () => controller.notificationsOn.value
+            ? const SizedBox.shrink()
+            : NotificationsOffNote(
+                onTurnOn: () => unawaited(controller.turnOnNotifications()),
+              ),
+      ),
+      for (final alert in alerts)
+        Obx(
+          () => ListTile(
+            title: Text(controller.titles.of(alert.ticker)),
+            subtitle: Text(alertLabel(alert.type, threshold: alert.threshold)),
+            onTap: () => controller.openMarket(alert),
+            trailing: IconButton(
+              tooltip: 'alerts.delete'.tr,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: controller.deleting.contains(alert.id)
+                  ? null
+                  : () => unawaited(controller.delete(alert)),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+/// Says notifications are off, with Turn on. Shared with Market alerts.
+class NotificationsOffNote extends StatelessWidget {
+  const NotificationsOffNote({required this.onTurnOn, super.key});
+
+  final VoidCallback onTurnOn;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: const Icon(Icons.notifications_off_outlined),
+    title: Text('alerts.notifications_off'.tr),
+    trailing: TextButton(onPressed: onTurnOn, child: Text('alerts.turn_on'.tr)),
+  );
+}

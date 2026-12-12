@@ -280,6 +280,19 @@ void main() {
     ]);
   });
 
+  testWidgets("the bell opens the market's alerts", (tester) async {
+    await open(tester);
+    await tap(tester, find.byTooltip('Alerts for this market'));
+
+    expect(navigation.calls, <NavigationCall>[
+      (
+        method: 'toNamed',
+        route: Routes.marketAlertsOf(ticker),
+        arguments: null,
+      ),
+    ]);
+  });
+
   testWidgets('the AI brief teaser opens Pro for users without it', (
     tester,
   ) async {

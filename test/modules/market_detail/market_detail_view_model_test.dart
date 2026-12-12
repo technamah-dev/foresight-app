@@ -337,6 +337,15 @@ void main() {
       viewModel.onClose();
     });
 
+    test("the bell opens this market's alerts; no market, no bell", () {
+      final viewModel = make()..openAlerts();
+      final missing = make(id: null)..openAlerts();
+
+      expect(viewModel.hasMarket, isTrue);
+      expect(missing.hasMarket, isFalse);
+      expect(navigation.calls.single.route, Routes.marketAlertsOf(ticker));
+    });
+
     test('the brief opens for Pro users, and Pro for the rest', () {
       make(isPro: true).openBrief();
       make().openBrief();
