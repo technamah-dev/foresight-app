@@ -88,3 +88,69 @@ class ErrorView extends StatelessWidget {
     );
   }
 }
+
+/// Nothing to show: an icon, a message, and an optional action such as
+/// clearing a search. Scrolls instead of overflowing at large text sizes.
+class EmptyView extends StatelessWidget {
+  const EmptyView({
+    required this.messageKey,
+    this.titleKey,
+    this.icon = Icons.inbox_outlined,
+    this.actionLabelKey,
+    this.onAction,
+    super.key,
+  });
+
+  final String messageKey;
+  final String? titleKey;
+  final IconData icon;
+  final String? actionLabelKey;
+  final VoidCallback? onAction;
+
+  static const double _iconSize = 48;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final title = titleKey;
+    final action = actionLabelKey;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenHorizontal,
+          vertical: AppSpacing.screenVertical,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ExcludeSemantics(
+              child: Icon(icon, size: _iconSize, color: muted),
+            ),
+            const SizedBox(height: AppSpacing.s16),
+            if (title != null) ...<Widget>[
+              Semantics(
+                header: true,
+                child: Text(
+                  title.tr,
+                  style: theme.textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s8),
+            ],
+            Text(
+              messageKey.tr,
+              style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+              textAlign: TextAlign.center,
+            ),
+            if (action != null && onAction != null) ...<Widget>[
+              const SizedBox(height: AppSpacing.s16),
+              OutlinedButton(onPressed: onAction, child: Text(action.tr)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

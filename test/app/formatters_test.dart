@@ -12,6 +12,17 @@ void main() {
     expect(Formatters.chance(Price.one), '100%');
   });
 
+  test('a price is a whole number with no currency symbol', () {
+    expect(Formatters.price(Price(4100)), '41');
+    expect(Formatters.price(Price(4150)), '42');
+    expect(Formatters.price(Price(4149)), '41');
+    expect(Formatters.price(Price.zero), '0');
+    expect(Formatters.price(Price.one), '100');
+    for (final symbol in <String>[r'$', '¢', '₹', '.']) {
+      expect(Formatters.price(Price(4150)), isNot(contains(symbol)));
+    }
+  });
+
   test('a change is whole points, rounded half away from zero', () {
     expect(Formatters.changePoints(300), 3);
     expect(Formatters.changePoints(250), 3);
@@ -41,5 +52,16 @@ void main() {
       Formatters.dateTime(time),
       DateFormat.yMMMd('en_US').add_jm().format(time.toLocal()),
     );
+  });
+
+  test('dates read in the device time zone, with no time', () {
+    final time = DateTime.utc(2027, 1, 13, 13, 25);
+
+    expect(
+      Formatters.date(time),
+      DateFormat.yMMMd('en_US').format(time.toLocal()),
+    );
+    expect(Formatters.date(time), contains('2027'));
+    expect(Formatters.date(time), isNot(contains(':')));
   });
 }

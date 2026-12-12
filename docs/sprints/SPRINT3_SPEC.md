@@ -33,10 +33,13 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
   exactly into `Price`, an extension type over an `int` of ten-thousandths (0.4100 → 4100) that
   must lie between 0 and 1. Prices are never doubles. Quantities (`volume`, `openInterest`, the
   BFF's `_fp` strings) parse exactly too.
-- **Price display.** Prices are drawn as the wireframe shows them. One `PriceFormat` class formats
-  every price, so the unit can change in one place. Phase 1 never shows a currency symbol (open
-  question S3-1). The "chance" figure is the last price as a percentage. With no trade yet, it is
-  the midpoint of the Yes bid and ask.
+- **Price display.** Prices are drawn as the wireframe shows them. One formatter,
+  `Formatters.price`, formats every price, so the unit can change in one place. Until S3-1 is
+  answered a price is a whole number with no unit: a pill reads "Yes 41" or "No 59", and "Yes –"
+  when nobody offers that side. Phase 1 never shows a currency symbol. The "chance" figure is the
+  last price as a percentage ("42%"). With no trade yet, it is the midpoint of the Yes bid and ask.
+  Its change against `previousPrice` reads "▲ 3" or "▼ 3", and screen readers hear "Up 3
+  percentage points"; under half a point shows nothing.
 - **Market data repository.** `MarketRepository` provides `list(MarketQuery)` → `MarketPage`,
   `detail(ticker)` and `candles(ticker, CandleRange)`.
   - Caches: list pages 30 s (by query and cursor), detail 15 s, candles 60 s (by ticker and range).
@@ -147,11 +150,12 @@ New, under `lib/`:
     `ioRealtimeConnector`, which wraps `IOWebSocketChannel` over the pinned client).
   - `mock_realtime_service.dart`.
   - `realtime_message.dart`.
-- `app/formatters.dart`: chance, change in points, compact quantities, times. It lives in `app/`
-  because it formats data models, and `core/` must not depend on `data/`.
+- `app/formatters.dart`: price, chance, change in points, compact quantities, dates and times. It
+  lives in `app/` because it formats data models, and `core/` must not depend on `data/`.
 - `data/models/`:
   - `price.dart`: `Price` and `Quantity`.
-  - `market.dart`: `MarketSummary`, `MarketDetail`, `MarketStatus`, `SettlementSource`.
+  - `market.dart`: `MarketSummary`, `MarketDetail`, `MarketStatus`, `MarketSide`,
+    `SettlementSource`.
   - `market_query.dart`.
   - `market_page.dart`.
   - `candle.dart`: `Candle`, `CandleRange`, `CandleSeries`.
@@ -164,8 +168,10 @@ New, under `lib/`:
   - `price_pill.dart`.
   - `category_chips.dart`.
   - `app_navigation_bar.dart`.
-  - `probability_chart.dart`.
+  - `probability_chart.dart`: `ProbabilityChart` (a `CustomPainter`; the y axis fits the data in
+    whole points, at least 10 apart) and `ChartRangeTabs`.
   - `stale_data_banner.dart`.
+  - `attribution_note.dart`: the config's `attributionText`, or nothing.
   - `EmptyView` in `state_views.dart`.
 - `modules/home/`, `modules/markets/`, `modules/market_detail/`: binding, view model and view
   each.
@@ -231,7 +237,8 @@ Changed:
 ## 7. Open questions
 
 - **S3-1** How prices read in practice mode. The wireframe sets the layout; the unit must not
-  suggest money. Until answered, prices follow the wireframe with no currency symbol.
+  suggest money. Until answered, a price is a whole number with no unit ("Yes 41"), from
+  `Formatters.price` alone.
 - **S3-2** How Home's featured and trending markets are chosen: server curation, or by 24-hour
   volume as now.
 - **S3-3** The data attribution Kalshi requires, and where it must appear.

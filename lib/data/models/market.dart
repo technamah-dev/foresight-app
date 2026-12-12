@@ -18,6 +18,9 @@ enum MarketStatus {
 
 /// The Phase 1 categories (no sports). The server may send others; they show
 /// without a category label.
+/// The two sides of a market's contract.
+enum MarketSide { yes, no }
+
 enum MarketCategory {
   economy,
   crypto,
