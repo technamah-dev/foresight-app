@@ -55,6 +55,16 @@ void main() {
     );
   });
 
+  test('a time of day reads in the device time zone, with no date', () {
+    final time = DateTime.utc(2027, 1, 13, 13, 25);
+
+    expect(
+      Formatters.time(time),
+      DateFormat.jm('en_US').format(time.toLocal()),
+    );
+    expect(Formatters.time(time), isNot(contains('2027')));
+  });
+
   test('dates read in the device time zone, with no time', () {
     final time = DateTime.utc(2027, 1, 13, 13, 25);
 

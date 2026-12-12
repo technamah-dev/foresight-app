@@ -116,14 +116,22 @@ cashed out (build prompt §6).
   lesson), so a page that may already be open is reached with `NavigationService.backTo`
   (it goes back to it, using the `RouteStack` navigator observer) before it is opened anew.
 - **Resolved payout** (`/payouts/:ticker`): the result, contracts, payout (in points), cost and
-  realized P/L.
+  realized P/L, whether the forecast was right in words. Reached from a settled position and the
+  portfolio's Settled tab; a position that has not settled shows on the position page instead,
+  and no position shows a message and a link to the market.
 - **Portfolio** (`/portfolio`, a tab):
   - The balance with the practice note, the open positions' value, and the forecast score:
     the Brier score, lower is better, over N resolved forecasts. "—" until one resolves.
   - Open and Settled tabs, a link to Activity, pull to refresh, empty states that lead to
     Markets, and a refresh every 15 s while open.
+  - Each position shows its market's title (read once per ticker through the market cache; the
+    ticker until it arrives), side, shares, value and P/L, or for a settled one its result and
+    realized P/L. Tapping it opens the position (a settled one, its payout), and the portfolio
+    is read again on return. Positions sold early are in neither tab; Activity lists the sale.
 - **Activity** (`/activity`): the paged history (buy, sell, payout, grant) by date, and a
-  statements row that says statements come with real-money trading.
+  statements row that says statements come with real-money trading. Days follow the device's
+  time zone; "Load more" at the end fetches the next page, and an item a later page repeats
+  shows once.
 
 ## 5. Analytics
 

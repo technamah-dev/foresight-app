@@ -43,6 +43,10 @@ abstract final class Formatters {
   static String date(DateTime time) =>
       DateFormat.yMMMd(_locale).format(time.toLocal());
 
+  /// A time of day in the device's time zone: "7:55 PM".
+  static String time(DateTime time) =>
+      DateFormat.jm(_locale).format(time.toLocal());
+
   /// A moment in the device's time zone: "Jan 13, 2027 7:55 PM".
   static String dateTime(DateTime time) =>
       DateFormat.yMMMd(_locale).add_jm().format(time.toLocal());
