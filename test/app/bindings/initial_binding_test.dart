@@ -18,6 +18,7 @@ import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/repositories/account_repository.dart';
 import 'package:foresight/data/repositories/auth_repository.dart';
 import 'package:foresight/data/repositories/config_repository.dart';
@@ -80,6 +81,7 @@ void main() {
       );
       expect(Get.find<ConfigRepository>(), isA<ConfigRepositoryImpl>());
       expect(Get.find<MarketRepository>(), isA<MarketRepositoryImpl>());
+      expect(Get.find<RealtimeService>(), same(services.realtime));
       expect(Get.isRegistered<OnboardingFlow>(), isTrue);
     });
 
@@ -125,6 +127,7 @@ void main() {
             Get.isRegistered<EligibilityRepository>(),
         'ConfigRepository': () => Get.isRegistered<ConfigRepository>(),
         'MarketRepository': () => Get.isRegistered<MarketRepository>(),
+        'RealtimeService': () => Get.isRegistered<RealtimeService>(),
         'OnboardingFlow': () => Get.isRegistered<OnboardingFlow>(),
       };
       for (final MapEntry(key: type, value: isRegistered)

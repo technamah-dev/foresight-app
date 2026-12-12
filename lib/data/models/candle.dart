@@ -34,9 +34,8 @@ final class Candle {
 
   factory Candle.fromJson(Object? json) {
     final reader = JsonReader.of(json, 'candle');
-    final seconds = reader.required<int>('ts');
     return Candle(
-      time: DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true),
+      time: reader.requiredEpochSeconds('ts'),
       priceClose: Price.fromJson(reader['priceClose'], 'priceClose'),
       yesBidClose: Price.fromJson(reader['yesBidClose'], 'yesBidClose'),
       yesAskClose: Price.fromJson(reader['yesAskClose'], 'yesAskClose'),

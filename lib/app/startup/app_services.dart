@@ -20,6 +20,9 @@ import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
 import 'package:foresight/data/datasources/mock/mock_api_interceptor.dart';
+import 'package:foresight/data/realtime/mock_realtime_service.dart';
+import 'package:foresight/data/realtime/realtime_service.dart';
+import 'package:foresight/data/realtime/web_socket_realtime_service.dart';
 
 /// The app-wide services, built once before the first frame.
 final class AppServices {
@@ -33,6 +36,7 @@ final class AppServices {
     required this.screenProtection,
     required this.biometrics,
     required this.appLock,
+    required this.realtime,
   });
 
   final AppLogger logger;
@@ -44,6 +48,9 @@ final class AppServices {
   final ScreenProtectionService screenProtection;
   final BiometricService biometrics;
   final AppLockService appLock;
+
+  /// Live prices: from the fixtures in dev, from the BFF's socket otherwise.
+  final RealtimeService realtime;
 }
 
 abstract interface class AppStartup {
@@ -71,9 +78,10 @@ final class DefaultAppStartup implements AppStartup {
 
     // The same two interceptors end both chains, so token refresh and logout
     // are logged and mocked like every other call.
+    final pinner = CertificatePinner(env.pinning);
     final factory = DioFactory(
       env: env,
-      pinner: CertificatePinner(env.pinning),
+      pinner: pinner,
       appCheck: appCheck,
       logger: logger,
       trailingInterceptors: <Interceptor>[
@@ -113,6 +121,17 @@ final class DefaultAppStartup implements AppStartup {
     );
     await appLock.init();
 
+    final realtime = env.useMockData
+        ? MockRealtimeService(fixtures: FixtureLoader())
+        : (WebSocketRealtimeService(
+            url: env.wsUrl,
+            connect: ioRealtimeConnector(pinner.createHttpClient),
+            tokens: session,
+            sessionEvents: session.events,
+            appCheck: appCheck,
+            logger: logger,
+          )..start());
+
     return AppServices(
       logger: logger,
       storage: storage,
@@ -123,6 +142,7 @@ final class DefaultAppStartup implements AppStartup {
       screenProtection: screenProtection,
       biometrics: biometrics,
       appLock: appLock,
+      realtime: realtime,
     );
   }
 }

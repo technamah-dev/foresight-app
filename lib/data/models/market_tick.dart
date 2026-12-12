@@ -21,7 +21,6 @@ final class MarketTick {
     if (!Validators.isMarketTicker(ticker)) {
       throw const FormatException('ticker is not a market ticker');
     }
-    final seconds = reader.optional<int>('ts');
     return MarketTick(
       ticker: ticker,
       yesBid: Price.fromJson(reader['yesBid'], 'yesBid'),
@@ -29,9 +28,7 @@ final class MarketTick {
       lastPrice: Price.fromJson(reader['lastPrice'], 'lastPrice'),
       volume: Quantity.fromJson(reader['volume'], 'volume'),
       openInterest: Quantity.fromJson(reader['openInterest'], 'openInterest'),
-      time: seconds == null
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true),
+      time: reader.optionalEpochSeconds('ts'),
     );
   }
 

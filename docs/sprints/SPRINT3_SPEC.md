@@ -80,15 +80,21 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
   - The upgrade request carries the access token and the App Check token as headers, never in the
     URL. It uses the pinned `HttpClient`.
   - Subscriptions are reference-counted: the first listener subscribes, and the last cancel
-    unsubscribes. Every ticker is subscribed again after a reconnect.
-  - Reconnects use exponential backoff with full jitter, from 1 s up to a 30 s cap. The backoff
-    resets after the first message on a new connection.
+    unsubscribes. Every ticker is subscribed again after a reconnect. The BFF takes 1 to 20
+    tickers per message and 50 subscriptions per socket, so frames are batched by 20, and screens
+    keep few tickers live (Market detail one, Home six).
+  - A token that expires within 60 s is refreshed before connecting. Signed out, there is no
+    socket until the next sign-in; signing out or expiring closes it.
+  - Reconnects use exponential backoff with full jitter, from 1 s up to a 30 s cap, and never
+    less than 250 ms. The backoff resets after the first message on a new connection, and on
+    sign-in and return to the foreground. Status is `live` from that first message.
   - The socket closes when the app goes to the background, and after 10 s with no subscriptions.
   - Messages over 4 KiB, malformed messages and messages for tickers not subscribed are dropped,
     and their content is never logged.
   - Throttle: at most 4 updates per second per market. The first update passes at once, and the
     latest update wins after that.
-  - The BFF answers `/ws` with 503 `realtime_disabled` until Kalshi keys are set. In that state,
+  - The BFF answers `/ws` with 503 `realtime_disabled` until Kalshi keys are set. The app then
+    tries again every 2 minutes instead of backing off from 1 s. In that state,
     and whenever `status` is not `live`, Market detail refreshes the market every 15 s while it is
     open.
   - In the dev flavour, `MockRealtimeService` sends deterministic ticks (a seeded walk from the
@@ -132,13 +138,15 @@ are the contract.** Where the Sprint 1 mock fixtures disagree with it, the fixtu
 
 New, under `lib/`:
 
-- `core/realtime/`:
+- `core/realtime/`: `throttle.dart` (`LatestThrottle`) and `backoff.dart`. They know nothing of
+  markets.
+- `data/realtime/`: the services stream `MarketTick`, a data model, so they live in `data/` and
+  `core/` stays free of `data/` imports.
   - `realtime_service.dart` (the interface and `RealtimeStatus`).
-  - `web_socket_realtime_service.dart`.
+  - `web_socket_realtime_service.dart` (with `RealtimeSocket`, the connector and
+    `ioRealtimeConnector`, which wraps `IOWebSocketChannel` over the pinned client).
   - `mock_realtime_service.dart`.
   - `realtime_message.dart`.
-  - `throttle.dart`.
-  - `backoff.dart`.
 - `app/formatters.dart`: chance, change in points, compact quantities, times. It lives in `app/`
   because it formats data models, and `core/` must not depend on `data/`.
 - `data/models/`:

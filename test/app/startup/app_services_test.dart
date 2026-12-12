@@ -20,6 +20,9 @@ import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/secure_session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/realtime/mock_realtime_service.dart';
+import 'package:foresight/data/realtime/realtime_service.dart';
+import 'package:foresight/data/realtime/web_socket_realtime_service.dart';
 
 const _firebaseDown = FirebaseStartup(platform: TargetPlatform.iOS);
 
@@ -55,6 +58,11 @@ void main() {
   }) async {
     final services = await DefaultAppStartup(firebase: firebase).start(env);
     addTearDown((services.appLock as DefaultAppLockService).dispose);
+    addTearDown(switch (services.realtime) {
+      final MockRealtimeService mock => mock.dispose,
+      final WebSocketRealtimeService socket => socket.dispose,
+      _ => () async {},
+    });
     return services;
   }
 
@@ -84,6 +92,13 @@ void main() {
         expect(services.appLock, isA<DefaultAppLockService>());
         expect(services.appLock.isLocked.value, isFalse);
         expect(services.appLock.timeout, env.appLockTimeout);
+        expect(
+          services.realtime,
+          flavor == Flavor.dev
+              ? isA<MockRealtimeService>()
+              : isA<WebSocketRealtimeService>(),
+        );
+        expect(services.realtime.status, RealtimeStatus.offline);
       });
     }
 

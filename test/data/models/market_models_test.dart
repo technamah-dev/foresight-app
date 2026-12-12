@@ -377,6 +377,16 @@ void main() {
         () => MarketTick.fromJson(<String, Object?>{'ticker': 'kx 1'}),
         throwsA(_formatError('ticker')),
       );
+      for (final ts in <Object?>[-1, 9999999999999, '1', 1.5]) {
+        expect(
+          () => MarketTick.fromJson(<String, Object?>{
+            'ticker': 'KX-1',
+            'ts': ts,
+          }),
+          throwsA(_formatError('ts')),
+          reason: '$ts',
+        );
+      }
     });
   });
 
@@ -414,6 +424,17 @@ void main() {
       expect(
         () => Candle.fromJson(<String, Object?>{'ts': '0'}),
         throwsA(_formatError('ts')),
+      );
+      for (final ts in <Object?>[null, -1, 8640000000001, 1e3]) {
+        expect(
+          () => Candle.fromJson(<String, Object?>{'ts': ts}),
+          throwsA(_formatError('ts')),
+          reason: '$ts',
+        );
+      }
+      expect(
+        Candle.fromJson(<String, Object?>{'ts': 8640000000000}).time,
+        DateTime.fromMillisecondsSinceEpoch(8640000000000000, isUtc: true),
       );
     });
 
