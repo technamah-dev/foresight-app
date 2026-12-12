@@ -23,6 +23,14 @@ void main() {
     PracticeOrderPlaced(ticker: 'SAMPLE-CPI-27JAN', side: 'no'),
     PositionClosed(ticker: 'SAMPLE-CPI-27JAN'),
     PortfolioViewed(),
+    AlertCreated(ticker: 'SAMPLE-CPI-27JAN', type: 'price_move'),
+    AlertDeleted(type: 'result'),
+    AiBriefViewed(ticker: 'SAMPLE-CPI-27JAN'),
+    PaywallViewed(source: 'profile'),
+    ProPurchased(plan: 'yearly'),
+    InviteCodeCopied(),
+    ReferralRedeemed(),
+    SessionReminderShown(minutes: 30),
   ];
 
   test('every event has a snake_case name', () {
@@ -58,6 +66,29 @@ void main() {
       <String, Object>{'category': 'crypto'},
     );
     expect(const MarketsSearched().parameters, isEmpty);
+    expect(
+      const AlertCreated(ticker: 'SAMPLE-X', type: 'price_above').parameters,
+      <String, Object>{'ticker': 'SAMPLE-X', 'type': 'price_above'},
+    );
+    expect(
+      const AlertDeleted(type: 'closing_soon').parameters,
+      <String, Object>{'type': 'closing_soon'},
+    );
+    expect(const AiBriefViewed(ticker: 'SAMPLE-X').parameters, <String, Object>{
+      'ticker': 'SAMPLE-X',
+    });
+    expect(
+      const PaywallViewed(source: 'brief_teaser').parameters,
+      <String, Object>{'source': 'brief_teaser'},
+    );
+    expect(const ProPurchased(plan: 'monthly').parameters, <String, Object>{
+      'plan': 'monthly',
+    });
+    expect(const InviteCodeCopied().parameters, isEmpty);
+    expect(const ReferralRedeemed().parameters, isEmpty);
+    expect(const SessionReminderShown(minutes: 60).parameters, <String, Object>{
+      'minutes': 60,
+    });
     expect(const ChartRangeSelected(range: 'ALL').parameters, <String, Object>{
       'range': 'ALL',
     });
@@ -88,12 +119,25 @@ void main() {
       '1W',
       '1M',
       'ALL',
+      'price_move',
+      'result',
+      'closing_soon',
+      'price_above',
+      'price_below',
+      'home_banner',
+      'brief_teaser',
+      'custom_alert',
+      'profile',
+      'monthly',
+      'yearly',
     ];
     final ticker = RegExp(r'^[A-Z0-9][A-Z0-9._-]{0,99}$');
     for (final event in events) {
       for (final MapEntry(:key, :value) in event.parameters.entries) {
         if (key == 'ticker') {
           expect(value, isA<String>().having(ticker.hasMatch, 'ticker', true));
+        } else if (key == 'minutes') {
+          expect(value, isA<int>());
         } else {
           expect(value, anyOf(isA<bool>(), isIn(words)), reason: key);
         }

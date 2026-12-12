@@ -3,6 +3,7 @@ import 'package:foresight/app/app.dart';
 import 'package:foresight/app/bindings/initial_binding.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/startup/session_expiry_listener.dart';
+import 'package:foresight/app/startup/session_reminder_service.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/core/config/flavor.dart';
@@ -93,6 +94,10 @@ void main() {
       expect(Get.find<AiBriefRepository>(), isA<AiBriefRepositoryImpl>());
       expect(Get.find<ReferralsRepository>(), isA<ReferralsRepositoryImpl>());
       expect(Get.find<LimitsRepository>(), isA<LimitsRepositoryImpl>());
+      expect(
+        Get.find<SessionReminderService>(),
+        isA<TimedSessionReminderService>(),
+      );
       expect(Get.find<RealtimeService>(), same(services.realtime));
       expect(Get.isRegistered<OnboardingFlow>(), isTrue);
     });

@@ -18,5 +18,9 @@ Object? onboardedServer(ApiCall call) => switch ((call.method, call.path)) {
       'acceptedVersion': 'v1',
     },
   },
+  ('GET', ApiEndpoints.limits) => <String, Object?>{
+    'sessionReminderMinutes': null,
+    'reminderOptions': <Object?>[15, 30, 60],
+  },
   _ => throw StateError('unexpected call: ${call.method} ${call.path}'),
 };

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:foresight/app/bindings/data_layer.dart';
 import 'package:foresight/app/startup/app_services.dart';
 import 'package:foresight/app/startup/session_expiry_listener.dart';
+import 'package:foresight/app/startup/session_reminder_service.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/core/network/api_client.dart';
@@ -16,6 +19,7 @@ import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
+import 'package:foresight/data/repositories/limits_repository.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
@@ -70,6 +74,15 @@ class InitialBinding extends Bindings {
       logger: services.logger,
       permanent: true,
     );
+    final reminders = TimedSessionReminderService(
+      session: services.session,
+      limits: Get.find<LimitsRepository>(),
+      dialog: Get.find<DialogService>(),
+      navigation: navigation,
+      analytics: Get.find<AnalyticsService>(),
+    );
+    Get.put<SessionReminderService>(reminders, permanent: true);
+    unawaited(reminders.init());
     // TODO(sprint-3): connectivity and the realtime service.
     // TODO(owner): crash reporting, once a provider is chosen.
   }

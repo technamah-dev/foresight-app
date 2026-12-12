@@ -42,8 +42,9 @@ New:
 - `lib/core/services/purchases_service.dart`: `PurchasesService` (offer, buy, restore), with
   `RevenueCatPurchasesService`, `UnavailablePurchasesService` (no key) and, for the dev flavour,
   `lib/data/datasources/mock/mock_purchases_service.dart`.
-- `lib/core/services/session_reminder_service.dart`: counts time in the foreground and shows the
-  reminder (§4).
+- `lib/app/startup/session_reminder_service.dart`: counts time in the foreground and shows the
+  reminder (§4). It lives beside the session expiry listener, not in `core/`, because it reads
+  the limits repository and opens a route, and `core/` imports neither.
 - Modules, each with binding, view model and view: `profile/`, `alerts/`, `market_alerts/`,
   `ai_brief/`, `pro/`, `referral/`, `limits/`.
 - Fixtures: `assets/mocks/alerts/list.json`, `ai_brief/brief.json`, `referrals/summary.json`,
