@@ -285,14 +285,44 @@ void main() {
   });
 
   group('links', () {
+    test('Pro bought on the paywall shows on return', () async {
+      final viewModel = await ready();
+      when(() => account.me())
+          .thenAnswer((_) async => Ok<Account>(_sample(isPro: true)));
+
+      await viewModel.openPro();
+
+      expect(
+        viewModel.state.value,
+        isA<ViewData<Account>>().having(
+          (shown) => shown.data.isPro,
+          'isPro',
+          isTrue,
+        ),
+      );
+      expect(navigation.calls.single.arguments, PaywallSource.profile);
+    });
+
+    test('closed while the paywall is open, it reads nothing', () async {
+      final viewModel = await ready();
+      clearInteractions(account);
+
+      final opening = viewModel.openPro();
+      viewModel.onClose();
+      await opening;
+
+      verifyNever(() => account.me());
+    });
+
     test('each opens its screen; Pro says where it came from', () async {
       final viewModel = await ready();
 
       viewModel
         ..openAlerts()
         ..openInvite()
-        ..openLimits()
-        ..openPro()
+        ..openLimits();
+      await viewModel.openPro();
+      viewModel
         ..openAccountDeletion()
         ..selectTab(AppTab.markets);
 

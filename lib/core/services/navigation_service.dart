@@ -55,8 +55,13 @@ final class GetNavigationService implements NavigationService {
       Get.offAllNamed<Object?>(route, arguments: arguments) ??
       Future<Object?>.value();
 
+  /// Pops the navigator itself: `Get.back` closes an open message instead
+  /// and leaves the page open, so "You have Pro." would keep the paywall up.
   @override
-  void back() => Get.back<Object?>();
+  void back() {
+    final navigator = Get.key.currentState;
+    if (navigator != null && navigator.canPop()) navigator.pop();
+  }
 
   @override
   String backToRoot() {

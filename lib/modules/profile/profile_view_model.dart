@@ -148,9 +148,16 @@ class ProfileViewModel extends GetxController {
 
   void openLimits() => unawaited(_navigation.toNamed(Routes.limits));
 
-  void openPro() => unawaited(
-    _navigation.toNamed(Routes.pro, arguments: PaywallSource.profile),
-  );
+  /// The paywall. The account is read again on return, so Pro bought there
+  /// shows here.
+  Future<void> openPro() async {
+    await _navigation.toNamed(Routes.pro, arguments: PaywallSource.profile);
+    if (_closed) return;
+    final generation = ++_generation;
+    final result = await _account.me();
+    if (_closed || generation != _generation) return;
+    if (result case Ok(:final value)) state.value = ViewData<Account>(value);
+  }
 
   void openAccountDeletion() =>
       unawaited(_navigation.toNamed(Routes.accountDeletion));

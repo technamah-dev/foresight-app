@@ -63,11 +63,14 @@ class MarketDetailViewModel extends GetxController {
   final RxBool stale = false.obs;
   final RxnString attribution = RxnString();
 
+  /// Whether the user has Pro, read again when the brief or the paywall
+  /// closes: a purchase on the paywall turns it on.
+  late final RxBool pro = _session.isPro.obs;
+
   bool _viewed = false;
+  bool _closed = false;
   int _generation = 0;
   int _chartGeneration = 0;
-
-  bool get isPro => _session.isPro;
 
   @override
   void onReady() {
@@ -182,17 +185,16 @@ class MarketDetailViewModel extends GetxController {
   }
 
   /// The AI brief for Pro users; Pro for everyone else.
-  void openBrief() {
+  Future<void> openBrief() async {
     final ticker = _ticker;
     if (ticker == null) return;
-    unawaited(
-      isPro
-          ? _navigation.toNamed(Routes.aiBriefOf(ticker))
-          : _navigation.toNamed(
-              Routes.pro,
-              arguments: PaywallSource.briefTeaser,
-            ),
-    );
+    await (_session.isPro
+        ? _navigation.toNamed(Routes.aiBriefOf(ticker))
+        : _navigation.toNamed(
+            Routes.pro,
+            arguments: PaywallSource.briefTeaser,
+          ));
+    if (!_closed) pro.value = _session.isPro;
   }
 
   /// Whether the route named a market, so its alerts can open.
@@ -214,6 +216,7 @@ class MarketDetailViewModel extends GetxController {
 
   @override
   void onClose() {
+    _closed = true;
     _generation++;
     _chartGeneration++;
     _live.dispose();

@@ -66,16 +66,19 @@ void main() {
   late FakeNavigationService navigation;
   late RecordingAnalyticsService analytics;
 
-  MarketDetailViewModel make({String? id = ticker, bool isPro = false}) =>
-      MarketDetailViewModel(
-        ticker: id,
-        markets: markets,
-        config: config,
-        session: FakeSessionService(isPro: isPro),
-        realtime: realtime,
-        navigation: navigation,
-        analytics: analytics,
-      );
+  MarketDetailViewModel make({
+    String? id = ticker,
+    bool isPro = false,
+    FakeSessionService? session,
+  }) => MarketDetailViewModel(
+    ticker: id,
+    markets: markets,
+    config: config,
+    session: session ?? FakeSessionService(isPro: isPro),
+    realtime: realtime,
+    navigation: navigation,
+    analytics: analytics,
+  );
 
   MarketDetail shown(MarketDetailViewModel viewModel) =>
       (viewModel.state.value as ViewData<MarketDetail>).data;
@@ -108,9 +111,8 @@ void main() {
     expect(config.loads, 0);
     expect(realtime.listening, isEmpty);
 
-    viewModel
-      ..buy(MarketSide.yes)
-      ..openBrief();
+    viewModel.buy(MarketSide.yes);
+    await viewModel.openBrief();
     await viewModel.load();
     await viewModel.refreshAll();
     expect(navigation.calls, isEmpty);
@@ -347,9 +349,34 @@ void main() {
       expect(navigation.calls.single.route, Routes.marketAlertsOf(ticker));
     });
 
-    test('the brief opens for Pro users, and Pro for the rest', () {
-      make(isPro: true).openBrief();
-      make().openBrief();
+    test('Pro bought on the paywall shows on the brief card', () async {
+      final session = FakeSessionService();
+      navigation = _PaywallSellsPro(session);
+      final viewModel = make(session: session);
+      expect(viewModel.pro.value, isFalse);
+
+      await viewModel.openBrief();
+
+      expect(viewModel.pro.value, isTrue);
+      expect(navigation.calls.single.route, Routes.pro);
+    });
+
+    test('closed while the paywall is open, it reads Pro no more', () async {
+      final session = FakeSessionService();
+      navigation = _PaywallSellsPro(session);
+      final viewModel = make(session: session);
+      expect(viewModel.pro.value, isFalse);
+
+      final opening = viewModel.openBrief();
+      viewModel.onClose();
+      await opening;
+
+      expect(viewModel.pro.value, isFalse);
+    });
+
+    test('the brief opens for Pro users, and Pro for the rest', () async {
+      await make(isPro: true).openBrief();
+      await make().openBrief();
       make().openMarkets();
 
       expect(navigation.calls, <NavigationCall>[
@@ -373,4 +400,17 @@ void main() {
       ]);
     });
   });
+}
+
+/// A paywall where the user buys Pro before it closes.
+class _PaywallSellsPro extends FakeNavigationService {
+  _PaywallSellsPro(this._session);
+
+  final FakeSessionService _session;
+
+  @override
+  Future<Object?> toNamed(String route, {Object? arguments}) {
+    if (route == Routes.pro) _session.isPro = true;
+    return super.toNamed(route, arguments: arguments);
+  }
 }

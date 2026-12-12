@@ -86,7 +86,7 @@ class _Profile extends StatelessWidget {
             title: Text('profile.get_pro'.tr),
             subtitle: Text('profile.get_pro_note'.tr),
             trailing: const Icon(Icons.chevron_right),
-            onTap: controller.openPro,
+            onTap: () => unawaited(controller.openPro()),
           ),
         _Link(
           icon: Icons.notifications_outlined,

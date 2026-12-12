@@ -53,7 +53,7 @@ class MarketDetailView extends GetView<MarketDetailViewModel> {
             attribution: controller.attribution.value,
             range: controller.range.value,
             chart: controller.chart.value,
-            isPro: controller.isPro,
+            isPro: controller.pro.value,
             controller: controller,
           ),
           ViewFailure(failure: NotFoundFailure()) => EmptyView(
@@ -188,7 +188,10 @@ class _Detail extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
           const SizedBox(height: AppSpacing.sectionGap),
-          _BriefTeaser(isPro: isPro, onOpen: controller.openBrief),
+          _BriefTeaser(
+            isPro: isPro,
+            onOpen: () => unawaited(controller.openBrief()),
+          ),
           if (rules.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.sectionGap),
             const _SectionTitle('market_detail.rules'),
