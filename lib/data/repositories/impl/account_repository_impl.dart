@@ -29,8 +29,10 @@ final class AccountRepositoryImpl implements AccountRepository {
   late final StreamSubscription<SessionEvent> _subscription;
 
   @override
-  Future<Result<Account>> me() =>
-      ErrorMapper.guard(() => _cache.getOrLoad(_remote.me), logger: _logger);
+  Future<Result<Account>> me({bool refresh = false}) => ErrorMapper.guard(() {
+    if (refresh) _cache.clear();
+    return _cache.getOrLoad(_remote.me);
+  }, logger: _logger);
 
   @override
   Future<Result<void>> setDateOfBirth(DateTime dateOfBirth) =>

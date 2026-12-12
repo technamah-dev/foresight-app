@@ -3,8 +3,9 @@ import 'package:foresight/data/models/account.dart';
 
 /// The signed-in user's account.
 abstract interface class AccountRepository {
-  /// Kept for a minute; every session change clears it.
-  Future<Result<Account>> me();
+  /// Kept for a minute; every session change clears it. [refresh] reads it
+  /// from the server again, as after a Pro purchase.
+  Future<Result<Account>> me({bool refresh = false});
 
   /// Under the region's minimum age is a `ValidationFailure`.
   Future<Result<void>> setDateOfBirth(DateTime dateOfBirth);

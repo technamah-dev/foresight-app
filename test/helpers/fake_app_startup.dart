@@ -7,6 +7,7 @@ import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
@@ -35,6 +36,7 @@ AppServices fakeAppServices({
   AppLockService? appLock,
   RealtimeService? realtime,
   PushService? push,
+  PurchasesService? purchases,
 }) => AppServices(
   logger: logger ?? const SilentLogger(),
   storage: storage ?? FakeSecureStorageService(),
@@ -47,6 +49,7 @@ AppServices fakeAppServices({
   appLock: appLock ?? FakeAppLockService(),
   realtime: realtime ?? FakeRealtimeService(),
   push: push ?? const UnavailablePushService(),
+  purchases: purchases ?? const UnavailablePurchasesService(),
 );
 
 /// Returns [services] and records every [Env] it was started with.

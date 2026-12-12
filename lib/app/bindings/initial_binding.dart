@@ -18,6 +18,7 @@ import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
@@ -58,6 +59,7 @@ class InitialBinding extends Bindings {
       ..put<AppLockService>(services.appLock, permanent: true)
       ..put<RealtimeService>(services.realtime, permanent: true)
       ..put<PushService>(services.push, permanent: true)
+      ..put<PurchasesService>(services.purchases, permanent: true)
       ..put<AppLockViewModel>(
         AppLockViewModel(lock: services.appLock),
         permanent: true,

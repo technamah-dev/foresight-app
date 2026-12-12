@@ -185,6 +185,16 @@ void main() {
       expect(calls('GET'), 2);
     });
 
+    test('a refresh reads the account again, and keeps the new one', () async {
+      api.respond = (_) => _account();
+
+      await repository.me();
+      await repository.me(refresh: true);
+      await repository.me();
+
+      expect(calls('GET'), 2);
+    });
+
     test('every session change clears the account', () async {
       api.respond = (_) => _account();
 

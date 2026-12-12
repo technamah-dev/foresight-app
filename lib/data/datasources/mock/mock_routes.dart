@@ -1,3 +1,5 @@
+import 'package:foresight/data/datasources/mock/mock_account_state.dart';
+
 /// One endpoint answered by `MockApiInterceptor` in the dev flavour.
 final class MockRoute {
   const MockRoute({
@@ -110,7 +112,17 @@ abstract final class MockRoutes {
 
   static RegExp _path(String pattern) => RegExp('^$pattern\$');
 
-  static final List<MockRoute> all = <MockRoute>[
+  /// Every route, as the tests and the contract checks read them.
+  static final List<MockRoute> all = build();
+
+  /// The run's account changes on a `/me` answer; none without [account].
+  static Object? Function(Object?, Map<String, Object?>)? _accountState(
+    MockAccountState? account,
+  ) => account == null ? null : (body, _) => account.apply(body);
+
+  /// Every route; with [account], the `/me` answers carry what the dev
+  /// flavour changed during the run, such as a mock purchase.
+  static List<MockRoute> build({MockAccountState? account}) => <MockRoute>[
     MockRoute(
       method: 'POST',
       pattern: _path('/auth/otp/request'),
@@ -133,12 +145,18 @@ abstract final class MockRoutes {
     ),
     MockRoute(method: 'POST', pattern: _path('/auth/logout'), status: 204),
     MockRoute(method: 'POST', pattern: _path('/auth/logout-all'), status: 204),
-    MockRoute(method: 'GET', pattern: _path('/me'), fixture: 'account/me.json'),
+    MockRoute(
+      method: 'GET',
+      pattern: _path('/me'),
+      fixture: 'account/me.json',
+      transform: _accountState(account),
+    ),
     MockRoute(
       method: 'PATCH',
       pattern: _path('/me'),
       fixture: 'account/me.json',
       echoRequest: <String>{'displayName'},
+      transform: _accountState(account),
     ),
     MockRoute(method: 'DELETE', pattern: _path('/me'), status: 204),
     MockRoute(

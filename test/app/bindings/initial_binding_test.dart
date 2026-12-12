@@ -18,6 +18,7 @@ import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
@@ -101,6 +102,7 @@ void main() {
         isA<TimedSessionReminderService>(),
       );
       expect(Get.find<PushService>(), same(services.push));
+      expect(Get.find<PurchasesService>(), same(services.purchases));
       expect(Get.isRegistered<DeviceRegistration>(), isTrue);
       expect(Get.isRegistered<PushOpener>(), isTrue);
       expect(Get.find<RealtimeService>(), same(services.realtime));

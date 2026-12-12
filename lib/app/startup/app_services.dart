@@ -15,12 +15,16 @@ import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/secure_session_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
+import 'package:foresight/data/datasources/mock/mock_account_state.dart';
 import 'package:foresight/data/datasources/mock/mock_api_interceptor.dart';
+import 'package:foresight/data/datasources/mock/mock_purchases_service.dart';
+import 'package:foresight/data/datasources/mock/mock_routes.dart';
 import 'package:foresight/data/realtime/mock_realtime_service.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/realtime/web_socket_realtime_service.dart';
@@ -39,6 +43,7 @@ final class AppServices {
     required this.appLock,
     required this.realtime,
     this.push = const UnavailablePushService(),
+    this.purchases = const UnavailablePurchasesService(),
   });
 
   final AppLogger logger;
@@ -56,6 +61,10 @@ final class AppServices {
 
   /// Unavailable until a push provider is added (spec §1, the owner's OK).
   final PushService push;
+
+  /// The Pro store: the mock store in dev, unavailable until RevenueCat is
+  /// added (spec §1, the owner's OK).
+  final PurchasesService purchases;
 }
 
 abstract interface class AppStartup {
@@ -84,6 +93,8 @@ final class DefaultAppStartup implements AppStartup {
     // The same two interceptors end both chains, so token refresh and logout
     // are logged and mocked like every other call.
     final pinner = CertificatePinner(env.pinning);
+    // Dev only: a mock purchase turns Pro on in the mock API's /me.
+    final mockAccount = env.useMockData ? MockAccountState() : null;
     final factory = DioFactory(
       env: env,
       pinner: pinner,
@@ -91,7 +102,11 @@ final class DefaultAppStartup implements AppStartup {
       logger: logger,
       trailingInterceptors: <Interceptor>[
         if (!kReleaseMode) RedactingLogInterceptor(logger: logger),
-        if (env.useMockData) MockApiInterceptor(fixtures: FixtureLoader()),
+        if (mockAccount != null)
+          MockApiInterceptor(
+            fixtures: FixtureLoader(),
+            routes: MockRoutes.build(account: mockAccount),
+          ),
       ],
     );
 
@@ -148,6 +163,9 @@ final class DefaultAppStartup implements AppStartup {
       biometrics: biometrics,
       appLock: appLock,
       realtime: realtime,
+      purchases: mockAccount == null
+          ? const UnavailablePurchasesService()
+          : MockPurchasesService(mockAccount),
     );
   }
 }

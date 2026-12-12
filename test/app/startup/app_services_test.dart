@@ -18,8 +18,10 @@ import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/services/secure_session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/datasources/mock/mock_purchases_service.dart';
 import 'package:foresight/data/realtime/mock_realtime_service.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/realtime/web_socket_realtime_service.dart';
@@ -99,6 +101,12 @@ void main() {
               : isA<WebSocketRealtimeService>(),
         );
         expect(services.realtime.status, RealtimeStatus.offline);
+        expect(
+          services.purchases,
+          flavor == Flavor.dev
+              ? isA<MockPurchasesService>()
+              : isA<UnavailablePurchasesService>(),
+        );
       });
     }
 
@@ -172,6 +180,15 @@ void main() {
       expect(config, _fixture('config/config.json'));
       // Only the auth chain's mock could have answered /auth/refresh.
       expect(services.session.accessToken, 'mock-access-token-2');
+
+      // A mock purchase turns Pro on in the mock API's /me.
+      final offer = await services.purchases.packages();
+      await services.purchases.buy(offer.first);
+      final afterPurchase = await services.api.get(ApiEndpoints.me);
+      expect(afterPurchase, <String, Object?>{
+        ...?(me as Map<String, Object?>?),
+        'isPro': true,
+      });
     });
 
     for (final flavor in <Flavor>[Flavor.staging, Flavor.prod]) {
