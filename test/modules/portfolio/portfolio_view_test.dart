@@ -222,14 +222,18 @@ void main() {
     ]);
   });
 
-  pageTest('Activity, and the bottom bar switches tabs', (tester) async {
+  pageTest('Activity, Invite friends, and the bottom bar switches tabs', (
+    tester,
+  ) async {
     await open(tester);
     await tap(tester, find.text('Activity'));
+    await tap(tester, find.text('Invite friends'));
     await tester.tap(find.text('Home'));
     await tester.pump();
 
     expect(navigation.calls, <NavigationCall>[
       (method: 'toNamed', route: Routes.activity, arguments: null),
+      (method: 'toNamed', route: Routes.referral, arguments: null),
       (method: 'offAllNamed', route: Routes.home, arguments: null),
     ]);
   });

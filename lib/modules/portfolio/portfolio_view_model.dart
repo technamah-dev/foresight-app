@@ -115,6 +115,9 @@ class PortfolioViewModel extends GetxController {
 
   void openActivity() => unawaited(_navigation.toNamed(Routes.activity));
 
+  /// Invite friends, to compare forecasts with them.
+  void openInvite() => unawaited(_navigation.toNamed(Routes.referral));
+
   /// From the bottom bar: the tab replaces the stack.
   void selectTab(AppTab tab) => unawaited(_navigation.offAllNamed(tab.route));
 
