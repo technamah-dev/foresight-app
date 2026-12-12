@@ -7,7 +7,9 @@ import 'package:foresight/data/models/practice.dart';
 
 /// A referral code: 6 to 12 capital letters and digits.
 abstract final class ReferralCode {
-  static final RegExp _code = RegExp(r'^[A-Z0-9]{6,12}$');
+  static const int minLength = 6;
+  static const int maxLength = 12;
+  static final RegExp _code = RegExp('^[A-Z0-9]{$minLength,$maxLength}\$');
 
   static bool isValid(String code) => _code.hasMatch(code);
 
