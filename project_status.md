@@ -288,7 +288,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-**Resume here (2026-12-12, Sprint 4 started):** branch `sprint-4-trading` is cut and pushed, and `docs/sprints/SPRINT4_SPEC.md` is written (files first, the contract, screens, open questions S4-1 to S4-4). The staging BFF only stubs `/practice/*`, `/auth/*` and `/me`, so Sprint 4 builds against the spec's contract over the dev mock. Continue with task F1 in list F below. The usage windows at this point: 5-hour about 97%, weekly 81%.
+**Resume here (2026-12-12, Sprint 4 started):** branch `sprint-4-trading` is cut and pushed, and `docs/sprints/SPRINT4_SPEC.md` is written (files first, the contract, screens, open questions S4-1 to S4-4). The staging BFF only stubs `/practice/*`, `/auth/*` and `/me`, so Sprint 4 builds against the spec's contract over the dev mock. Continue with task F1 in list F below: `Points` (`lib/data/models/points.dart`, signed hundredths, 19 tests, 100% lines) is done; next `Orderbook` and the practice models, then the fixture updates and the contract test. Usage at this checkpoint: 5-hour 94% (resets 05:30 UTC), weekly 81%.
 
 Sprint 3 lessons for later sprints:
 - get 4.7.3 closes the new page's view model when a route replaces a stack that still holds its own page. Never `offAllNamed` to a page already in the stack (use `NavigationService.backToRoot`). Two pages of the same view model type on one stack also share one view model, so a Market detail on top of another needs per-route tags first (Sprint 5 alerts deep links).
@@ -330,7 +330,7 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 
 ### F. Sprint 4 tasks (practice trading; spec `docs/sprints/SPRINT4_SPEC.md`)
 - [x] **F0.** Branch `sprint-4-trading` and the spec.
-- [ ] **F1.** Models: `Points`, `Orderbook`, the practice models (spec §1, §3), with strict parsing tests; fixtures gain settled positions and activity types, with the contract test.
+- [ ] **F1.** Models (`Points` done): `Points`, `Orderbook`, the practice models (spec §1, §3), with strict parsing tests; fixtures gain settled positions and activity types, with the contract test.
 - [ ] **F2.** Data layer: `orderbook` in the markets data source and repository; `PracticeRemoteDataSource`; `TradingRepository` with the practice implementation and the Phase 2 stub; idempotency keys; the mock echoing the order's ticker and side; register in `DataLayer`. Tests.
 - [ ] **F3.** Shared widgets: trade summary (golden), points text, side toggle.
 - [ ] **F4.** Trade sheet: view model (key per intent, ask refresh, validation, errors) and view, with tests at 100% and 200% text and the guidelines.
