@@ -390,6 +390,7 @@ For each sprint:
 13. **Sprint 2 (S2-1 to S2-4, in PR #3 and `docs/sprints/SPRINT2_SPEC.md` §7):** social sign-in clients; terms and privacy URLs; the two legal texts and their version; the minimum age per region. Also the analytics and crash-reporting providers.
 14. **Sprint 3 (S3-1 to S3-3, `docs/sprints/SPRINT3_SPEC.md` §7):** how prices read in practice mode (no currency symbol); how Home's featured and trending markets are chosen; the data attribution Kalshi requires.
 15. **Wireframe access:** the design canvas now needs a claude.ai sign-in. Please sign in to claude.ai in the app's browser pane (or share an export of the canvas) so Home, Markets and Market detail can be checked against it.
+16. **Sprint 4 (S4-1 to S4-4, `docs/sprints/SPRINT4_SPEC.md` §8):** the backend's practice engine: where the ledger lives (Firestore's free tier is the likely choice, but it is a new GCP service) and real sign-in (SMS codes cost money), so trading on staging waits for the owner; quick amounts and per-trade limits (now 10, 50, 100 and 500 points, at least one contract, at most the balance); when the forecast score shows (now from the first resolved forecast); partial sells (Sprint 4 sells the whole position).
 
 ## 8. Useful facts and gotchas
 - **GetX routing:**
