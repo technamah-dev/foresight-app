@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 3 in progress** on `sprint-3-markets` (spec done, build next: task list E). Sprint 2 is in review as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3) (base `sprint-1-core-security`), stacked on Sprint 1 (in review, PR #2). The staging backend is deployed.
+Last updated: 2026-12-12. **Status: Sprint 3 in progress** on `sprint-3-markets`: E0 to E3 done and pushed (models, data layer, realtime); next E4 (shared widgets). Sprint 2 is in review as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3) (base `sprint-1-core-security`), stacked on Sprint 1 (in review, PR #2). The staging backend is deployed.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -288,7 +288,14 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-**Resume here (2026-12-12):** Sprint 2 is in review as PR #3. Sprint 3 is in progress on `sprint-3-markets` (cut from `sprint-2-onboarding`): E0, the spec, is done; continue with E1. The spec's contract comes from the staging BFF's code in `../foresight-backend/src` (`markets/mapper.ts`, `markets/service.ts`, `routes/markets.ts`, `routes/ws.ts`, `realtime/feed.ts`); read those files again when a shape is in doubt.
+**Resume here (2026-12-12, after E3):** E0 to E3 are done, committed and pushed (`5b4d719`; full `tool/check.sh` passed with 1,052 tests). Continue with E4. The spec's contract comes from the staging BFF's code in `../foresight-backend/src` (`markets/mapper.ts`, `markets/service.ts`, `routes/markets.ts`, `routes/ws.ts`, `realtime/feed.ts`); read those files again when a shape is in doubt.
+
+E4 notes, decided before the context was compacted:
+- The wireframe frame (`https://8cdd454b-5d2b-4fe5-9ffb-6ac5502ca05a.frame.claudeusercontent.com/_f/current/`) now asks for a claude.ai sign-in, and `read_artifact` says "not found". Build from the tokens and type scale already measured from it (`lib/app/theme/`) and the screen list in the context file §6, and ask the owner to sign in to claude.ai in the browser pane so the screens can be compared later (open question 15).
+- Prices (S3-1, until answered): a pill reads "Yes 41" / "No 59", a whole number with no currency symbol, from one formatter (`Formatters.price`, = `Price.percent`), so the unit changes in one place. The chance reads "42%". The change is "▲ 3" / "▼ 3" with a semantics label in words ("Up 3 percentage points"), never colour alone.
+- Widgets in `lib/app/widgets/`: `PricePill` (display only, `MarketSide` yes/no, badge style on the side's container colours, "Yes –" when there is no price), `MarketCard` (category, title, chance and change, both pills, volume "18.3K traded", "Closes Jan 13, 2027", a status label when not open; `featured` variant for Home; one merged button semantics label; `Wrap` so 200% text never overflows), `CategoryChips` (All plus the four categories, `ChoiceChip`, no checkmark), `AppNavigationBar` (`AppTab` home, markets, portfolio, profile; Material `NavigationBar`; text scaling clamped to 1.3 so labels fit; reports only a change of tab), `ProbabilityChart` (CustomPainter, auto-scaled y with at least a 10-point span, top and bottom labels, semantics summary "Chance over the last week: 38% to 43%", empty state under two points) plus `ChartRangeTabs` (`SegmentedButton` 1D/1W/1M/All), `StaleDataBanner` (warning colours, live region, optional Retry), `EmptyView` in `state_views.dart`, and `AttributionNote` (shows the config's `attributionText`, nothing when absent). Goldens for `MarketCard`, `PricePill` and `ProbabilityChart`.
+- E5 notes: the BFF filters one upstream page at a time, so a filtered page can be empty with `nextCursor` set: load on by itself up to 5 pages, then a "Load more" row. Keep live tickers few (Home: featured and trending, 6; Market detail: 1); the BFF allows 50 per socket.
+- Gotchas met in E3: awaiting `StreamSubscription.cancel()` inside `fakeAsync` or `testWidgets` can stall (its future belongs to the root zone), so `dispose()` methods close streams first and never wait on a cancel. zsh does not split `$var` in `kill $pids`.
 
 Known: the Inter font files are not in the repo (see `assets/fonts/README.md`); downloading them needs the owner's go-ahead. The backend does not implement the Sprint 2 contract yet (spec §3): staging builds will fail onboarding until it does; dev uses the mock API.
 
@@ -366,6 +373,7 @@ For each sprint:
 12. **Prod API host.** Every flavour uses the staging backend for now. When does prod get its own host?
 13. **Sprint 2 (S2-1 to S2-4, in PR #3 and `docs/sprints/SPRINT2_SPEC.md` §7):** social sign-in clients; terms and privacy URLs; the two legal texts and their version; the minimum age per region. Also the analytics and crash-reporting providers.
 14. **Sprint 3 (S3-1 to S3-3, `docs/sprints/SPRINT3_SPEC.md` §7):** how prices read in practice mode (no currency symbol); how Home's featured and trending markets are chosen; the data attribution Kalshi requires.
+15. **Wireframe access:** the design canvas now needs a claude.ai sign-in. Please sign in to claude.ai in the app's browser pane (or share an export of the canvas) so Home, Markets and Market detail can be checked against it.
 
 ## 8. Useful facts and gotchas
 - **GetX routing:**
