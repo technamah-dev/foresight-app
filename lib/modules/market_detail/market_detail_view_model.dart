@@ -14,6 +14,7 @@ import 'package:foresight/data/realtime/live_prices.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/repositories/config_repository.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
+import 'package:foresight/modules/pro/paywall_source.dart';
 import 'package:get/get.dart';
 
 /// One market: its prices kept live, its chart by range, its rules.
@@ -185,7 +186,12 @@ class MarketDetailViewModel extends GetxController {
     final ticker = _ticker;
     if (ticker == null) return;
     unawaited(
-      _navigation.toNamed(isPro ? Routes.aiBriefOf(ticker) : Routes.pro),
+      isPro
+          ? _navigation.toNamed(Routes.aiBriefOf(ticker))
+          : _navigation.toNamed(
+              Routes.pro,
+              arguments: PaywallSource.briefTeaser,
+            ),
     );
   }
 

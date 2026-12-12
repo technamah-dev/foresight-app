@@ -271,7 +271,21 @@ const Map<String, String> enUs = {
   'practice.disclaimer':
       "Practice mode. Points are free and have no cash value. They can't be "
       'bought, sold, transferred or cashed out.',
+  'pro.adds': 'With Pro',
+  'pro.ai_briefs': 'AI briefs: why the odds moved, key dates and sources',
+  'pro.confirming': 'Your purchase is being confirmed.',
+  'pro.custom_alerts': 'Custom alerts at a price you choose',
+  'pro.monthly': 'Monthly',
+  'pro.on': 'Pro is on',
+  'pro.purchase_failed': "The purchase didn't go through. Please try again.",
+  'pro.restore': 'Restore purchases',
+  'pro.restore_failed': "Purchases couldn't be restored. Please try again.",
+  'pro.subscribe': 'Subscribe',
+  'pro.terms': 'Subscription terms',
   'pro.title': 'Foresight Pro',
+  'pro.unavailable': "Pro isn't available yet.",
+  'pro.welcome': 'You have Pro.',
+  'pro.yearly': 'Yearly',
   'profile.alerts': 'Alerts',
   'profile.app_lock': 'App lock',
   'profile.app_lock_note':

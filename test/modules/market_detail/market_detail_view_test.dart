@@ -13,6 +13,7 @@ import 'package:foresight/data/models/price.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/modules/market_detail/market_detail_view.dart';
 import 'package:foresight/modules/market_detail/market_detail_view_model.dart';
+import 'package:foresight/modules/pro/paywall_source.dart';
 import 'package:get/get.dart';
 
 import '../../helpers/fake_market_repository.dart';
@@ -301,7 +302,11 @@ void main() {
     await tap(tester, find.text('Unlock with Pro'));
 
     expect(navigation.calls, <NavigationCall>[
-      (method: 'toNamed', route: Routes.pro, arguments: null),
+      (
+        method: 'toNamed',
+        route: Routes.pro,
+        arguments: PaywallSource.briefTeaser,
+      ),
     ]);
   });
 

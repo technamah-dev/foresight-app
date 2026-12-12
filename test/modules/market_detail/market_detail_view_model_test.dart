@@ -11,6 +11,7 @@ import 'package:foresight/data/models/market_tick.dart';
 import 'package:foresight/data/models/price.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/modules/market_detail/market_detail_view_model.dart';
+import 'package:foresight/modules/pro/paywall_source.dart';
 
 import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
@@ -353,7 +354,11 @@ void main() {
 
       expect(navigation.calls, <NavigationCall>[
         (method: 'toNamed', route: Routes.aiBriefOf(ticker), arguments: null),
-        (method: 'toNamed', route: Routes.pro, arguments: null),
+        (
+          method: 'toNamed',
+          route: Routes.pro,
+          arguments: PaywallSource.briefTeaser,
+        ),
         (method: 'backTo', route: Routes.markets, arguments: null),
         (method: 'offAllNamed', route: Routes.markets, arguments: null),
       ]);
