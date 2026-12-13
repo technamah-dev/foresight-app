@@ -117,13 +117,13 @@ None: Phase 2 events wait for Phase 2.
 - **S6-1** Kalshi: how a TSV's users open their Kalshi account and pass the identity check
   (in our app through the API, in Kalshi's own flow, or through a member broker), and how our
   backend acts for a user (a consent step, or orders under our TSV credentials with the user's
-  Kalshi account id). Users never paste their own API keys. Asked by email (owner, 2026-12-13).
+  Kalshi account id). Users never paste their own API keys. In the email drafted for the owner to send (2026-12-13).
 - **S6-2** Kalshi: deposits and withdrawals (in our app or only in Kalshi's flow; methods), the
   TSV API (endpoints beyond docs.kalshi.com, demo environment access for the backend), and the
-  order model (prices, fees, totals). Asked by email.
+  order model (prices, fees, totals). In the drafted email.
 - **S6-3** Kalshi and counsel: who enforces the allowed US states, location checks, the minimum
   age and responsible-trading limits (deposit limit, cool-off, self-exclusion); and whether the
-  gate needs device location (a new package, the owner's OK). Asked by email.
+  gate needs device location (a new package, the owner's OK). In the drafted email.
 - **S6-4** Kalshi and counsel: the disclosures required on real-money screens, and the support
   resources to list.
 - **S6-5** The owner: our user fee (the TSV agreement allows one, with no cap), and whether
