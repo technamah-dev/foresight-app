@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:get/get.dart';
 
@@ -27,10 +28,13 @@ class RealMoneyStepBody extends StatelessWidget {
     final theme = Theme.of(context);
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenHorizontal,
+          vertical: AppSpacing.screenVertical,
+        ),
         children: <Widget>[
           Text(bodyKey.tr, style: theme.textTheme.bodyLarge),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.sectionGap),
           Text(
             'real_money.disclaimer'.tr,
             style: theme.textTheme.bodySmall?.copyWith(
@@ -38,10 +42,10 @@ class RealMoneyStepBody extends StatelessWidget {
             ),
           ),
           if (extra case final extra?) ...<Widget>[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.s8),
             extra,
           ],
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.s24),
           Obx(
             () => PrimaryButton(
               label: actionKey.tr,

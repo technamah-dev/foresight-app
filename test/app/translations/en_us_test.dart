@@ -87,10 +87,6 @@ void main() {
       expect(enUs, contains('not_found.go_home'));
     });
 
-    test('the sprint placeholder takes a @sprint parameter', () {
-      expect(enUs['placeholder.coming_in_sprint'], contains('@sprint'));
-    });
-
     test('never suggests a VPN', () {
       for (final MapEntry(:key, :value) in enUs.entries) {
         expect(value.toLowerCase(), isNot(contains('vpn')), reason: key);

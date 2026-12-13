@@ -36,7 +36,6 @@ import 'package:foresight/modules/otp/otp_binding.dart';
 import 'package:foresight/modules/otp/otp_view.dart';
 import 'package:foresight/modules/payout/payout_binding.dart';
 import 'package:foresight/modules/payout/payout_view.dart';
-import 'package:foresight/modules/placeholder/sprint_placeholder_view.dart';
 import 'package:foresight/modules/portfolio/portfolio_binding.dart';
 import 'package:foresight/modules/portfolio/portfolio_view.dart';
 import 'package:foresight/modules/position/position_binding.dart';
@@ -51,6 +50,8 @@ import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_b
 import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_view.dart';
 import 'package:foresight/modules/real_money/kyc/kyc_binding.dart';
 import 'package:foresight/modules/real_money/kyc/kyc_view.dart';
+import 'package:foresight/modules/real_money/order/real_money_order_binding.dart';
+import 'package:foresight/modules/real_money/order/real_money_order_view.dart';
 import 'package:foresight/modules/real_money/withdraw/withdraw_binding.dart';
 import 'package:foresight/modules/real_money/withdraw/withdraw_view.dart';
 import 'package:foresight/modules/referral/referral_binding.dart';
@@ -237,10 +238,8 @@ abstract final class AppPages {
     ),
     GetPage<dynamic>(
       name: Routes.realMoneyOrder,
-      page: () => const SprintPlaceholderView(
-        titleKey: 'real_money.order.title',
-        sprint: 6,
-      ),
+      page: () => const RealMoneyOrderView(),
+      binding: RealMoneyOrderBinding(),
       middlewares: _noScreenshots(_realMoney()),
     ),
     notFound(),

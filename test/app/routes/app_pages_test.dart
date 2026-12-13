@@ -6,7 +6,6 @@ import 'package:foresight/app/middlewares/feature_flag_middleware.dart';
 import 'package:foresight/app/middlewares/screen_protection_middleware.dart';
 import 'package:foresight/app/routes/app_pages.dart';
 import 'package:foresight/app/routes/app_routes.dart';
-import 'package:foresight/app/translations/en_us.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_binding.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_view.dart';
@@ -38,7 +37,6 @@ import 'package:foresight/modules/otp/otp_binding.dart';
 import 'package:foresight/modules/otp/otp_view.dart';
 import 'package:foresight/modules/payout/payout_binding.dart';
 import 'package:foresight/modules/payout/payout_view.dart';
-import 'package:foresight/modules/placeholder/sprint_placeholder_view.dart';
 import 'package:foresight/modules/portfolio/portfolio_binding.dart';
 import 'package:foresight/modules/portfolio/portfolio_view.dart';
 import 'package:foresight/modules/position/position_binding.dart';
@@ -53,6 +51,8 @@ import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_b
 import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_view.dart';
 import 'package:foresight/modules/real_money/kyc/kyc_binding.dart';
 import 'package:foresight/modules/real_money/kyc/kyc_view.dart';
+import 'package:foresight/modules/real_money/order/real_money_order_binding.dart';
+import 'package:foresight/modules/real_money/order/real_money_order_view.dart';
 import 'package:foresight/modules/real_money/withdraw/withdraw_binding.dart';
 import 'package:foresight/modules/real_money/withdraw/withdraw_view.dart';
 import 'package:foresight/modules/referral/referral_binding.dart';
@@ -120,10 +120,8 @@ final _screens = <String, (Type, Type)>{
   Routes.realMoneyVerify: (KycView, KycBinding),
   Routes.realMoneyDeposit: (DepositView, DepositBinding),
   Routes.realMoneyWithdraw: (WithdrawView, WithdrawBinding),
+  Routes.realMoneyOrder: (RealMoneyOrderView, RealMoneyOrderBinding),
 };
-
-// The sprint that replaces each placeholder with the real screen.
-const _sprints = <String, int>{Routes.realMoneyOrder: 6};
 
 void main() {
   tearDown(Get.reset);
@@ -276,16 +274,11 @@ void main() {
       expect(checked, unorderedEquals(phase2Routes));
     });
 
-    test('every route is either a real screen or a placeholder', () {
+    test('every route has its real screen', () {
       expect(<String>{
         ..._screens.keys,
-        ..._sprints.keys,
         Routes.notFound,
       }, _routesConstants().values.toSet());
-      expect(
-        _screens.keys.toSet().intersection(_sprints.keys.toSet()),
-        isEmpty,
-      );
     });
 
     test('the real screens have their own bindings', () {
@@ -297,24 +290,6 @@ void main() {
         expect(page.page().runtimeType, view, reason: page.name);
         expect(page.binding.runtimeType, binding, reason: page.name);
       }
-    });
-
-    test('shows a placeholder titled after the route until its sprint', () {
-      final pages = AppPages.buildPages();
-      final titleKeys = <String>{};
-      for (final page in pages) {
-        if (!_sprints.containsKey(page.name)) continue;
-        final view = page.page();
-
-        expect(view, isA<SprintPlaceholderView>(), reason: page.name);
-        view as SprintPlaceholderView;
-        expect(view.sprint, _sprints[page.name], reason: page.name);
-        expect(view.titleKey, endsWith('.title'), reason: page.name);
-        expect(enUs, contains(view.titleKey), reason: page.name);
-        titleKeys.add(view.titleKey);
-      }
-      // One title per route: no copy-pasted key.
-      expect(titleKeys, hasLength(_sprints.length));
     });
   });
 

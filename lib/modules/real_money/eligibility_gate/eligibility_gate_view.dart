@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_view_model.dart';
@@ -54,15 +55,21 @@ class _Steps extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s16,
+            vertical: AppSpacing.s8,
+          ),
           child: Text('real_money.intro'.tr, style: theme.textTheme.bodyLarge),
         ),
         if (!open)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s16,
+              vertical: AppSpacing.s8,
+            ),
             child: Text(
               'real_money.blocked'.tr,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -96,7 +103,12 @@ class _Steps extends StatelessWidget {
           subtitle: Text('real_money.support_note'.tr),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.s16,
+            AppSpacing.s16,
+            AppSpacing.s16,
+            AppSpacing.s8,
+          ),
           child: Text(
             'real_money.disclaimer'.tr,
             style: theme.textTheme.bodySmall?.copyWith(

@@ -37,10 +37,8 @@ void main() {
 
       expect('app.name'.tr, 'Foresight');
       expect(
-        'placeholder.coming_in_sprint'.trParams(<String, String>{
-          'sprint': '3',
-        }),
-        'This screen arrives in Sprint 3.',
+        'activity.buy'.trParams(<String, String>{'side': 'Yes'}),
+        'Bought Yes',
       );
     });
 

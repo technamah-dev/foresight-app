@@ -224,7 +224,6 @@ const Map<String, String> enUs = {
   'payout.right': 'Your @side forecast was right.',
   'payout.title': 'Payout',
   'payout.wrong': 'Your @side forecast was not right this time.',
-  'placeholder.coming_in_sprint': 'This screen arrives in Sprint @sprint.',
   'points.down': '▼ @amount',
   'points.down_label': 'Down @amount',
   'points.many': '@amount points',
@@ -327,7 +326,20 @@ const Map<String, String> enUs = {
   'real_money.not_available': "Real-money trading isn't available yet.",
   'real_money.not_in_region_title': "Real money isn't available in your region",
   'real_money.off_title': "Real money isn't available right now",
+  'real_money.order.add_contract': 'Add a contract',
+  'real_money.order.contracts': 'Contracts',
+  'real_money.order.fee': 'Fee',
+  'real_money.order.fee_todo': "[TODO: Kalshi's fee and ours (S6-5)]",
+  'real_money.order.needs_lock':
+      'Set a passcode or biometrics on this device to place real-money '
+      'orders.',
+  'real_money.order.place': 'Place order',
+  'real_money.order.price': 'Price',
+  'real_money.order.price_todo': '[TODO: the price from Kalshi (S6-2)]',
+  'real_money.order.remove_contract': 'Remove a contract',
   'real_money.order.title': 'Real-money order',
+  'real_money.order.total': 'Total',
+  'real_money.order.total_todo': '[TODO: the total with fees (S6-2, S6-5)]',
   'real_money.practice_body': 'You can keep forecasting with practice points.',
   'real_money.support': 'Support',
   'real_money.support_note':
