@@ -6,6 +6,7 @@ import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/limits.dart';
 import 'package:foresight/data/repositories/limits_repository.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:get/get.dart';
 
 /// Limits (Sprint 5 spec §4): session reminders, Off or one of the server's
@@ -15,6 +16,7 @@ class LimitsViewModel extends GetxController {
     required this._limits,
     required this._reminders,
     required this._dialog,
+    required this._gate,
   });
 
   /// The option that turns reminders off.
@@ -23,6 +25,7 @@ class LimitsViewModel extends GetxController {
   final LimitsRepository _limits;
   final SessionReminderService _reminders;
   final DialogService _dialog;
+  final RealMoneyGate _gate;
 
   final Rx<ViewState<Limits>> state = Rx<ViewState<Limits>>(
     const ViewLoading<Limits>(),
@@ -33,6 +36,9 @@ class LimitsViewModel extends GetxController {
 
   var _closed = false;
   var _generation = 0;
+
+  /// Phase 2: the real-money limits show only while real money is open.
+  bool get showsRealMoney => _gate.isOpen;
 
   /// The label key of an option; `@minutes` fills in the minutes.
   static String labelKey(int option) => switch (option) {

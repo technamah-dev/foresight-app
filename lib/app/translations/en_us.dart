@@ -323,6 +323,17 @@ const Map<String, String> enUs = {
       '[TODO: Kalshi TSV details: what trading with real money through '
       'Kalshi means, and who holds the account]',
   'real_money.limits': 'Real-money limits',
+  'real_money.limits.cool_off': 'Take a break',
+  'real_money.limits.cool_off_todo': '[TODO: cool-off periods (S6-3)]',
+  'real_money.limits.deposit': 'Deposit limit',
+  'real_money.limits.deposit_todo':
+      '[TODO: deposit limits from Kalshi and counsel (S6-3)]',
+  'real_money.limits.note': "Real-money limits can't be changed yet.",
+  'real_money.limits.per_trade': 'Maximum per trade',
+  'real_money.limits.per_trade_todo': '[TODO: the most per trade (S6-3)]',
+  'real_money.limits.self_exclusion': 'Self-exclusion',
+  'real_money.limits.self_exclusion_todo':
+      '[TODO: self-exclusion with Kalshi (S6-3, S6-4)]',
   'real_money.not_available': "Real-money trading isn't available yet.",
   'real_money.not_in_region_title': "Real money isn't available in your region",
   'real_money.off_title': "Real money isn't available right now",
