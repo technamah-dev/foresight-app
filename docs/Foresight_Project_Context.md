@@ -1,6 +1,6 @@
 # Foresight: Prediction Market App — Project Context
 
-**Last updated:** 10 December 2026
+**Last updated:** 13 December 2026 (Kalshi's answers and our reply; the rest as of 10 December)
 **Owner:** Ansh Ramani, TechNamah LLP (Surat, India) · ansh@technamah.com · +91 9925130479
 **Stage:** research done, partner talks started, play-money build is next
 
@@ -23,13 +23,15 @@ Real-money prediction markets are **banned in India** and **licensed by the CFTC
 
 ---
 
-## 2. Status (10 December 2026)
+## 2. Status (10 December 2026; the Kalshi rows updated 13 December)
 
 | Item | Status |
 | --- | --- |
 | Email to Kalshi (institutional@kalshi.com) | Sent 9 Dec 2026, ~23:35 IST, from ansh@technamah.com |
 | Kalshi reply (Yessica, Brokers & Institutions) | Received 10 Dec. Data licence is free, TSV route is open. See section 8 |
-| Our reply to Kalshi | **Sent** 10 Dec 2026 by the team directly (based on the draft in section 9.3). Waiting for Kalshi's answer |
+| Our reply to Kalshi | **Sent** 10 Dec 2026 by the team directly (based on the draft in section 9.3) |
+| Kalshi's answers (Yessica) | Received 10 Dec. US entity preferred; each user has their own Kalshi account and passes Kalshi's identity checks; our fee is ours to collect; restricted jurisdictions follow Kalshi's member agreement. See section 8 |
+| Our reply to Kalshi's answers | Drafted 13 Dec (section 9.5), **not sent** |
 | Email to Alpaca (sales@alpaca.markets) | Sent 9 Dec 2026, ~23:36 IST, from ansh@technamah.com |
 | Alpaca reply (Brendan) | Received 10 Dec. Asks for timezone, first jurisdiction and timeline |
 | Our reply to Alpaca | Two drafts (section 9.2), **not sent**, waiting on the jurisdiction decision |
@@ -266,7 +268,7 @@ Design canvas: https://claude.ai/artifact/JPtCMcLHmTGGuCeFpdDaFB
 
 ---
 
-## 8. Kalshi's reply and the TSV agreement
+## 8. Kalshi's replies and the TSV agreement
 
 ### Reply from Yessica, Brokers & Institutions at Kalshi (10 December 2026)
 
@@ -279,6 +281,21 @@ Design canvas: https://claude.ai/artifact/JPtCMcLHmTGGuCeFpdDaFB
 > Kalshi does not provide transaction-based compensation or rev share for TSVs, but TSVs are permitted to charge users an additional user-facing fee. Integration is currently free.
 >
 > Our API docs are at https://docs.kalshi.com/.
+
+### Yessica's answers to our reply (10 December 2026)
+
+Kalshi's answers to the three questions in our reply (section 9.3):
+
+> 1. US entity is preferred
+> 2. Yes, user-facing fee collection is your purview / responsibility if you choose to impose one.
+> 3. Restricted jurisdictions are described in Kalshi's member agreements at https://kalshi.com/regulatory/agreement. Kalshi's KYC process will generally block users from restricted jurisdictions from onboarding.
+
+What they mean for us:
+
+- **Entity:** Kalshi prefers a US entity for the TSV agreement (section 10, open question 2).
+- **Accounts and fees:** we read the "Yes" as confirming that each user opens their own Kalshi account and passes Kalshi's identity checks. If we charge a user fee, collecting it is our job, not Kalshi's. Our reply (section 9.5) restates both, so Kalshi can correct us.
+- **Restricted jurisdictions:** Kalshi's member agreement lists them, and Kalshi's KYC generally blocks those users at sign-up. We still block India ourselves.
+- **Still open:** who checks a user's location at sign-up and when they trade; how users link their Kalshi account to our app and add funds; and whether TechNamah LLP can hold the data-only licence until a US entity exists. Our reply (section 9.5) asks all three.
 
 ### Key terms of the TSV agreement (draft; have counsel review it)
 
@@ -397,6 +414,26 @@ Subject: *Re: ISV and data licence enquiry: TechNamah (non-sports prediction app
 
 The message asks about Crypto.com's partner models (widget, API, introducing broker, white label), whether it accepts non-US founders, who handles KYC, location checks and customer funds, fees and revenue share, and what documents it provides for store review. It also offers TechNamah as a development partner.
 
+### 9.5 Reply to Kalshi's answers (drafted 13 December 2026, not sent)
+
+Drafted in the planning chat for the team to send as a reply in the same thread, from the same account as the earlier emails (section 2). It replaces an earlier 13 Dec draft that re-asked what Kalshi had already answered, so don't send that one. When this reply goes out, mark it sent in section 2.
+
+Subject: *Re: ISV and data licence enquiry: TechNamah (non-sports prediction app)*
+
+> Hi Yessica,
+>
+> Thank you, this is very helpful.
+>
+> 1. Entity: Understood. We plan to set up a US entity and apply for the TSV route through it. Until then, is it fine for TechNamah LLP to hold the data-only licence for the play-money version, and move it to the US entity later?
+> 2. Accounts and fees: Thank you for confirming that each user opens their own Kalshi account and goes through Kalshi's identity checks, and that any user fee we charge is ours to collect.
+> 3. Restricted jurisdictions: Thank you for the link. On our side, the app keeps real-money features switched off in restricted regions, including India, so those users never reach Kalshi's KYC. Your first email said the TSV agreement covers geolocation, and we want to be sure we've read it correctly: does Kalshi check a user's location when they sign up and when they trade, or should the TSV run its own checks?
+>
+> One more question: is there integration documentation for TSVs beyond docs.kalshi.com, for example on how a user links their Kalshi account to our app and adds funds? If it's shared once the TSV application is approved, that's fine; we'll plan around it.
+>
+> Thanks again,
+> Ansh Ramani
+> TechNamah LLP | technamah.com | +91 9925130479
+
 ---
 
 ## 10. Decisions and open questions
@@ -410,10 +447,10 @@ The message asks about Crypto.com's partner models (widget, API, introducing bro
 
 **Open**
 1. First real-money jurisdiction: the US, or whichever market Alpaca or Kalshi supports first?
-2. Which entity signs the agreements: TechNamah LLP (India) or a new US entity?
+2. Which entity signs the agreements: TechNamah LLP (India) or a new US entity? Kalshi prefers a US entity (section 8).
 3. Indian counsel's view on running a real-money front end from an Indian LLP.
 4. Pricing: our per-trade fee, and final Pro prices.
-5. How Kalshi integrates TSV users in practice: Kalshi accounts, KYC, deposits, fee collection. Raised in our reply to Kalshi (section 9.3); waiting for the answer.
+5. How Kalshi integrates TSV users in practice. Partly answered on 10 Dec (section 8): each user has their own Kalshi account and passes Kalshi's identity checks, and collecting our fee is our job. Account linking, deposits and location checks are asked in our reply (section 9.5).
 6. Practice-mode availability by region, including India, given store and legal advice.
 7. The final app name and a trademark check.
 
@@ -421,8 +458,8 @@ The message asks about Crypto.com's partner models (widget, API, introducing bro
 
 ## 11. Next steps, in order
 
-1. **Submit the Kalshi data-only application.** You need the legal name, Surat business address, LLP documents in English, ansh@technamah.com and a mobile for two-factor login.
-2. **Send the reply to Alpaca** (9.2) once the first jurisdiction is decided. The reply to Kalshi went out on 10 Dec, so don't send it again; watch for Yessica's answer.
+1. **Submit the Kalshi data-only application.** You need the legal name, Surat business address, LLP documents in English, ansh@technamah.com and a mobile for two-factor login. Our reply (9.5) asks whether TechNamah LLP can hold the data licence until a US entity exists.
+2. **Send the reply to Kalshi's answers** (9.5), and **the reply to Alpaca** (9.2) once the first jurisdiction is decided. The 10 Dec reply to Kalshi (9.3) already went out; don't send it again.
 3. **Build Phase 1** with `Foresight_Flutter_Build_Prompt.md`, using the backend for Kalshi data and an in-house practice-points ledger.
 4. **Prepare the TSV compliance package:**
    - Business model description.

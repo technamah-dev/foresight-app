@@ -117,17 +117,27 @@ None: Phase 2 events wait for Phase 2.
 - **S6-1** Kalshi: how a TSV's users open their Kalshi account and pass the identity check
   (in our app through the API, in Kalshi's own flow, or through a member broker), and how our
   backend acts for a user (a consent step, or orders under our TSV credentials with the user's
-  Kalshi account id). Users never paste their own API keys. In the email drafted for the owner to send (2026-12-13).
+  Kalshi account id). Users never paste their own API keys. Partly answered by Kalshi on
+  2026-12-10: each user opens their own Kalshi account and passes Kalshi's identity checks.
+  The reply drafted on 2026-12-13 for the owner to send asks for Kalshi's TSV integration docs
+  on linking an account (`docs/Foresight_Project_Context.md` §8 and §9.5).
 - **S6-2** Kalshi: deposits and withdrawals (in our app or only in Kalshi's flow; methods), the
   TSV API (endpoints beyond docs.kalshi.com, demo environment access for the backend), and the
-  order model (prices, fees, totals). In the drafted email.
+  order model (prices, fees, totals). Kalshi says the TSV agreement covers customer funds; under
+  it Kalshi charges its standard exchange fee, and our own fee is S6-5. The 2026-12-13 reply asks
+  for the integration docs on adding funds.
 - **S6-3** Kalshi and counsel: who enforces the allowed US states, location checks, the minimum
   age and responsible-trading limits (deposit limit, cool-off, self-exclusion); and whether the
-  gate needs device location (a new package, the owner's OK). In the drafted email.
+  gate needs device location (a new package, the owner's OK). Partly answered on 2026-12-10:
+  restricted jurisdictions are in Kalshi's member agreement (kalshi.com/regulatory/agreement),
+  and Kalshi's KYC generally blocks those users at sign-up; we still block India ourselves. The
+  2026-12-13 reply asks who checks location at sign-up and when trading. Not asked yet: the
+  minimum age and the limits.
 - **S6-4** Kalshi and counsel: the disclosures required on real-money screens, and the support
   resources to list.
 - **S6-5** The owner: our user fee (the TSV agreement allows one, with no cap), and whether
-  TechNamah LLP or a US entity signs the TSV agreement (asked in the earlier follow-up).
+  TechNamah LLP or a US entity signs the TSV agreement. Kalshi (2026-12-10): a US entity is
+  preferred, and collecting our fee is our job.
 
 ## 9. Not in this sprint
 
