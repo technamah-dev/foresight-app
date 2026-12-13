@@ -6,7 +6,7 @@ only phase being built, is practice mode: users trade with free practice points 
 value and cannot be bought, sold, transferred or cashed out. Real-money trading is a later phase,
 hidden behind a server feature flag and a compile-time guard, and it is never offered in India.
 
-Status: Sprint 5 (engagement). Sprint 0 built the project structure, flavours, theme, routing
+Status: Sprint 6 (Phase 2 shells). Sprint 0 built the project structure, flavours, theme, routing
 stubs, translations and the local check script. Sprint 1 added the API client (interceptors,
 certificate pinning, token refresh), secure storage, the session, App Check, RASP, screen
 protection, the biometric app lock, the redacting logger and the mock API with its fixtures.
@@ -16,7 +16,8 @@ detail, with live prices and the probability chart. Sprint 4 added practice trad
 sheet, the order result, positions (sell early, buy more), the resolved payout, the portfolio with
 its forecast score, and the activity list. Sprint 5 added the profile and settings, limits with
 session reminders, invite friends with the friends leaderboard, the AI brief, alerts with push,
-and the Pro paywall. The rest of the app follows in Sprints 6 and 7.
+and the Pro paywall. Sprint 6 added the Phase 2 shells: hidden real-money screens that end at a
+Kalshi TSV stub (see "Phase 2 shells"). Hardening and store prep follow in Sprint 7.
 
 ## Requirements
 
@@ -332,6 +333,32 @@ engine exists (open question S4-1).
 The contract with the BFF is section 3 of `docs/sprints/SPRINT5_SPEC.md`; its open questions
 (S5-1 to S5-7) list what the backend and the owner still decide.
 
+## Phase 2 shells
+
+Real-money trading is not built. Sprint 6 adds hidden shells for it, so the Kalshi TSV integration
+can slot in once its details arrive: the open questions S6-1 to S6-5 in
+`docs/sprints/SPRINT6_SPEC.md` list them.
+
+- Everything is hidden unless the build allows real money
+  (`--dart-define=FORESIGHT_REAL_MONEY=true`, never in prod), the server's `realMoneyTrading` flag
+  is on, and the server finds the user eligible. Otherwise a Phase 2 route lands on not-found
+  (flag off) or Home (not eligible), and no entry point shows. Real money is never offered in
+  India.
+- Profile's "Real-money account" opens the hub (`/real-money`): it reads the region check again
+  and lists the steps (verify identity, add funds, withdraw), Limits and support. Market detail's
+  "Trade with real money" opens the order (`/markets/:ticker/real-money`): Yes or No and a number
+  of contracts.
+- Copy that depends on Kalshi or counsel reads `[TODO: ...]`: what each step needs, the price, fee
+  and total, the limits, the disclosures and the support resources.
+- Every action asks the gate first and is blocked on a compromised device; Place order also needs
+  biometrics or the device passcode. Then it goes to `KalshiTsvRealMoneyRepository`, a stub that
+  sends nothing and fails, so the screen says "Real-money trading isn't available yet."
+- With real money open, Limits adds a "Real-money limits" section. Nothing in it can be changed
+  yet.
+
+The dev mock keeps real money off (its config turns the flag off and its region check says no), so
+the shells show only in tests: `test/flows/real_money_flow_test.dart` walks them.
+
 ## App lock and screen protection
 
 - A signed-in user who leaves the app for 5 minutes, or restarts it, must unlock it with
@@ -339,8 +366,8 @@ The contract with the BFF is section 3 of `docs/sprints/SPRINT5_SPEC.md`; its op
 - The 5 minutes are timed with the device's boot clock as well as the wall clock, so moving the
   date back does not skip the lock. `lib/core/security/boot_clock.dart` reads it through
   `dart:ffi`: `CLOCK_BOOTTIME` on Android, `CLOCK_MONOTONIC` on iOS.
-- The trade sheet, profile and account deletion pages block screenshots and screen recording on
-  Android. On iOS the app is covered in the app switcher.
+- The trade sheet, profile, account deletion and the Phase 2 money pages block screenshots and
+  screen recording on Android. On iOS the app is covered in the app switcher.
 
 ## Rules that do not bend
 
