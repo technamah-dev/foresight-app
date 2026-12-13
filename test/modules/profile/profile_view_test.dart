@@ -13,6 +13,7 @@ import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/data/models/account.dart';
 import 'package:foresight/data/repositories/account_repository.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/profile/profile_binding.dart';
 import 'package:foresight/modules/profile/profile_view.dart';
 import 'package:foresight/modules/profile/profile_view_model.dart';
@@ -24,6 +25,7 @@ import '../../helpers/fake_biometric_service.dart';
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_session_manager.dart';
+import '../../helpers/real_money_gate.dart';
 import '../../helpers/screen_harness.dart';
 
 class _Account extends Mock implements AccountRepository;
@@ -63,6 +65,7 @@ void main() {
 
   Future<ProfileViewModel> open(
     WidgetTester tester, {
+    RealMoneyGate? gate,
     double textScale = 1,
   }) async {
     final viewModel = Get.put<ProfileViewModel>(
@@ -73,6 +76,7 @@ void main() {
         biometrics: biometrics,
         navigation: navigation,
         dialog: dialog,
+        gate: gate ?? realMoneyGate(flag: false),
       ),
     );
     await pumpScreen(tester, const ProfileView(), textScale: textScale);
@@ -166,6 +170,25 @@ void main() {
     expect(session.signOuts, <bool>[true]);
   });
 
+  testWidgets('with real money closed, no real-money account', (tester) async {
+    await open(tester);
+
+    await reveal(tester, find.text('Session reminders'));
+
+    expect(find.text('Real-money account'), findsNothing);
+  });
+
+  testWidgets('with real money open, Real-money account opens the hub', (
+    tester,
+  ) async {
+    await open(tester, gate: realMoneyGate());
+
+    await reveal(tester, find.text('Real-money account'));
+    await tester.tap(find.text('Real-money account'));
+
+    expect(navigation.calls.single.route, Routes.realMoney);
+  });
+
   testWidgets('signing out of this device', (tester) async {
     await open(tester);
     await reveal(tester, find.text('Delete account'));
@@ -224,7 +247,8 @@ void main() {
       ..put<AppLockService>(appLock)
       ..put<BiometricService>(biometrics)
       ..put<NavigationService>(navigation)
-      ..put<DialogService>(dialog);
+      ..put<DialogService>(dialog)
+      ..put<RealMoneyGate>(realMoneyGate(flag: false));
     ProfileBinding().dependencies();
 
     expect(Get.find<ProfileViewModel>().busy.value, isFalse);

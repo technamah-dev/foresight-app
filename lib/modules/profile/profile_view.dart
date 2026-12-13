@@ -103,6 +103,12 @@ class _Profile extends StatelessWidget {
           titleKey: 'profile.reminders',
           onTap: controller.openLimits,
         ),
+        if (controller.showsRealMoney)
+          _Link(
+            icon: Icons.account_balance_outlined,
+            titleKey: 'profile.real_money',
+            onTap: controller.openRealMoney,
+          ),
         Obx(
           () => controller.appLockAvailable.value
               ? SwitchListTile(

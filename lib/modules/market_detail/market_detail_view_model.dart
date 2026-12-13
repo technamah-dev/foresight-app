@@ -14,6 +14,7 @@ import 'package:foresight/data/realtime/live_prices.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/repositories/config_repository.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/pro/paywall_source.dart';
 import 'package:get/get.dart';
 
@@ -29,6 +30,7 @@ class MarketDetailViewModel extends GetxController {
     required this._realtime,
     required this._navigation,
     required this._analytics,
+    required this._gate,
     this._pollInterval = LivePrices.defaultPollInterval,
   });
 
@@ -42,6 +44,7 @@ class MarketDetailViewModel extends GetxController {
   final RealtimeService _realtime;
   final NavigationService _navigation;
   final AnalyticsService _analytics;
+  final RealMoneyGate _gate;
   final Duration _pollInterval;
 
   late final LivePrices _live = LivePrices(
@@ -181,6 +184,19 @@ class MarketDetailViewModel extends GetxController {
       unawaited(
         _navigation.toNamed(Routes.tradeSheetOf(ticker), arguments: side),
       );
+    }
+  }
+
+  /// Phase 2: "Trade with real money" shows only while real money is open.
+  bool get showsRealMoney => _gate.isOpen;
+
+  /// The real-money order for this market; only while the market is open.
+  void tradeWithRealMoney() {
+    final ticker = _ticker;
+    if (ticker == null || !_gate.isOpen) return;
+    if (state.value case ViewData<MarketDetail>(:final data)
+        when data.market.isOpen) {
+      unawaited(_navigation.toNamed(Routes.realMoneyOrderOf(ticker)));
     }
   }
 

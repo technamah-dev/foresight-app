@@ -11,6 +11,7 @@ import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/account.dart';
 import 'package:foresight/data/repositories/account_repository.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/pro/paywall_source.dart';
 import 'package:get/get.dart';
 
@@ -25,6 +26,7 @@ class ProfileViewModel extends GetxController {
     required this._biometrics,
     required this._navigation,
     required this._dialog,
+    required this._gate,
   });
 
   final AccountRepository _account;
@@ -33,6 +35,7 @@ class ProfileViewModel extends GetxController {
   final BiometricService _biometrics;
   final NavigationService _navigation;
   final DialogService _dialog;
+  final RealMoneyGate _gate;
 
   final Rx<ViewState<Account>> state = Rx<ViewState<Account>>(
     const ViewLoading<Account>(),
@@ -147,6 +150,12 @@ class ProfileViewModel extends GetxController {
   void openInvite() => unawaited(_navigation.toNamed(Routes.referral));
 
   void openLimits() => unawaited(_navigation.toNamed(Routes.limits));
+
+  /// Phase 2: the real-money account shows only while real money is open.
+  bool get showsRealMoney => _gate.isOpen;
+
+  /// The real-money hub (Phase 2).
+  void openRealMoney() => unawaited(_navigation.toNamed(Routes.realMoney));
 
   /// The paywall. The account is read again on return, so Pro bought there
   /// shows here.

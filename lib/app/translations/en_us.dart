@@ -178,6 +178,7 @@ const Map<String, String> enUs = {
   'market_detail.not_found':
       "We couldn't find that market. It may have closed or been removed.",
   'market_detail.not_found_title': 'Market not found',
+  'market_detail.real_money': 'Trade with real money',
   'market_detail.rules': 'Rules',
   'market_detail.sources': 'Settlement sources',
   'market_detail.title': 'Market',
@@ -299,6 +300,7 @@ const Map<String, String> enUs = {
   'profile.name_title': 'Your name',
   'profile.no_name': 'Add your name',
   'profile.pro_on': 'Pro is on',
+  'profile.real_money': 'Real-money account',
   'profile.region': 'Region: @region',
   'profile.reminders': 'Session reminders',
   'profile.sign_out_all': 'Sign out of all devices',

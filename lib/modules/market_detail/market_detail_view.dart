@@ -40,6 +40,8 @@ class MarketDetailView extends GetView<MarketDetailViewModel> {
         ViewData(data: final detail) => _BuyBar(
           open: detail.market.isOpen,
           onBuy: controller.buy,
+          realMoney: controller.showsRealMoney,
+          onRealMoney: controller.tradeWithRealMoney,
         ),
         _ => const SizedBox.shrink(),
       },
@@ -328,12 +330,20 @@ class _BriefTeaser extends StatelessWidget {
 }
 
 /// Buy Yes and Buy No, side by side; disabled, with a note, when the
-/// market is not open.
+/// market is not open. While real money is open (Phase 2), "Trade with real
+/// money" under them.
 class _BuyBar extends StatelessWidget {
-  const _BuyBar({required this.open, required this.onBuy});
+  const _BuyBar({
+    required this.open,
+    required this.onBuy,
+    required this.realMoney,
+    required this.onRealMoney,
+  });
 
   final bool open;
   final ValueChanged<MarketSide> onBuy;
+  final bool realMoney;
+  final VoidCallback onRealMoney;
 
   @override
   Widget build(BuildContext context) {
@@ -375,6 +385,11 @@ class _BuyBar extends StatelessWidget {
                 button(MarketSide.no, 'market_detail.buy_no', colors.no),
               ],
             ),
+            if (realMoney)
+              TextButton(
+                onPressed: open ? onRealMoney : null,
+                child: Text('market_detail.real_money'.tr),
+              ),
           ],
         ),
       ),

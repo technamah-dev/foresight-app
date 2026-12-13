@@ -10,6 +10,7 @@ import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/account.dart';
 import 'package:foresight/data/repositories/account_repository.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/pro/paywall_source.dart';
 import 'package:foresight/modules/profile/profile_view_model.dart';
 import 'package:mocktail/mocktail.dart';
@@ -19,6 +20,7 @@ import '../../helpers/fake_biometric_service.dart';
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_session_manager.dart';
+import '../../helpers/real_money_gate.dart';
 
 class _Account extends Mock implements AccountRepository;
 
@@ -42,13 +44,14 @@ void main() {
   late FakeNavigationService navigation;
   late FakeDialogService dialog;
 
-  ProfileViewModel make() => ProfileViewModel(
+  ProfileViewModel make({RealMoneyGate? gate}) => ProfileViewModel(
     account: account,
     session: session,
     appLock: appLock,
     biometrics: biometrics,
     navigation: navigation,
     dialog: dialog,
+    gate: gate ?? realMoneyGate(flag: false),
   );
 
   Future<ProfileViewModel> ready() async {
@@ -339,6 +342,17 @@ void main() {
       );
       expect(navigation.calls[3].arguments, PaywallSource.profile);
     });
+  });
+
+  test('the real-money account shows only while real money is open, and '
+      'opens the hub', () {
+    expect(make().showsRealMoney, isFalse);
+    expect(make(gate: realMoneyGate(eligible: false)).showsRealMoney, isFalse);
+
+    final viewModel = make(gate: realMoneyGate())..openRealMoney();
+
+    expect(viewModel.showsRealMoney, isTrue);
+    expect(navigation.calls.single.route, Routes.realMoney);
   });
 
   group('signOut', () {
