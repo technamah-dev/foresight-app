@@ -1,8 +1,11 @@
 import 'package:foresight/app/middlewares/auth_middleware.dart';
+import 'package:foresight/app/middlewares/eligibility_middleware.dart';
+import 'package:foresight/app/middlewares/feature_flag_middleware.dart';
 import 'package:foresight/app/middlewares/onboarding_middleware.dart';
 import 'package:foresight/app/middlewares/pro_middleware.dart';
 import 'package:foresight/app/middlewares/screen_protection_middleware.dart';
 import 'package:foresight/app/routes/app_routes.dart';
+import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_binding.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_view.dart';
 import 'package:foresight/modules/activity/activity_binding.dart';
@@ -33,6 +36,7 @@ import 'package:foresight/modules/otp/otp_binding.dart';
 import 'package:foresight/modules/otp/otp_view.dart';
 import 'package:foresight/modules/payout/payout_binding.dart';
 import 'package:foresight/modules/payout/payout_view.dart';
+import 'package:foresight/modules/placeholder/sprint_placeholder_view.dart';
 import 'package:foresight/modules/portfolio/portfolio_binding.dart';
 import 'package:foresight/modules/portfolio/portfolio_view.dart';
 import 'package:foresight/modules/position/position_binding.dart';
@@ -41,6 +45,8 @@ import 'package:foresight/modules/pro/pro_binding.dart';
 import 'package:foresight/modules/pro/pro_view.dart';
 import 'package:foresight/modules/profile/profile_binding.dart';
 import 'package:foresight/modules/profile/profile_view.dart';
+import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_binding.dart';
+import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_view.dart';
 import 'package:foresight/modules/referral/referral_binding.dart';
 import 'package:foresight/modules/referral/referral_view.dart';
 import 'package:foresight/modules/region_check/region_check_binding.dart';
@@ -199,10 +205,45 @@ abstract final class AppPages {
       binding: AccountDeletionBinding(),
       middlewares: _noScreenshots(_signedIn()),
     ),
+    GetPage<dynamic>(
+      name: Routes.realMoney,
+      page: () => const EligibilityGateView(),
+      binding: EligibilityGateBinding(),
+      middlewares: _realMoney(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.realMoneyVerify,
+      page: () => const SprintPlaceholderView(
+        titleKey: 'real_money.verify.title',
+        sprint: 6,
+      ),
+      middlewares: _noScreenshots(_realMoney()),
+    ),
+    GetPage<dynamic>(
+      name: Routes.realMoneyDeposit,
+      page: () => const SprintPlaceholderView(
+        titleKey: 'real_money.deposit.title',
+        sprint: 6,
+      ),
+      middlewares: _noScreenshots(_realMoney()),
+    ),
+    GetPage<dynamic>(
+      name: Routes.realMoneyWithdraw,
+      page: () => const SprintPlaceholderView(
+        titleKey: 'real_money.withdraw.title',
+        sprint: 6,
+      ),
+      middlewares: _noScreenshots(_realMoney()),
+    ),
+    GetPage<dynamic>(
+      name: Routes.realMoneyOrder,
+      page: () => const SprintPlaceholderView(
+        titleKey: 'real_money.order.title',
+        sprint: 6,
+      ),
+      middlewares: _noScreenshots(_realMoney()),
+    ),
     notFound(),
-    // TODO(sprint-6): Phase 2 routes, behind FeatureFlagMiddleware and
-    // EligibilityMiddleware; KYC, deposit and withdraw also behind
-    // ScreenProtectionMiddleware.
   ];
 
   /// Also the `unknownRoute`. Guard-free on purpose: GetX never runs the
@@ -224,6 +265,15 @@ abstract final class AppPages {
   /// deletion never appear in screenshots, recordings or the app switcher.
   static List<GetMiddleware> _noScreenshots(List<GetMiddleware> guards) =>
       <GetMiddleware>[...guards, ScreenProtectionMiddleware()];
+
+  /// Phase 2: the flag first, so a hidden route looks like one that does not
+  /// exist before the session is examined; the server's eligibility last.
+  static List<GetMiddleware> _realMoney() => <GetMiddleware>[
+    FeatureFlagMiddleware(Feature.realMoneyTrading),
+    AuthMiddleware(),
+    OnboardingMiddleware(),
+    EligibilityMiddleware(),
+  ];
 
   static List<GetMiddleware> _pro() => <GetMiddleware>[
     AuthMiddleware(),

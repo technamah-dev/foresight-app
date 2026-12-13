@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 
 /// Flag off: show the not-found screen, so a hidden route looks like a route
 /// that does not exist. Runs first, before the user's session is examined.
-// TODO(sprint-6): attach to the Phase 2 routes with Feature.realMoneyTrading.
 class FeatureFlagMiddleware extends GetMiddleware {
   FeatureFlagMiddleware(this.feature, {this._flags, super.priority = 10});
 

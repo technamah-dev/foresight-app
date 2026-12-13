@@ -28,6 +28,9 @@ abstract final class Routes {
   /// [marketAlerts] for one market.
   static String marketAlertsOf(String ticker) => _of(marketAlerts, ticker);
 
+  /// [realMoneyOrder] for one market.
+  static String realMoneyOrderOf(String ticker) => _of(realMoneyOrder, ticker);
+
   static String _of(String route, String ticker) =>
       route.replaceFirst(':ticker', Uri.encodeComponent(ticker));
 
@@ -45,5 +48,13 @@ abstract final class Routes {
   static const profile = '/profile';
   static const limits = '/limits';
   static const accountDeletion = '/account/delete';
+
+  // Phase 2 (Sprint 6): shells behind the realMoneyTrading flag and the
+  // server's eligibility.
+  static const realMoney = '/real-money';
+  static const realMoneyVerify = '/real-money/verify';
+  static const realMoneyDeposit = '/real-money/deposit';
+  static const realMoneyWithdraw = '/real-money/withdraw';
+  static const realMoneyOrder = '/markets/:ticker/real-money';
   static const notFound = '/not-found';
 }

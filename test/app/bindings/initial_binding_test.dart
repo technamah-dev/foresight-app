@@ -41,6 +41,7 @@ import 'package:foresight/data/repositories/market_repository.dart';
 import 'package:foresight/data/repositories/referrals_repository.dart';
 import 'package:foresight/data/repositories/trading_repository.dart';
 import 'package:foresight/domain/onboarding_flow.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
@@ -70,6 +71,7 @@ void main() {
       expect(Get.find<ApiClient>(), same(services.api));
       expect(Get.find<AppCheckService>(), same(services.appCheck));
       expect(Get.find<RaspService>(), same(services.rasp));
+      expect(Get.find<RealMoneyGate>().isOpen, isFalse);
       expect(
         Get.find<ScreenProtectionService>(),
         same(services.screenProtection),
@@ -135,6 +137,7 @@ void main() {
         'ApiClient': () => Get.isRegistered<ApiClient>(),
         'AppCheckService': () => Get.isRegistered<AppCheckService>(),
         'RaspService': () => Get.isRegistered<RaspService>(),
+        'RealMoneyGate': () => Get.isRegistered<RealMoneyGate>(),
         'ScreenProtectionService': () =>
             Get.isRegistered<ScreenProtectionService>(),
         'BiometricService': () => Get.isRegistered<BiometricService>(),

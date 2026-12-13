@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-// TODO(sprint-5): delete once the last real screen has replaced it.
+// TODO(sprint-6): delete once the last real screen has replaced it.
 /// Stand-in for a screen that a later sprint builds, so every route in the
 /// page table already resolves and its guards can be exercised.
 class SprintPlaceholderView extends StatelessWidget {

@@ -7,6 +7,7 @@ import 'package:foresight/app/middlewares/screen_protection_middleware.dart';
 import 'package:foresight/app/routes/app_pages.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/translations/en_us.dart';
+import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_binding.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_view.dart';
 import 'package:foresight/modules/activity/activity_binding.dart';
@@ -46,6 +47,8 @@ import 'package:foresight/modules/pro/pro_binding.dart';
 import 'package:foresight/modules/pro/pro_view.dart';
 import 'package:foresight/modules/profile/profile_binding.dart';
 import 'package:foresight/modules/profile/profile_view.dart';
+import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_binding.dart';
+import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_view.dart';
 import 'package:foresight/modules/referral/referral_binding.dart';
 import 'package:foresight/modules/referral/referral_view.dart';
 import 'package:foresight/modules/region_check/region_check_binding.dart';
@@ -107,11 +110,16 @@ final _screens = <String, (Type, Type)>{
   Routes.referral: (ReferralView, ReferralBinding),
   Routes.profile: (ProfileView, ProfileBinding),
   Routes.limits: (LimitsView, LimitsBinding),
+  Routes.realMoney: (EligibilityGateView, EligibilityGateBinding),
 };
 
-// The sprint that replaces each placeholder with the real screen. Every
-// route has its screen now; a later sprint's new route starts here.
-const _sprints = <String, int>{};
+// The sprint that replaces each placeholder with the real screen.
+const _sprints = <String, int>{
+  Routes.realMoneyVerify: 6,
+  Routes.realMoneyDeposit: 6,
+  Routes.realMoneyWithdraw: 6,
+  Routes.realMoneyOrder: 6,
+};
 
 void main() {
   tearDown(Get.reset);
@@ -120,7 +128,7 @@ void main() {
     test('the test reads every constant from the source', () {
       final constants = _routesConstants();
 
-      expect(constants, hasLength(24));
+      expect(constants, hasLength(29));
       expect(constants['home'], Routes.home);
       expect(constants['notFound'], Routes.notFound);
       expect(constants.values.toSet(), hasLength(constants.length));
@@ -220,8 +228,8 @@ void main() {
       }
     });
 
-    test('blocks screenshots on exactly the trade sheet, profile and account '
-        'deletion (build spec section 9)', () {
+    test('blocks screenshots on exactly the trade sheet, profile, account '
+        'deletion and the Phase 2 money screens (build spec section 9)', () {
       final protected = <String>[
         for (final page in AppPages.buildPages())
           for (final middleware in page.middlewares ?? <GetMiddleware>[])
@@ -234,17 +242,34 @@ void main() {
           Routes.tradeSheet,
           Routes.profile,
           Routes.accountDeletion,
+          Routes.realMoneyVerify,
+          Routes.realMoneyDeposit,
+          Routes.realMoneyWithdraw,
+          Routes.realMoneyOrder,
         ]),
       );
     });
 
-    test('registers no Phase 2 route yet', () {
+    test('puts exactly the Phase 2 routes behind the realMoneyTrading flag '
+        'and the eligibility check', () {
+      final flagged = <String>[];
+      final checked = <String>[];
       for (final page in AppPages.buildPages()) {
         for (final middleware in page.middlewares ?? <GetMiddleware>[]) {
-          expect(middleware, isNot(isA<EligibilityMiddleware>()));
-          expect(middleware, isNot(isA<FeatureFlagMiddleware>()));
+          if (middleware is FeatureFlagMiddleware) {
+            expect(
+              middleware.feature,
+              Feature.realMoneyTrading,
+              reason: page.name,
+            );
+            flagged.add(page.name);
+          }
+          if (middleware is EligibilityMiddleware) checked.add(page.name);
         }
       }
+
+      expect(flagged, unorderedEquals(phase2Routes));
+      expect(checked, unorderedEquals(phase2Routes));
     });
 
     test('every route is either a real screen or a placeholder', () {

@@ -311,6 +311,26 @@ const Map<String, String> enUs = {
   'profile.title': 'Profile and settings',
   'push.alert_received': 'One of your alerts just went off.',
   'push.view': 'View',
+  'real_money.blocked':
+      'For your security, real-money actions are blocked on this device.',
+  'real_money.deposit.title': 'Add funds',
+  'real_money.disclaimer':
+      '[TODO: real-money disclosures from Kalshi and counsel]',
+  'real_money.intro':
+      '[TODO: Kalshi TSV details: what trading with real money through '
+      'Kalshi means, and who holds the account]',
+  'real_money.limits': 'Real-money limits',
+  'real_money.not_in_region_title': "Real money isn't available in your region",
+  'real_money.off_title': "Real money isn't available right now",
+  'real_money.order.title': 'Real-money order',
+  'real_money.practice_body': 'You can keep forecasting with practice points.',
+  'real_money.support': 'Support',
+  'real_money.support_note':
+      '[TODO: support resources from counsel, e.g. 1-800-GAMBLER for US '
+      'users]',
+  'real_money.title': 'Real money',
+  'real_money.verify.title': 'Verify identity',
+  'real_money.withdraw.title': 'Withdraw',
   'referral.alone': 'Invite friends to compare forecasts.',
   'referral.code_invalid': 'Codes are 6 to 12 letters and numbers.',
   'referral.copied': 'Code copied.',
