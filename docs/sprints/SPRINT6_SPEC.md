@@ -128,11 +128,13 @@ None: Phase 2 events wait for Phase 2.
   for the integration docs on adding funds.
 - **S6-3** Kalshi and counsel: who enforces the allowed US states, location checks, the minimum
   age and responsible-trading limits (deposit limit, cool-off, self-exclusion); and whether the
-  gate needs device location (a new package, the owner's OK). Partly answered on 2026-12-10:
-  restricted jurisdictions are in Kalshi's member agreement (kalshi.com/regulatory/agreement),
-  and Kalshi's KYC generally blocks those users at sign-up; we still block India ourselves. The
+  gate needs device location (a new package, the owner's OK). Partly answered: Kalshi
+  (2026-12-10) points to its member agreement, which bars trading for anyone domiciled in or
+  located in 55 countries, India among them, and sets the minimum age as the age of majority in
+  the user's state (copy and key terms in `docs/Foresight_Project_Context.md` §8). Kalshi's KYC
+  generally blocks restricted users at sign-up, and we still block India ourselves. The
   2026-12-13 reply asks who checks location at sign-up and when trading. Not asked yet: the
-  minimum age and the limits.
+  limits.
 - **S6-4** Kalshi and counsel: the disclosures required on real-money screens, and the support
   resources to list.
 - **S6-5** The owner: our user fee (the TSV agreement allows one, with no cap), and whether
