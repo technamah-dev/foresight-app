@@ -47,8 +47,14 @@ import 'package:foresight/modules/pro/pro_binding.dart';
 import 'package:foresight/modules/pro/pro_view.dart';
 import 'package:foresight/modules/profile/profile_binding.dart';
 import 'package:foresight/modules/profile/profile_view.dart';
+import 'package:foresight/modules/real_money/deposit/deposit_binding.dart';
+import 'package:foresight/modules/real_money/deposit/deposit_view.dart';
 import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_binding.dart';
 import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_view.dart';
+import 'package:foresight/modules/real_money/kyc/kyc_binding.dart';
+import 'package:foresight/modules/real_money/kyc/kyc_view.dart';
+import 'package:foresight/modules/real_money/withdraw/withdraw_binding.dart';
+import 'package:foresight/modules/real_money/withdraw/withdraw_view.dart';
 import 'package:foresight/modules/referral/referral_binding.dart';
 import 'package:foresight/modules/referral/referral_view.dart';
 import 'package:foresight/modules/region_check/region_check_binding.dart';
@@ -111,15 +117,13 @@ final _screens = <String, (Type, Type)>{
   Routes.profile: (ProfileView, ProfileBinding),
   Routes.limits: (LimitsView, LimitsBinding),
   Routes.realMoney: (EligibilityGateView, EligibilityGateBinding),
+  Routes.realMoneyVerify: (KycView, KycBinding),
+  Routes.realMoneyDeposit: (DepositView, DepositBinding),
+  Routes.realMoneyWithdraw: (WithdrawView, WithdrawBinding),
 };
 
 // The sprint that replaces each placeholder with the real screen.
-const _sprints = <String, int>{
-  Routes.realMoneyVerify: 6,
-  Routes.realMoneyDeposit: 6,
-  Routes.realMoneyWithdraw: 6,
-  Routes.realMoneyOrder: 6,
-};
+const _sprints = <String, int>{Routes.realMoneyOrder: 6};
 
 void main() {
   tearDown(Get.reset);

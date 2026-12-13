@@ -7,7 +7,8 @@ import 'package:foresight/data/repositories/impl/kalshi_tsv_real_money_repositor
 import 'package:foresight/data/repositories/real_money_repository.dart';
 
 void main() {
-  test('the Phase 2 stub fails every call and sends nothing', () async {
+  test('the Phase 2 stub fails every call and sends nothing, so the screen '
+      "says real-money trading isn't available yet", () async {
     const RealMoneyRepository stub = KalshiTsvRealMoneyRepository();
 
     final results = <Result<void>>[
@@ -30,7 +31,11 @@ void main() {
         isA<Err<void>>().having(
           (e) => e.failure,
           'failure',
-          isA<UnknownFailure>(),
+          isA<UnknownFailure>().having(
+            (f) => f.messageKey,
+            'messageKey',
+            'real_money.not_available',
+          ),
         ),
       );
     }

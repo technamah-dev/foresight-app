@@ -11,21 +11,23 @@ import 'package:foresight/data/repositories/real_money_repository.dart';
 final class KalshiTsvRealMoneyRepository implements RealMoneyRepository {
   const KalshiTsvRealMoneyRepository();
 
-  @override
-  Future<Result<void>> startVerification() async =>
-      const Err<void>(UnknownFailure());
+  /// So every real-money screen says real-money trading isn't available yet.
+  static const _unavailable = Err<void>(
+    UnknownFailure(messageKey: 'real_money.not_available'),
+  );
 
   @override
-  Future<Result<void>> startDeposit() async =>
-      const Err<void>(UnknownFailure());
+  Future<Result<void>> startVerification() async => _unavailable;
 
   @override
-  Future<Result<void>> startWithdrawal() async =>
-      const Err<void>(UnknownFailure());
+  Future<Result<void>> startDeposit() async => _unavailable;
+
+  @override
+  Future<Result<void>> startWithdrawal() async => _unavailable;
 
   @override
   Future<Result<void>> placeOrder(
     RealMoneyOrder order, {
     required String idempotencyKey,
-  }) async => const Err<void>(UnknownFailure());
+  }) async => _unavailable;
 }

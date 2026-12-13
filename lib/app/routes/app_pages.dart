@@ -45,8 +45,14 @@ import 'package:foresight/modules/pro/pro_binding.dart';
 import 'package:foresight/modules/pro/pro_view.dart';
 import 'package:foresight/modules/profile/profile_binding.dart';
 import 'package:foresight/modules/profile/profile_view.dart';
+import 'package:foresight/modules/real_money/deposit/deposit_binding.dart';
+import 'package:foresight/modules/real_money/deposit/deposit_view.dart';
 import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_binding.dart';
 import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_view.dart';
+import 'package:foresight/modules/real_money/kyc/kyc_binding.dart';
+import 'package:foresight/modules/real_money/kyc/kyc_view.dart';
+import 'package:foresight/modules/real_money/withdraw/withdraw_binding.dart';
+import 'package:foresight/modules/real_money/withdraw/withdraw_view.dart';
 import 'package:foresight/modules/referral/referral_binding.dart';
 import 'package:foresight/modules/referral/referral_view.dart';
 import 'package:foresight/modules/region_check/region_check_binding.dart';
@@ -213,26 +219,20 @@ abstract final class AppPages {
     ),
     GetPage<dynamic>(
       name: Routes.realMoneyVerify,
-      page: () => const SprintPlaceholderView(
-        titleKey: 'real_money.verify.title',
-        sprint: 6,
-      ),
+      page: () => const KycView(),
+      binding: KycBinding(),
       middlewares: _noScreenshots(_realMoney()),
     ),
     GetPage<dynamic>(
       name: Routes.realMoneyDeposit,
-      page: () => const SprintPlaceholderView(
-        titleKey: 'real_money.deposit.title',
-        sprint: 6,
-      ),
+      page: () => const DepositView(),
+      binding: DepositBinding(),
       middlewares: _noScreenshots(_realMoney()),
     ),
     GetPage<dynamic>(
       name: Routes.realMoneyWithdraw,
-      page: () => const SprintPlaceholderView(
-        titleKey: 'real_money.withdraw.title',
-        sprint: 6,
-      ),
+      page: () => const WithdrawView(),
+      binding: WithdrawBinding(),
       middlewares: _noScreenshots(_realMoney()),
     ),
     GetPage<dynamic>(

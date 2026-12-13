@@ -313,6 +313,10 @@ const Map<String, String> enUs = {
   'push.view': 'View',
   'real_money.blocked':
       'For your security, real-money actions are blocked on this device.',
+  'real_money.deposit.body':
+      '[TODO: how deposits work through Kalshi: methods, limits and timing '
+      '(S6-2)]',
+  'real_money.deposit.limit': 'Deposit limit',
   'real_money.deposit.title': 'Add funds',
   'real_money.disclaimer':
       '[TODO: real-money disclosures from Kalshi and counsel]',
@@ -320,6 +324,7 @@ const Map<String, String> enUs = {
       '[TODO: Kalshi TSV details: what trading with real money through '
       'Kalshi means, and who holds the account]',
   'real_money.limits': 'Real-money limits',
+  'real_money.not_available': "Real-money trading isn't available yet.",
   'real_money.not_in_region_title': "Real money isn't available in your region",
   'real_money.off_title': "Real money isn't available right now",
   'real_money.order.title': 'Real-money order',
@@ -329,7 +334,13 @@ const Map<String, String> enUs = {
       '[TODO: support resources from counsel, e.g. 1-800-GAMBLER for US '
       'users]',
   'real_money.title': 'Real money',
+  'real_money.verify.body':
+      '[TODO: what Kalshi needs to verify your identity (S6-1)]',
+  'real_money.verify.start': 'Start verification',
   'real_money.verify.title': 'Verify identity',
+  'real_money.withdraw.body':
+      '[TODO: how withdrawals work through Kalshi: methods, limits and '
+      'timing (S6-2)]',
   'real_money.withdraw.title': 'Withdraw',
   'referral.alone': 'Invite friends to compare forecasts.',
   'referral.code_invalid': 'Codes are 6 to 12 letters and numbers.',
