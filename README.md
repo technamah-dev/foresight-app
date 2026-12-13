@@ -66,6 +66,11 @@ flutter build apk --flavor staging -t lib/main_staging.dart \
   --dart-define=REVENUECAT_ANDROID_KEY=<the staging app's key from RevenueCat>
 ```
 
+Release app bundles come from `tool/build_release.sh [staging|prod]`: the Dart code is obfuscated,
+its debug symbols go to `build/symbols/<flavour>` (not in git; keep them to read crash stack
+traces), and R8 shrinks the Android code and resources. Until the owner's Play upload key arrives,
+release builds are signed with the debug key.
+
 There is deliberately no `lib/main.dart` and no `default-flavor` in `pubspec.yaml`. A command
 without `-t` or without `--flavor` fails instead of building the wrong configuration. If the two
 disagree (for example `--flavor prod -t lib/main_dev.dart`), the app throws at startup.

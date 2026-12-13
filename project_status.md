@@ -371,7 +371,7 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 ### I. Sprint 7 tasks (hardening and store prep; spec `docs/sprints/SPRINT7_SPEC.md`)
 
 - [x] **I0.** Branch `sprint-7-hardening` from `sprint-6-phase2-shells`, the spec and this list.
-- [ ] **I1.** Release builds: R8 and resource shrinking in release, `tool/build_release.sh` with `--obfuscate --split-debug-info=build/symbols`, symbols kept out of git. No signing (S7-2).
+- [x] **I1.** Release builds: R8 and resource shrinking in release, `tool/build_release.sh` with `--obfuscate --split-debug-info=build/symbols`, symbols kept out of git. No signing (S7-2). Done: `tool/build_release.sh staging` built an obfuscated app bundle with symbols for arm, arm64 and x64 in `build/symbols/staging` (ignored by git); release builds stay on the debug key until the owner's upload key (S7-2); the README says how.
 - [ ] **I2.** Security review against build prompt section 9: `docs/security/MASVS_REVIEW.md`, and fix what is missing. Pinning on Cloud Run waits for S7-3.
 - [ ] **I3.** Accessibility audit: tap target, labelled tap target and contrast guideline tests on the main screens; fix what fails.
 - [ ] **I4.** Performance pass: lazy lists, the chart's repaint boundary, no polling in the background.
