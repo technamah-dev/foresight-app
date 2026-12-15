@@ -5,6 +5,8 @@ import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
+import 'package:foresight/data/models/app_config.dart';
+import 'package:foresight/data/repositories/config_repository.dart';
 import 'package:foresight/domain/onboarding_flow.dart';
 import 'package:get/get.dart';
 
@@ -13,11 +15,13 @@ import 'package:get/get.dart';
 /// first real screen.
 class LaunchViewModel extends GetxController {
   LaunchViewModel({
+    required this._config,
     required this._session,
     required this._flow,
     required this._navigation,
   });
 
+  final ConfigRepository _config;
   final SessionManager _session;
   final OnboardingFlow _flow;
   final NavigationService _navigation;
@@ -40,6 +44,13 @@ class LaunchViewModel extends GetxController {
 
   Future<void> start() async {
     state.value = const ViewLoading<void>();
+    // Check before Welcome as well as on a restored session. A failed
+    // fetch preserves offline behaviour. A known block stays above all routes.
+    final config = await _config.load(refresh: true);
+    if (isClosed ||
+        (config is Ok<AppConfig> && config.value.requiresUpdate())) {
+      return;
+    }
     // Navigation is not awaited: the future of offAllNamed completes only
     // when the new route is popped.
     if (!_session.isAuthenticated) {

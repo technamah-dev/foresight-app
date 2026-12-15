@@ -18,20 +18,80 @@ class AppLockView extends GetView<AppLockViewModel> {
       fit: StackFit.expand,
       children: [
         Obx(() {
-          final locked = controller.isLocked.value;
-          return IgnorePointer(
-            ignoring: locked,
-            child: ExcludeSemantics(excluding: locked, child: child),
+          final blocked =
+              controller.isLocked.value ||
+              controller.updateRequired.value ||
+              controller.showWarning.value;
+          return ExcludeFocus(
+            excluding: blocked,
+            child: IgnorePointer(
+              ignoring: blocked,
+              child: ExcludeSemantics(excluding: blocked, child: child),
+            ),
           );
         }),
-        Obx(
-          () => controller.isLocked.value
-              ? const Positioned.fill(child: _LockScreen())
-              : const SizedBox.shrink(),
-        ),
+        Obx(() {
+          if (controller.updateRequired.value) {
+            return const Positioned.fill(
+              child: _SecurityNotice('app.update_required'),
+            );
+          }
+          if (controller.isLocked.value) {
+            return const Positioned.fill(child: _LockScreen());
+          }
+          if (controller.showWarning.value) {
+            return Positioned.fill(
+              child: _SecurityNotice(
+                'app.device_warning',
+                onContinue: controller.dismissWarning,
+              ),
+            );
+          }
+          return const SizedBox.shrink();
+        }),
       ],
     );
   }
+}
+
+class _SecurityNotice extends StatelessWidget {
+  const _SecurityNotice(this.message, {this.onContinue});
+
+  final String message;
+  final VoidCallback? onContinue;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    child: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.security, size: 48),
+              const SizedBox(height: AppSpacing.s16),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  message.tr,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              if (onContinue != null) ...[
+                const SizedBox(height: AppSpacing.s24),
+                FilledButton(
+                  onPressed: onContinue,
+                  child: Text('common.continue'.tr),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _LockScreen extends GetView<AppLockViewModel> {

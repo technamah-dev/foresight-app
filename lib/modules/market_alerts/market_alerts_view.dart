@@ -131,6 +131,9 @@ class _CustomForm extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: TextField(
+          autocorrect: false,
+          enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
           controller: controller.price,
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.done,

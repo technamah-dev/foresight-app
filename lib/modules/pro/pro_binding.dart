@@ -1,3 +1,4 @@
+import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
@@ -23,6 +24,7 @@ class ProBinding extends Bindings {
         source: source,
         account: Get.find<AccountRepository>(),
         config: Get.find<ConfigRepository>(),
+        rasp: Get.find<RaspService>(),
         purchases: Get.find<PurchasesService>(),
         session: Get.find<SessionManager>(),
         navigation: Get.find<NavigationService>(),

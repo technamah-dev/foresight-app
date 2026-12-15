@@ -334,6 +334,25 @@ void main() {
       },
     };
 
+    test('minimum app version uses numeric major, minor and patch', () {
+      final config = AppConfig.fromJson(json()..['minAppVersion'] = '1.10.2');
+      for (final older in ['0.99.9', '1.9.9', '1.10.1', '1.10', '', null]) {
+        expect(config.requiresUpdate(installed: older), isTrue);
+      }
+      for (final newer in ['1.10.2', '1.10.3', '1.11.0', '2.0.0']) {
+        expect(config.requiresUpdate(installed: newer), isFalse);
+      }
+      expect(
+        AppConfig.fromJson(json()..remove('minAppVersion')).requiresUpdate(),
+        isFalse,
+      );
+      expect(
+        AppConfig.fromJson(json()..['minAppVersion'] = 'invalid')
+            .requiresUpdate(),
+        isTrue,
+      );
+    });
+
     test('reads the flags and the legal texts', () {
       final config = AppConfig.fromJson(json());
 

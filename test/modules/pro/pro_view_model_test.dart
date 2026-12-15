@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/core/errors/app_failure.dart';
+import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/utils/result.dart';
@@ -16,6 +17,7 @@ import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_purchases_service.dart';
+import '../../helpers/fake_rasp_service.dart';
 import '../../helpers/fake_session_manager.dart';
 import '../../helpers/recording_analytics_service.dart';
 
@@ -36,6 +38,7 @@ FakeConfigRepository proConfig() => FakeConfigRepository(
 );
 
 void main() {
+  late FakeRaspService rasp;
   late PaywallAccounts account;
   late FakeConfigRepository config;
   late FakePurchasesService purchases;
@@ -49,6 +52,7 @@ void main() {
   late List<Result<Account>> reads;
 
   setUp(() {
+    rasp = FakeRaspService();
     account = PaywallAccounts();
     reads = <Result<Account>>[];
     when(() => account.me())
@@ -67,12 +71,14 @@ void main() {
   });
 
   tearDown(() => session.close());
+  tearDown(() => rasp.close());
 
   ProViewModel make({PaywallSource? source = PaywallSource.profile}) =>
       ProViewModel(
         source: source,
         account: account,
         config: config,
+        rasp: rasp,
         purchases: purchases,
         session: session,
         navigation: navigation,
@@ -93,6 +99,28 @@ void main() {
     ViewData(data: final ProOffer offer) => offer,
     final other => throw StateError('$other'),
   };
+
+  test('a known compromise blocks the store before identification', () async {
+    rasp.emit(SecuritySignal.hooks);
+    final vm = await ready();
+    expect(vm.state.value, isA<ViewFailure<Paywall>>());
+    expect(purchases.calls, isEmpty);
+  });
+
+  test(
+    'a new threat blocks even a tap before the stream delivers it',
+    () async {
+      final vm = await ready();
+      rasp.emit(SecuritySignal.appIntegrity);
+      await vm.subscribe();
+      await vm.restore();
+      await pumpEventQueue();
+      expect(vm.selected.value, isNull);
+      expect(vm.state.value, isA<ViewFailure<Paywall>>());
+      expect(purchases.calls, ['identify usr_sample_1', 'packages']);
+      vm.onClose();
+    },
+  );
 
   test('the offer: the /config products, store prices and terms', () async {
     purchases.offer = <ProPackage>[

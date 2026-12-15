@@ -30,6 +30,11 @@ void main() {
       );
   });
 
+  test('alert identifiers stay out of requests and responses', () async {
+    await dio.delete<Object?>('/alerts/private-id');
+    expect(logger.lines.join(), isNot(contains('private-id')));
+  });
+
   test('a request and its response', () async {
     await dio.get<Object?>(
       '/markets',
@@ -44,7 +49,7 @@ void main() {
     );
 
     final request =
-        '→ GET /markets?${<String>['category=economy', 'q=$_mask', 'cursor=page_2', 'status=open', 'range=1d', 'email=$_mask'].join('&')}';
+        '→ GET /markets?${<String>['category=economy', 'q=$_mask', 'cursor=$_mask', 'status=open', 'range=1d', 'email=$_mask'].join('&')}';
     expect(logger.messagesAt(LogLevel.debug), <String>[
       request,
       '← 200 GET /markets 123ms',
@@ -58,7 +63,7 @@ void main() {
     await dio.post<Object?>('/practice/orders?cursor=abc&ticker=SAMPLE-X');
 
     expect(logger.messagesAt(LogLevel.debug), <String>[
-      '→ POST /practice/orders?cursor=abc&ticker=$_mask',
+      '→ POST /practice/orders?cursor=$_mask&ticker=$_mask',
       '← 200 POST /practice/orders 123ms',
     ]);
   });
@@ -194,12 +199,11 @@ void main() {
     expect(logger.messagesAt(LogLevel.debug), <String>['← 204 GET /me 0ms']);
   });
 
-  test('only category, status, range and cursor are shown', () {
+  test('only category, status and range are shown', () {
     expect(RedactingLogInterceptor.visibleQueryKeys, <String>{
       'category',
       'status',
       'range',
-      'cursor',
     });
   });
 }

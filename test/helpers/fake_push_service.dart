@@ -16,6 +16,14 @@ class FakePushService implements PushService {
   bool grantOnRequest;
   String? currentToken;
   int requests = 0;
+  int unregistrations = 0;
+  Completer<void>? unregisterGate;
+
+  @override
+  Future<void> unregister() async {
+    unregistrations++;
+    await unregisterGate?.future;
+  }
 
   final StreamController<String> refreshes =
       StreamController<String>.broadcast();

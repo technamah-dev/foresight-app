@@ -76,6 +76,7 @@ class _Invite extends StatelessWidget {
           maxLength: ReferralCode.maxLength,
           autocorrect: false,
           enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
           textCapitalization: TextCapitalization.characters,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => unawaited(controller.redeem()),

@@ -45,6 +45,9 @@ final class SecureSessionService implements SessionManager {
   int _generation = 0;
 
   @override
+  int get sessionGeneration => _generation;
+
+  @override
   bool get isAuthenticated => _refreshToken != null;
 
   @override
@@ -136,8 +139,8 @@ final class SecureSessionService implements SessionManager {
         _logger.warning('logout call failed: ${error.runtimeType}');
       }
     }
-    // TODO(sprint-5): unregister the push token.
-    // TODO(sprint-3): wipe the offline cache.
+    // DeviceRegistration and the in-memory caches observe signedOut
+    // and expired, including sign-out after account deletion.
     await _storage.wipe();
     // Whatever raced the logout call is ended too.
     _endSession();

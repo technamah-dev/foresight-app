@@ -83,6 +83,7 @@ class SignUpView extends GetView<SignUpViewModel> {
                       autofillHints: const <String>[AutofillHints.email],
                       autocorrect: false,
                       enableSuggestions: false,
+                      enableIMEPersonalizedLearning: false,
                       decoration: InputDecoration(
                         labelText: 'sign_up.email_address'.tr,
                         errorText: errorKey?.tr,
@@ -151,6 +152,7 @@ class _PhoneFields extends StatelessWidget {
           ],
           autocorrect: false,
           enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
           inputFormatters: <TextInputFormatter>[
             FilteringTextInputFormatter.allow(RegExp(r'[+\d]')),
             LengthLimitingTextInputFormatter(4),
@@ -169,6 +171,7 @@ class _PhoneFields extends StatelessWidget {
           autofillHints: const <String>[AutofillHints.telephoneNumberNational],
           autocorrect: false,
           enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
           inputFormatters: <TextInputFormatter>[
             FilteringTextInputFormatter.allow(RegExp(r'[\d ()-]')),
             LengthLimitingTextInputFormatter(20),

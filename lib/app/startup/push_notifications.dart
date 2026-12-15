@@ -30,14 +30,21 @@ final class DeviceRegistration {
 
   /// The token this session already sent; a new session sends it again.
   String? _sent;
+  int _generation = 0;
+  Future<void>? _unregistering;
 
   /// Starts listening, and registers a restored session. A second call does
   /// nothing more.
   void start() {
     if (_events != null) return;
     _events = _session.events.listen((event) {
+      _generation++;
       _sent = null;
-      if (event == SessionEvent.signedIn) unawaited(register());
+      if (event == SessionEvent.signedIn) {
+        unawaited(register());
+      } else {
+        _unregistering = _push.unregister();
+      }
     });
     _tokens = _push.tokenRefreshes.listen((_) => unawaited(register()));
     if (_session.isAuthenticated) unawaited(register());
@@ -45,18 +52,31 @@ final class DeviceRegistration {
 
   /// Sends the token when signed in and allowed. Never throws.
   Future<void> register() async {
-    if (!_session.isAuthenticated || !await _push.hasPermission()) return;
+    final generation = _generation;
+    bool stale() => generation != _generation || !_session.isAuthenticated;
+    if (stale()) return;
+    // Never register the previous user's token during a fast account switch.
+    await _unregistering;
+    if (stale() || !await _push.hasPermission()) return;
+    if (stale()) return;
     final token = await _push.token();
-    if (token == null || !PushToken.isValid(token) || token == _sent) return;
+    if (stale() ||
+        token == null ||
+        !PushToken.isValid(token) ||
+        token == _sent) {
+      return;
+    }
     final result = await _alerts.registerDevice(
       token: token,
       platform: _platform,
     );
     // A failure is tried again at the next sign-in or token change.
-    if (result is Ok<void> && _session.isAuthenticated) _sent = token;
+    if (result is Ok<void> && !stale()) _sent = token;
   }
 
   void dispose() {
+    _generation++;
+    _sent = null;
     unawaited(_events?.cancel());
     unawaited(_tokens?.cancel());
     _events = null;

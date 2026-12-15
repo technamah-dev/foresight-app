@@ -110,16 +110,19 @@ void main() {
     logger = RecordingLogger();
   });
 
-  WebSocketRealtimeService build({Backoff? backoff}) =>
-      WebSocketRealtimeService(
-        url: _url,
-        connect: server.connect,
-        tokens: session,
-        sessionEvents: session.events,
-        appCheck: appCheck,
-        logger: logger,
-        backoff: backoff ?? Backoff(random: _Zero()),
-      );
+  WebSocketRealtimeService build({
+    Backoff? backoff,
+    bool requireAppCheck = false,
+  }) => WebSocketRealtimeService(
+    url: _url,
+    connect: server.connect,
+    tokens: session,
+    sessionEvents: session.events,
+    appCheck: appCheck,
+    requireAppCheck: requireAppCheck,
+    logger: logger,
+    backoff: backoff ?? Backoff(random: _Zero()),
+  );
 
   /// A service with 'A' wanted and its socket answering.
   ({WebSocketRealtimeService service, _FakeSocket socket}) live(
@@ -187,6 +190,17 @@ void main() {
       });
       expect(logger.lines.join('\n'), isNot(contains('access-1')));
       expect(logger.lines.join('\n'), isNot(contains('app-check-token')));
+    });
+  });
+
+  test('release policy skips the upgrade without attestation', () {
+    fakeAsync((async) {
+      appCheck.token = null;
+      final service = build(requireAppCheck: true);
+      service.ticker('A').listen(null);
+      async.flushMicrotasks();
+      expect(server.attempts, isEmpty);
+      unawaited(service.dispose());
     });
   });
 

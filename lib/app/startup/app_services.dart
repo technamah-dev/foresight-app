@@ -95,7 +95,10 @@ final class DefaultAppStartup implements AppStartup {
 
     // The same two interceptors end both chains, so token refresh and logout
     // are logged and mocked like every other call.
-    final pinner = CertificatePinner(env.pinning);
+    final pinner = CertificatePinner(
+      env.pinning,
+      allowedOrigin: env.apiBaseUrl,
+    );
     // Dev only: a mock purchase turns Pro on in the mock API's /me.
     final mockAccount = env.useMockData ? MockAccountState() : null;
     final factory = DioFactory(
@@ -155,6 +158,10 @@ final class DefaultAppStartup implements AppStartup {
             logger: logger,
           )..start());
 
+    final purchases = _purchases(env, mockAccount, logger);
+    if (purchases is RevenueCatPurchasesService) {
+      session.events.listen((_) => purchases.clearSession());
+    }
     return AppServices(
       logger: logger,
       storage: storage,
@@ -169,7 +176,7 @@ final class DefaultAppStartup implements AppStartup {
       push: firebaseReady && !env.useMockData
           ? FirebasePushService(logger: logger)
           : const UnavailablePushService(),
-      purchases: _purchases(env, mockAccount, logger),
+      purchases: purchases,
     );
   }
 

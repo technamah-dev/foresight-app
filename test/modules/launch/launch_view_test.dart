@@ -13,6 +13,7 @@ import 'package:foresight/modules/launch/launch_view_model.dart';
 import 'package:get/get.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_session_manager.dart';
 import '../../helpers/screen_harness.dart';
@@ -35,6 +36,7 @@ void main() {
   // After the stubs: onReady asks the server on the first frame.
   void register() => Get.put<LaunchViewModel>(
     LaunchViewModel(
+      config: FakeConfigRepository(),
       session: session,
       flow: OnboardingFlow(
         eligibility: eligibility,

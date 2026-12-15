@@ -98,6 +98,17 @@ void main() {
   Future<ProPackage> offered(ProPlan plan) async =>
       (await purchases.packages()).firstWhere((p) => p.plan == plan);
 
+  test('ending a session drops the account and the last offer', () async {
+    await purchases.identify(_first);
+    final monthly = await offered(ProPlan.monthly);
+    purchases.clearSession();
+    expect(await purchases.restore(), PurchaseOutcome.failed);
+    expect(await purchases.packages(), isEmpty);
+    await purchases.identify(_second);
+    expect(await purchases.buy(monthly), PurchaseOutcome.failed);
+    expect(store.calls.last, 'logIn $_second');
+  });
+
   test('before identify, nothing is on offer and nothing is bought', () async {
     expect(await purchases.packages(), isEmpty);
     expect(
@@ -224,7 +235,11 @@ void main() {
     expect(await purchases.buy(monthly), PurchaseOutcome.failed);
     expect(await purchases.restore(), PurchaseOutcome.failed);
     await purchases.identify(_second);
-    expect(await purchases.buy(monthly), PurchaseOutcome.completed);
+    expect(await purchases.buy(monthly), PurchaseOutcome.failed);
+    expect(
+      await purchases.buy(await offered(ProPlan.monthly)),
+      PurchaseOutcome.completed,
+    );
     expect(store.calls.where((c) => !c.startsWith('offerings')), <String>[
       'configure $_key $_first',
       'logIn $_second',

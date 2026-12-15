@@ -241,6 +241,7 @@ class _AmountFieldState extends State<_AmountField> {
     ],
     autocorrect: false,
     enableSuggestions: false,
+    enableIMEPersonalizedLearning: false,
     decoration: InputDecoration(
       labelText: 'trade_sheet.amount'.tr,
       suffixText: 'trade_sheet.amount_unit'.tr,

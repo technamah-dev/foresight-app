@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:foresight/core/errors/app_failure.dart';
+import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
@@ -40,6 +42,7 @@ class ProViewModel extends GetxController {
     required this._account,
     required this._config,
     required this._purchases,
+    required this._rasp,
     required this._session,
     required this._navigation,
     required this._dialog,
@@ -52,6 +55,17 @@ class ProViewModel extends GetxController {
   final AccountRepository _account;
   final ConfigRepository _config;
   final PurchasesService _purchases;
+  final RaspService _rasp;
+  StreamSubscription<SecuritySignal>? _signals;
+
+  bool _blocked() {
+    if (!_rasp.isCompromised) return false;
+    _generation++;
+    selected.value = null;
+    state.value = const ViewFailure<Paywall>(IntegrityFailure());
+    return true;
+  }
+
   final SessionManager _session;
   final NavigationService _navigation;
   final DialogService _dialog;
@@ -89,6 +103,7 @@ class ProViewModel extends GetxController {
   void onReady() {
     super.onReady();
     if (_closed) return;
+    _signals = _rasp.signals.listen((_) => _blocked());
     if (source case final source?) {
       _analytics.track(PaywallViewed(source: source.wire));
     }
@@ -98,10 +113,13 @@ class ProViewModel extends GetxController {
   @override
   void onClose() {
     _closed = true;
+    unawaited(_signals?.cancel());
     super.onClose();
   }
 
   Future<void> load() async {
+    if (_closed || _blocked()) return;
+    selected.value = null;
     final generation = ++_generation;
     bool stale() => _closed || generation != _generation;
     state.value = const ViewLoading<Paywall>();
@@ -131,7 +149,9 @@ class ProViewModel extends GetxController {
         if (!stale()) state.value = ViewFailure<Paywall>(failure);
         return;
     }
+    if (stale() || _blocked() || !_session.isAuthenticated) return;
     await _purchases.identify(account.id);
+    if (stale() || _blocked() || !_session.isAuthenticated) return;
     final packages = <ProPackage>[
       for (final package in await _purchases.packages())
         if (products.contains(package.productId)) package,
@@ -152,7 +172,13 @@ class ProViewModel extends GetxController {
   /// Buys the selected package. A cancelled purchase changes nothing.
   Future<void> subscribe() async {
     final package = selected.value;
-    if (_closed || package == null || busy.value) return;
+    if (_closed ||
+        package == null ||
+        busy.value ||
+        _blocked() ||
+        !_session.isAuthenticated) {
+      return;
+    }
     busy.value = true;
     final outcome = await _purchases.buy(package);
     if (_closed) return;
@@ -169,7 +195,9 @@ class ProViewModel extends GetxController {
   }
 
   Future<void> restore() async {
-    if (_closed || busy.value) return;
+    if (_closed || busy.value || _blocked() || !_session.isAuthenticated) {
+      return;
+    }
     busy.value = true;
     final outcome = await _purchases.restore();
     if (_closed) return;

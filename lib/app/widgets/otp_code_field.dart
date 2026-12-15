@@ -37,6 +37,8 @@ class OtpCodeField extends StatelessWidget {
       autofillHints: const <String>[AutofillHints.oneTimeCode],
       autocorrect: false,
       enableSuggestions: false,
+      enableInteractiveSelection: false,
+      enableIMEPersonalizedLearning: false,
       inputFormatters: <TextInputFormatter>[
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(length),

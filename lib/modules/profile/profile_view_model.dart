@@ -79,7 +79,7 @@ class ProfileViewModel extends GetxController {
   Future<void> _readAppLock() async {
     final available = await _biometrics.isAvailable();
     if (_closed) return;
-    appLockAvailable.value = available;
+    appLockAvailable.value = available ?? false;
     appLockOn.value = _appLock.isEnabled;
   }
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart'
-    show AppLifecycleListener, AppLifecycleState;
+    show AppLifecycleState, WidgetsBinding, WidgetsBindingObserver;
 import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/security/boot_clock.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
@@ -39,7 +39,9 @@ abstract interface class AppLockService {
   void handleLifecycle(AppLifecycleState state);
 }
 
-final class DefaultAppLockService implements AppLockService {
+final class DefaultAppLockService
+    with WidgetsBindingObserver
+    implements AppLockService {
   DefaultAppLockService({
     required this._session,
     required this._biometrics,
@@ -71,7 +73,7 @@ final class DefaultAppLockService implements AppLockService {
   Duration _timeout;
   ({DateTime wall, Duration? boot})? _backgroundedAt;
   StreamSubscription<SessionEvent>? _sessionEvents;
-  AppLifecycleListener? _lifecycle;
+  bool _observing = false;
   Future<BiometricResult>? _unlocking;
 
   @override
@@ -93,16 +95,27 @@ final class DefaultAppLockService implements AppLockService {
     unawaited(_sessionEvents?.cancel());
     _sessionEvents = _session.events.listen((event) {
       if (event == SessionEvent.signedOut || event == SessionEvent.expired) {
+        _enabled = true;
+        _timeout = _defaultTimeout;
         _backgroundedAt = null;
         isLocked.value = false;
       }
     });
-    if (_listenToLifecycle) {
-      _lifecycle?.dispose();
-      _lifecycle = AppLifecycleListener(onStateChange: handleLifecycle);
+    if (_listenToLifecycle && !_observing) {
+      // Startup registers before the navigator so Back cannot pop a route
+      // hidden beneath the lock.
+      WidgetsBinding.instance.addObserver(this);
+      _observing = true;
     }
     if (await _canLock()) isLocked.value = true;
   }
+
+  @override
+  Future<bool> didPopRoute() async => isLocked.value;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) =>
+      handleLifecycle(state);
 
   @override
   void handleLifecycle(AppLifecycleState state) {
@@ -149,19 +162,25 @@ final class DefaultAppLockService implements AppLockService {
 
   /// Cancels the lifecycle listener and the session subscription.
   void dispose() {
-    _lifecycle?.dispose();
-    _lifecycle = null;
+    if (_observing) {
+      WidgetsBinding.instance.removeObserver(this);
+      _observing = false;
+    }
     unawaited(_sessionEvents?.cancel());
     _sessionEvents = null;
   }
 
   Future<BiometricResult> _prompt() async {
+    final generation = _session.sessionGeneration;
     BiometricResult result;
     try {
       result = await _biometrics.authenticate(BiometricReason.unlockApp);
     } on Object catch (error) {
       _logger.warning('app unlock failed: ${error.runtimeType}');
       result = BiometricResult.failed;
+    }
+    if (generation != _session.sessionGeneration) {
+      return BiometricResult.cancelled;
     }
     if (result == BiometricResult.success ||
         result == BiometricResult.unavailable) {
@@ -203,9 +222,9 @@ final class DefaultAppLockService implements AppLockService {
 
   Future<bool> _isAvailable() async {
     try {
-      return await _biometrics.isAvailable();
+      return await _biometrics.isAvailable() ?? true;
     } on Object {
-      return false;
+      return true;
     }
   }
 

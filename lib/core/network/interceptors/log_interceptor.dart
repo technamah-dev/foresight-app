@@ -21,7 +21,6 @@ final class RedactingLogInterceptor extends Interceptor {
     'category',
     'status',
     'range',
-    'cursor',
   };
 
   static const _startedAt = 'foresight.log_started_at';
@@ -66,7 +65,9 @@ final class RedactingLogInterceptor extends Interceptor {
   static String _path(RequestOptions options) {
     final path = options.path;
     final queryStart = path.indexOf('?');
-    return queryStart < 0 ? path : path.substring(0, queryStart);
+    final bare = queryStart < 0 ? path : path.substring(0, queryStart);
+    if (bare.startsWith('/alerts/')) return '/alerts/${Redactor.mask}';
+    return bare;
   }
 
   static String _pathWithQuery(RequestOptions options) {

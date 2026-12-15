@@ -22,6 +22,14 @@ final class _Gateway implements MessagingGateway {
   Exception? failure;
   Exception? streamFailure;
   int requests = 0;
+  int unregistrations = 0;
+
+  @override
+  Future<void> unregister() async {
+    unregistrations++;
+    _fail();
+  }
+
   final StreamController<String> refreshes =
       StreamController<String>.broadcast();
   final StreamController<RemoteMessage> opened =
@@ -91,6 +99,14 @@ void main() {
   });
 
   tearDown(() => gateway.close());
+
+  test('token deletion is best effort and never logs the token', () async {
+    await push.unregister();
+    gateway.failure = Exception(_token);
+    await push.unregister();
+    expect(gateway.unregistrations, 2);
+    expect(logger.lines.single, isNot(contains(_token)));
+  });
 
   test('allowed or provisional permits; anything else does not', () async {
     final permits = <AuthorizationStatus, bool>{};

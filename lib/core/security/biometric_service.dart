@@ -31,8 +31,9 @@ enum BiometricResult {
 
 /// Biometrics with device-passcode fallback (`local_auth`).
 abstract interface class BiometricService {
-  /// True when biometrics or a device passcode can be used. Never throws.
-  Future<bool> isAvailable();
+  /// True when biometrics or a passcode can be used. Null means the
+  /// platform check failed, which must never disable an existing lock.
+  Future<bool?> isAvailable();
 
   /// Never throws.
   Future<BiometricResult> authenticate(BiometricReason reason);
@@ -53,13 +54,13 @@ final class LocalAuthBiometricService implements BiometricService {
   static String _getTranslate(String key) => key.tr;
 
   @override
-  Future<bool> isAvailable() async {
+  Future<bool?> isAvailable() async {
     try {
       // True when biometrics or a device passcode exist.
       return await _auth.isDeviceSupported();
     } on Object catch (error) {
       _logger.warning('biometric availability failed: ${error.runtimeType}');
-      return false;
+      return null;
     }
   }
 

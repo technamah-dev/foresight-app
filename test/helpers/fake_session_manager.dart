@@ -23,6 +23,9 @@ class FakeSessionManager extends FakeSessionService implements SessionManager {
   @override
   String? accessToken;
 
+  @override
+  int sessionGeneration = 0;
+
   /// Answer of [accessTokenExpiresWithin], whatever the leeway.
   bool expiresSoon;
 
@@ -63,6 +66,7 @@ class FakeSessionManager extends FakeSessionService implements SessionManager {
 
   @override
   Future<void> signIn(AuthTokens tokens) async {
+    sessionGeneration++;
     signIns.add(tokens);
     accessToken = tokens.accessToken;
     isAuthenticated = true;
@@ -71,6 +75,7 @@ class FakeSessionManager extends FakeSessionService implements SessionManager {
 
   @override
   Future<void> signOut({bool allDevices = false}) async {
+    sessionGeneration++;
     signOuts.add(allDevices);
     accessToken = null;
     isAuthenticated = false;

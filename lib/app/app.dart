@@ -17,6 +17,7 @@ class ForesightApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
+      enableLog: false,
       onGenerateTitle: (_) => 'app.name'.tr,
       theme: AppTheme.light,
       themeMode: ThemeMode.light,

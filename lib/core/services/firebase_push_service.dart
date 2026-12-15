@@ -13,6 +13,8 @@ abstract interface class MessagingGateway {
 
   Future<String?> token();
 
+  Future<void> unregister();
+
   Stream<String> get tokenRefreshes;
 
   /// The notification the user tapped to launch the app, if any.
@@ -48,6 +50,11 @@ final class FirebaseMessagingGateway implements MessagingGateway {
   @override
   // ignore: deprecated_member_use, see the note above
   Future<String?> token() => FirebaseMessaging.instance.getToken();
+
+  @override
+  // The sender still uses registration tokens, not installation IDs.
+  // ignore: deprecated_member_use, see token()
+  Future<void> unregister() => FirebaseMessaging.instance.deleteToken();
 
   @override
   Stream<String> get tokenRefreshes =>
@@ -92,6 +99,15 @@ final class FirebasePushService implements PushService {
     } on Object catch (error) {
       _logger.warning('push token unavailable: ${error.runtimeType}');
       return null;
+    }
+  }
+
+  @override
+  Future<void> unregister() async {
+    try {
+      await _gateway.unregister().timeout(const Duration(seconds: 5));
+    } on Object catch (error) {
+      _logger.warning('push unregister failed: ${error.runtimeType}');
     }
   }
 

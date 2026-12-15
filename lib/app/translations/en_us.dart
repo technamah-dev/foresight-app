@@ -52,7 +52,11 @@ const Map<String, String> enUs = {
   'alerts.type.price_below': 'Yes at @price or less',
   'alerts.type.price_move': 'Big price moves',
   'alerts.type.result': 'Result',
+  'app.device_warning':
+      'We detected a security risk on this device. You can still practise, '
+      'but Pro purchases and real-money actions are blocked.',
   'app.name': 'Foresight',
+  'app.update_required': 'Please update Foresight to continue.',
   'app_lock.failed': "We couldn't confirm it's you. Try again.",
   'app_lock.icon_label': 'App locked',
   'app_lock.locked_out':

@@ -70,7 +70,11 @@ class InitialBinding extends Bindings {
       ..put<PushService>(services.push, permanent: true)
       ..put<PurchasesService>(services.purchases, permanent: true)
       ..put<AppLockViewModel>(
-        AppLockViewModel(lock: services.appLock),
+        AppLockViewModel(
+          lock: services.appLock,
+          rasp: services.rasp,
+          updateRequired: featureFlags.updateRequired,
+        ),
         permanent: true,
       )
       ..put<NavigationService>(navigation, permanent: true)

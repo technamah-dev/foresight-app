@@ -1,4 +1,5 @@
 import 'package:foresight/core/config/flavor.dart';
+import 'package:get/get.dart';
 
 /// Things that can be switched off remotely. Add a case, then handle it in
 /// [FeatureFlagService.isEnabled].
@@ -37,12 +38,18 @@ class FeatureFlagService {
 
   final bool _realMoneyAllowedByBuild;
 
+  /// Once the server requires an update, even a late config response or
+  /// sign-out must not reopen this build.
+  final RxBool updateRequired = false.obs;
+
   /// Set by `ConfigRepository` each time `GET /config` loads.
   FeatureFlags remote = const FeatureFlags();
 
   bool isEnabled(Feature feature) => switch (feature) {
     Feature.realMoneyTrading =>
-      _realMoneyAllowedByBuild && remote.realMoneyTrading,
+      !updateRequired.value &&
+          _realMoneyAllowedByBuild &&
+          remote.realMoneyTrading,
     Feature.marketSort => remote.marketSort,
   };
 }

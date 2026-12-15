@@ -11,7 +11,7 @@ class FakeBiometricService implements BiometricService {
     this.fallbackResult = BiometricResult.success,
   }) : results = Queue<BiometricResult>.of(results);
 
-  bool available;
+  bool? available;
   final Queue<BiometricResult> results;
   BiometricResult fallbackResult;
 
@@ -19,7 +19,7 @@ class FakeBiometricService implements BiometricService {
   int isAvailableCalls = 0;
 
   @override
-  Future<bool> isAvailable() async {
+  Future<bool?> isAvailable() async {
     isAvailableCalls++;
     return available;
   }

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/errors/app_failure.dart';
+import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
@@ -69,6 +70,7 @@ void main() {
         source: PaywallSource.profile,
         account: account,
         config: config,
+        rasp: const NoopRaspService(),
         purchases: purchases,
         session: session,
         navigation: navigation,
@@ -214,6 +216,7 @@ void main() {
     Get
       ..put<AccountRepository>(account)
       ..put<ConfigRepository>(config)
+      ..put<RaspService>(const NoopRaspService())
       ..put<PurchasesService>(purchases)
       ..put<SessionManager>(session)
       ..put<NavigationService>(navigation)

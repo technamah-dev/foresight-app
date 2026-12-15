@@ -57,6 +57,18 @@ final class RevenueCatPurchasesService implements PurchasesService {
   final RevenueCatGateway _gateway;
   final AppLogger _logger;
 
+  bool _configured = false;
+  int _generation = 0;
+
+  /// Forget the account and its offering immediately on session end.
+  /// The next account must identify with the SDK before any store action.
+  void clearSession() {
+    _generation++;
+    _signedIn = null;
+    _wanted = null;
+    _offered.clear();
+  }
+
   /// The account the app last asked for.
   String? _wanted;
 
@@ -68,15 +80,18 @@ final class RevenueCatPurchasesService implements PurchasesService {
 
   @override
   Future<void> identify(String accountId) async {
+    if (_wanted != accountId) clearSession();
     _wanted = accountId;
     if (accountId == _signedIn) return;
+    final generation = _generation;
     try {
-      if (_signedIn == null) {
+      if (!_configured) {
         await _gateway.configure(apiKey: _apiKey, appUserId: accountId);
+        _configured = true;
       } else {
         await _gateway.logIn(accountId);
       }
-      _signedIn = accountId;
+      if (_generation == generation) _signedIn = accountId;
     } on Object catch (error) {
       _logger.warning('store sign-in failed: ${_describe(error)}');
     }
@@ -84,9 +99,11 @@ final class RevenueCatPurchasesService implements PurchasesService {
 
   @override
   Future<List<ProPackage>> packages() async {
-    if (_signedIn == null) return const <ProPackage>[];
+    if (!_ready) return const <ProPackage>[];
+    final generation = _generation;
     try {
       final offering = (await _gateway.offerings()).current;
+      if (generation != _generation) return const <ProPackage>[];
       _offered.clear();
       final packages = <ProPackage>[];
       for (final package in offering?.availablePackages ?? const <Package>[]) {
@@ -117,7 +134,11 @@ final class RevenueCatPurchasesService implements PurchasesService {
   Future<PurchaseOutcome> buy(ProPackage package) async {
     final offered = _offered[package.id];
     // A purchase must never go to an account other than the user's.
-    if (offered == null || !_ready) return PurchaseOutcome.failed;
+    if (offered == null ||
+        offered.storeProduct.identifier != package.productId ||
+        !_ready) {
+      return PurchaseOutcome.failed;
+    }
     try {
       await _gateway.purchase(offered);
       return PurchaseOutcome.completed;
