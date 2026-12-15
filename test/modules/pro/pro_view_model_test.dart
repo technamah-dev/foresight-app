@@ -13,6 +13,7 @@ import 'package:foresight/modules/pro/paywall_source.dart';
 import 'package:foresight/modules/pro/pro_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/app_lifecycle.dart';
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
@@ -38,6 +39,8 @@ FakeConfigRepository proConfig() => FakeConfigRepository(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeRaspService rasp;
   late PaywallAccounts account;
   late FakeConfigRepository config;
@@ -222,6 +225,43 @@ void main() {
 
     expect(waits, <Duration>[ProViewModel.gap, ProViewModel.gap]);
     expect(dialog.messages, <String>['pro.welcome']);
+  });
+
+  for (final close in [false, true]) {
+    testWidgets('confirmation waits for resume, close before resume: $close', (
+      tester,
+    ) async {
+      final vm = make()..onReady();
+      await tester.pump();
+      reads.add(Ok<Account>(sampleAccount(isPro: true)));
+      background(tester);
+      final restore = vm.restore();
+      await tester.pump(const Duration(minutes: 1));
+      expect(reads, hasLength(1));
+      if (close) vm.onClose();
+      foreground(tester);
+      await tester.pump();
+      await restore;
+      expect(reads, hasLength(close ? 1 : 0));
+      if (!close) vm.onClose();
+    });
+  }
+
+  testWidgets('a signed-out paywall drops a pending confirmation', (
+    tester,
+  ) async {
+    final vm = make()..onReady();
+    await tester.pump();
+    background(tester);
+    final restore = vm.restore();
+    await tester.pump();
+    session.isAuthenticated = false;
+    foreground(tester);
+    await tester.pump();
+    await restore;
+    verifyNever(() => account.me(refresh: true));
+    expect(vm.busy.value, isFalse);
+    vm.onClose();
   });
 
   test('still off after three reads: being confirmed', () async {

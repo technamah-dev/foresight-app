@@ -585,6 +585,14 @@ void main() {
         find.bySemanticsLabel('Chance over the last week: 38% to 43%'),
         findsOneWidget,
       );
+      final boundary = find.descendant(
+        of: find.byType(ProbabilityChart),
+        matching: find.byType(RepaintBoundary),
+      );
+      expect(
+        tester.widget<RepaintBoundary>(boundary).child,
+        isA<CustomPaint>(),
+      );
       final paint = tester.widget<CustomPaint>(
         find.descendant(
           of: find.byType(ProbabilityChart),

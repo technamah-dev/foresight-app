@@ -9,15 +9,6 @@ import 'package:foresight/data/repositories/market_repository.dart';
 import 'package:foresight/data/repositories/trading_repository.dart';
 import 'package:get/get.dart';
 
-/// One day of the activity: its date and its items, newest first.
-final class ActivityDay {
-  const ActivityDay(this.date, this.items);
-
-  /// Midnight, in the device's time zone.
-  final DateTime date;
-  final List<ActivityItem> items;
-}
-
 /// The practice activity (Sprint 4 spec §4): buys, sells, payouts and the
 /// starting points, newest first and by day, a page at a time.
 class ActivityViewModel extends GetxController {
@@ -119,19 +110,19 @@ class ActivityViewModel extends GetxController {
     for (final item in items) ?item.ticker,
   };
 
-  /// The items by day in the device's time zone, newest first.
-  List<ActivityDay> get days {
-    final days = <ActivityDay>[];
-    for (final item in _items) {
-      final local = item.occurredAt.toLocal();
-      final date = DateTime(local.year, local.month, local.day);
-      if (days.isNotEmpty && days.last.date == date) {
-        days.last.items.add(item);
-      } else {
-        days.add(ActivityDay(date, <ActivityItem>[item]));
+  /// Only the first row of each local day needs a heading. Compare with
+  /// the preceding item, including when a page starts mid-day.
+  static DateTime? headingAt(List<ActivityItem> items, int index) {
+    final local = items[index].occurredAt.toLocal();
+    if (index > 0) {
+      final previous = items[index - 1].occurredAt.toLocal();
+      if (local.year == previous.year &&
+          local.month == previous.month &&
+          local.day == previous.day) {
+        return null;
       }
     }
-    return days;
+    return DateTime(local.year, local.month, local.day);
   }
 
   @override

@@ -119,9 +119,22 @@ void main() {
     return viewModel;
   }
 
-  List<String> ids(ActivityViewModel viewModel) => <String>[
-    for (final day in viewModel.days) ...day.items.map((item) => item.id),
-  ];
+  List<ActivityItem> shown(ActivityViewModel viewModel) =>
+      switch (viewModel.state.value) {
+        ViewData(:final data) => data,
+        _ => const <ActivityItem>[],
+      };
+
+  List<String> ids(ActivityViewModel viewModel) =>
+      shown(viewModel).map((item) => item.id).toList();
+
+  List<DateTime?> headings(ActivityViewModel viewModel) {
+    final items = shown(viewModel);
+    return List<DateTime?>.generate(
+      items.length,
+      (i) => ActivityViewModel.headingAt(items, i),
+    );
+  }
 
   setUp(() {
     trading = FakeTradingRepository()
@@ -133,17 +146,17 @@ void main() {
   test('loads the first page by day, and its titles', () async {
     final viewModel = make()..onReady();
     expect(viewModel.state.value, isA<ViewLoading<List<ActivityItem>>>());
-    expect(viewModel.days, isEmpty);
+    expect(headings(viewModel), isEmpty);
     await pumpEventQueue();
 
     expect(trading.activityCalls, <String?>[null]);
     expect(viewModel.hasMore.value, isTrue);
-    final days = viewModel.days;
-    expect(days.map((day) => day.date), <DateTime>[
+    expect(headings(viewModel), <DateTime?>[
       DateTime(2026, 12, 11),
       DateTime(2026, 12, 9),
+      null,
     ]);
-    expect(days.last.items.map((item) => item.id), <String>['act_5', 'act_4']);
+    expect(ids(viewModel), <String>['act_6', 'act_5', 'act_4']);
     expect(markets.detailCalls.map((call) => call.$1), <String>[
       'SAMPLE-BTC-27JAN-100K',
       ticker,
@@ -163,7 +176,7 @@ void main() {
       'act_2',
       'act_1',
     ]);
-    expect(viewModel.days, hasLength(5));
+    expect(headings(viewModel).nonNulls, hasLength(5));
     expect(viewModel.hasMore.value, isFalse);
     expect(markets.detailCalls, hasLength(4));
 

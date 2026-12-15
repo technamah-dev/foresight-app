@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/widgets.dart'
-    show AppLifecycleListener, AppLifecycleState;
+    show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:foresight/core/network/api_client.dart';
 import 'package:foresight/core/realtime/backoff.dart';
 import 'package:foresight/core/realtime/throttle.dart';
@@ -172,6 +172,9 @@ final class WebSocketRealtimeService implements RealtimeService {
   void start() {
     _lifecycle?.dispose();
     _lifecycle = AppLifecycleListener(onStateChange: handleLifecycle);
+    if (WidgetsBinding.instance.lifecycleState case final state?) {
+      handleLifecycle(state);
+    }
   }
 
   @override

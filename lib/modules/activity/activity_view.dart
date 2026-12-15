@@ -7,6 +7,7 @@ import 'package:foresight/app/theme/app_typography.dart';
 import 'package:foresight/app/widgets/failure_note.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
+import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/side_toggle.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
@@ -24,7 +25,10 @@ class ActivityView extends GetView<ActivityViewModel> {
     body: SafeArea(
       child: Obx(
         () => switch (controller.state.value) {
-          ViewData() => _History(controller: controller),
+          ViewData(:final data) => _History(
+            items: data,
+            controller: controller,
+          ),
           ViewEmpty() => const EmptyView(
             messageKey: 'activity.empty',
             icon: Icons.history,
@@ -41,39 +45,50 @@ class ActivityView extends GetView<ActivityViewModel> {
 }
 
 class _History extends StatelessWidget {
-  const _History({required this.controller});
+  const _History({required this.items, required this.controller});
 
+  final List<ActivityItem> items;
   final ActivityViewModel controller;
 
-  // The values are read inside Obx, so every change rebuilds the list.
   @override
   Widget build(BuildContext context) => Obx(() => _build(context));
 
   Widget _build(BuildContext context) {
     final theme = Theme.of(context);
     final error = controller.moreError.value;
-    return ListView(
+    return SectionList(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.screenHorizontal,
         vertical: AppSpacing.screenVertical,
       ),
-      children: <Widget>[
-        const _StatementsRow(),
-        const SizedBox(height: AppSpacing.sectionGap),
-        for (final day in controller.days) ...<Widget>[
-          Semantics(
-            header: true,
-            child: Text(
-              Formatters.date(day.date),
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+      header: const <Widget>[
+        _StatementsRow(),
+        SizedBox(height: AppSpacing.sectionGap),
+      ],
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final tile = _ActivityTile(item: items[index], controller: controller);
+        final date = ActivityViewModel.headingAt(items, index);
+        if (date == null) return tile;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (index > 0) const SizedBox(height: AppSpacing.s12),
+            Semantics(
+              header: true,
+              child: Text(
+                Formatters.date(date),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-          for (final item in day.items)
-            _ActivityTile(item: item, controller: controller),
-          const SizedBox(height: AppSpacing.s12),
-        ],
+            tile,
+          ],
+        );
+      },
+      footer: <Widget>[
+        const SizedBox(height: AppSpacing.s12),
         if (error != null) ...<Widget>[
           FailureNote(failure: error),
           const SizedBox(height: AppSpacing.s8),
@@ -205,7 +220,7 @@ class _ActivityTile extends StatelessWidget {
                     ),
                   ),
                   if (ticker != null)
-                    Text(controller.titles.of(ticker), style: muted),
+                    Obx(() => Text(controller.titles.of(ticker), style: muted)),
                   if (detail != null) Text(detail, style: muted),
                   Text(Formatters.time(item.occurredAt), style: muted),
                 ],

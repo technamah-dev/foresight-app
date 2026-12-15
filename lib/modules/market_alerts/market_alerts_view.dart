@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
+import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/alert.dart';
@@ -41,9 +42,10 @@ class _Alerts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return ListView(
+    final alerts = controller.customAlerts;
+    return SectionList(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      children: <Widget>[
+      header: <Widget>[
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Obx(
@@ -77,26 +79,23 @@ class _Alerts extends StatelessWidget {
               ? _CustomForm(controller: controller)
               : _ProNote(controller: controller),
         ),
-        Obx(
-          () => Column(
-            children: <Widget>[
-              for (final alert in controller.customAlerts)
-                ListTile(
-                  title: Text(
-                    alertLabel(alert.type, threshold: alert.threshold),
-                  ),
-                  trailing: IconButton(
-                    tooltip: 'alerts.delete'.tr,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: controller.deleting.contains(alert.id)
-                        ? null
-                        : () => unawaited(controller.delete(alert)),
-                  ),
-                ),
-            ],
-          ),
-        ),
       ],
+      itemCount: alerts.length,
+      itemBuilder: (context, index) {
+        final alert = alerts[index];
+        return Obx(
+          () => ListTile(
+            title: Text(alertLabel(alert.type, threshold: alert.threshold)),
+            trailing: IconButton(
+              tooltip: 'alerts.delete'.tr,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: controller.deleting.contains(alert.id)
+                  ? null
+                  : () => unawaited(controller.delete(alert)),
+            ),
+          ),
+        );
+      },
     );
   }
 }

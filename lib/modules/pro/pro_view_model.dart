@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
@@ -7,6 +8,7 @@ import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/utils/foreground_timer.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/account.dart';
@@ -96,6 +98,7 @@ class ProViewModel extends GetxController {
   /// A purchase or a restore on its way, until `/me` has been read.
   final RxBool busy = false.obs;
 
+  Completer<void>? _resume;
   var _closed = false;
   var _generation = 0;
 
@@ -113,6 +116,9 @@ class ProViewModel extends GetxController {
   @override
   void onClose() {
     _closed = true;
+    if (_resume case final pending? when !pending.isCompleted) {
+      pending.complete();
+    }
     unawaited(_signals?.cancel());
     super.onClose();
   }
@@ -216,7 +222,23 @@ class ProViewModel extends GetxController {
   Future<void> _confirm() async {
     for (var read = 0; read < reads; read++) {
       if (read > 0) await _wait(gap);
+      // The store can return while the app is still in the background.
+      while (!_closed && !inForeground) {
+        final resume = _resume = Completer<void>();
+        final listener = AppLifecycleListener(
+          onResume: () {
+            if (!resume.isCompleted) resume.complete();
+          },
+        );
+        await resume.future;
+        listener.dispose();
+        _resume = null;
+      }
       if (_closed) return;
+      if (!_session.isAuthenticated || _blocked()) {
+        busy.value = false;
+        return;
+      }
       final result = await _account.me(refresh: true);
       if (_closed) return;
       if (result case Ok(value: Account(isPro: true))) {

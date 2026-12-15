@@ -341,12 +341,15 @@ void main() {
 
   testWidgets('live prices move the chance and the pills', (tester) async {
     await open(tester);
+    final chart = find.byType(ProbabilityChart);
+    final before = tester.widget<ProbabilityChart>(chart);
     realtime.emit(
       MarketTick(ticker: ticker, lastPrice: Price(6100), yesAsk: Price(6200)),
     );
     await tester.pump();
     await tester.pump();
 
+    expect(tester.widget<ProbabilityChart>(chart), same(before));
     expect(find.text('61% chance'), findsOneWidget);
     await reveal(tester, find.text('Yes 62'));
     expect(find.text('Yes 62'), findsOneWidget);

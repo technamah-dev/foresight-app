@@ -10,6 +10,7 @@ import 'package:foresight/app/widgets/market_card.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
 import 'package:foresight/app/widgets/price_pill.dart';
 import 'package:foresight/app/widgets/probability_chart.dart';
+import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/stale_data_banner.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/errors/app_failure.dart';
@@ -53,8 +54,6 @@ class MarketDetailView extends GetView<MarketDetailViewModel> {
             detail: detail,
             stale: controller.stale.value,
             attribution: controller.attribution.value,
-            range: controller.range.value,
-            chart: controller.chart.value,
             isPro: controller.pro.value,
             controller: controller,
           ),
@@ -81,8 +80,6 @@ class _Detail extends StatelessWidget {
     required this.detail,
     required this.stale,
     required this.attribution,
-    required this.range,
-    required this.chart,
     required this.isPro,
     required this.controller,
   });
@@ -90,8 +87,6 @@ class _Detail extends StatelessWidget {
   final MarketDetail detail;
   final bool stale;
   final String? attribution;
-  final CandleRange range;
-  final ViewState<CandleSeries> chart;
   final bool isPro;
   final MarketDetailViewModel controller;
 
@@ -109,13 +104,13 @@ class _Detail extends StatelessWidget {
     final rules = <String>[?detail.rulesPrimary, ?detail.rulesSecondary];
     return RefreshIndicator(
       onRefresh: controller.refreshAll,
-      child: ListView(
+      child: SectionList(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.screenHorizontal,
           vertical: AppSpacing.screenVertical,
         ),
-        children: <Widget>[
+        header: <Widget>[
           if (stale) ...<Widget>[
             StaleDataBanner(onRetry: () => unawaited(controller.refreshAll())),
             const SizedBox(height: AppSpacing.sectionGap),
@@ -162,9 +157,7 @@ class _Detail extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sectionGap),
-          ChartRangeTabs(selected: range, onSelected: controller.selectRange),
-          const SizedBox(height: AppSpacing.s12),
-          _Chart(chart: chart, range: range, onRetry: controller.retryChart),
+          const _Chart(),
           const SizedBox(height: AppSpacing.sectionGap),
           Wrap(
             spacing: AppSpacing.s8,
@@ -205,7 +198,14 @@ class _Detail extends StatelessWidget {
           if (detail.settlementSources.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.sectionGap),
             const _SectionTitle('market_detail.sources'),
-            for (final source in detail.settlementSources) ...<Widget>[
+          ],
+        ],
+        itemCount: detail.settlementSources.length,
+        itemBuilder: (context, index) {
+          final source = detail.settlementSources[index];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
               const SizedBox(height: AppSpacing.s8),
               Text(source.name, style: theme.textTheme.bodyMedium),
               if (source.url case final url?)
@@ -214,7 +214,9 @@ class _Detail extends StatelessWidget {
                   style: theme.textTheme.bodySmall?.copyWith(color: muted),
                 ),
             ],
-          ],
+          );
+        },
+        footer: <Widget>[
           const SizedBox(height: AppSpacing.sectionGap),
           AttributionNote(text: attribution),
           const SizedBox(height: AppSpacing.s8),
@@ -225,47 +227,54 @@ class _Detail extends StatelessWidget {
   }
 }
 
-class _Chart extends StatelessWidget {
-  const _Chart({
-    required this.chart,
-    required this.range,
-    required this.onRetry,
-  });
-
-  final ViewState<CandleSeries> chart;
-  final CandleRange range;
-  final Future<void> Function() onRetry;
+/// Price ticks change the surrounding detail. Only the selected range and
+/// its candles should rebuild the chart and derive a new list of points.
+class _Chart extends GetView<MarketDetailViewModel> {
+  const _Chart();
 
   @override
-  Widget build(BuildContext context) => switch (chart) {
-    ViewData(data: final series) => ProbabilityChart(
-      points: series.points,
-      range: range,
-    ),
-    ViewFailure() => SizedBox(
-      height: ProbabilityChart.defaultHeight,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              'market_detail.chart_failed'.tr,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            TextButton(
-              onPressed: () => unawaited(onRetry()),
-              child: Text('common.retry'.tr),
-            ),
-          ],
+  Widget build(BuildContext context) => Obx(() {
+    final range = controller.range.value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        ChartRangeTabs(selected: range, onSelected: controller.selectRange),
+        const SizedBox(height: AppSpacing.s12),
+        _plot(context, range),
+      ],
+    );
+  });
+
+  Widget _plot(BuildContext context, CandleRange range) =>
+      switch (controller.chart.value) {
+        ViewData(data: final series) => ProbabilityChart(
+          points: series.points,
+          range: range,
         ),
-      ),
-    ),
-    _ => const SizedBox(
-      height: ProbabilityChart.defaultHeight,
-      child: LoadingView(),
-    ),
-  };
+        ViewFailure() => SizedBox(
+          height: ProbabilityChart.defaultHeight,
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  'market_detail.chart_failed'.tr,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                TextButton(
+                  onPressed: () => unawaited(controller.retryChart()),
+                  child: Text('common.retry'.tr),
+                ),
+              ],
+            ),
+          ),
+        ),
+        _ => const SizedBox(
+          height: ProbabilityChart.defaultHeight,
+          child: LoadingView(),
+        ),
+      };
 }
 
 class _SectionTitle extends StatelessWidget {

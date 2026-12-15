@@ -62,6 +62,8 @@ CandleSeries series(CandleRange range, List<int> percents) => CandleSeries(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeMarketRepository markets;
   late FakeConfigRepository config;
   late FakeRealtimeService realtime;

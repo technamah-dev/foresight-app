@@ -6,6 +6,7 @@ import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/utils/foreground_timer.dart';
 import 'package:foresight/core/utils/idempotency.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
@@ -68,7 +69,7 @@ class PositionViewModel extends GetxController {
   /// the server, new after a success, a definite refusal or Buy more.
   String? _sellKey;
 
-  Timer? _timer;
+  ForegroundTimer? _timer;
   int _generation = 0;
   bool _closed = false;
 
@@ -92,7 +93,7 @@ class PositionViewModel extends GetxController {
     }
     unawaited(load());
     unawaited(_loadTitle(ticker));
-    _timer = Timer.periodic(_refreshInterval, (_) => _tick());
+    _timer = ForegroundTimer(_refreshInterval, _tick);
   }
 
   /// The position. A failure with nothing on screen shows the error; Retry

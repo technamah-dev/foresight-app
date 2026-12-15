@@ -7,6 +7,7 @@ import 'package:foresight/app/widgets/app_navigation_bar.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
+import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/side_toggle.dart';
 import 'package:foresight/app/widgets/stale_data_banner.dart';
 import 'package:foresight/app/widgets/state_views.dart';
@@ -50,7 +51,6 @@ class _Portfolio extends StatelessWidget {
   final Portfolio portfolio;
   final PortfolioViewModel controller;
 
-  // The values are read inside Obx, so every change rebuilds the page.
   @override
   Widget build(BuildContext context) => Obx(() => _build(context));
 
@@ -64,13 +64,13 @@ class _Portfolio extends StatelessWidget {
     };
     return RefreshIndicator(
       onRefresh: controller.reload,
-      child: ListView(
+      child: SectionList(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.screenHorizontal,
           vertical: AppSpacing.screenVertical,
         ),
-        children: <Widget>[
+        header: <Widget>[
           if (controller.stale.value) ...<Widget>[
             StaleDataBanner(onRetry: () => unawaited(controller.reload())),
             const SizedBox(height: AppSpacing.sectionGap),
@@ -135,18 +135,22 @@ class _Portfolio extends StatelessWidget {
                 PositionsTab.settled => 'portfolio.no_settled',
               },
               onBrowse: controller.browseMarkets,
-            )
-          else
-            for (final position in positions)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s8),
-                child: _PositionTile(
-                  position: position,
-                  title: controller.titles.of(position.ticker),
-                  onTap: () => unawaited(controller.openPosition(position)),
-                ),
-              ),
+            ),
         ],
+        itemCount: positions.length,
+        itemBuilder: (context, index) {
+          final position = positions[index];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+            child: Obx(
+              () => _PositionTile(
+                position: position,
+                title: controller.titles.of(position.ticker),
+                onTap: () => unawaited(controller.openPosition(position)),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

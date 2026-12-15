@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
+import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/referrals.dart';
@@ -44,9 +45,9 @@ class _Invite extends StatelessWidget {
     final summary = data.summary;
     final note = summary.rewardNote;
     final board = data.board;
-    return ListView(
+    return SectionList(
       padding: const EdgeInsets.all(16),
-      children: <Widget>[
+      header: <Widget>[
         Text('referral.your_code'.tr, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         Row(
@@ -94,11 +95,10 @@ class _Invite extends StatelessWidget {
         const Divider(height: 32),
         Text('referral.leaderboard'.tr, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
-        if (board.isAlone)
-          Text('referral.alone'.tr)
-        else
-          for (final entry in board.entries) _EntryRow(entry: entry),
+        if (board.isAlone) Text('referral.alone'.tr),
       ],
+      itemCount: board.isAlone ? 0 : board.entries.length,
+      itemBuilder: (context, index) => _EntryRow(entry: board.entries[index]),
     );
   }
 }

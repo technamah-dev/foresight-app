@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:foresight/core/utils/foreground_timer.dart';
 import 'package:foresight/core/utils/validators.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
 import 'package:foresight/data/datasources/mock/mock_routes.dart';
@@ -26,7 +27,7 @@ final class MockRealtimeService implements RealtimeService {
   final DateTime Function() _now;
   final Map<String, StreamController<MarketTick>> _controllers =
       <String, StreamController<MarketTick>>{};
-  final Map<String, Timer> _timers = <String, Timer>{};
+  final Map<String, ForegroundTimer> _timers = <String, ForegroundTimer>{};
   final StreamController<RealtimeStatus> _statusChanges =
       StreamController<RealtimeStatus>.broadcast();
   RealtimeStatus _status = RealtimeStatus.offline;
@@ -73,9 +74,9 @@ final class MockRealtimeService implements RealtimeService {
       return;
     }
     final walk = _Walk(market, Random(_seed ^ _stableHash(ticker)));
-    _timers[ticker] = Timer.periodic(
+    _timers[ticker] = ForegroundTimer(
       _interval,
-      (_) => controller.add(walk.next(_now().toUtc())),
+      () => controller.add(walk.next(_now().toUtc())),
     );
     _setStatus(RealtimeStatus.live);
   }

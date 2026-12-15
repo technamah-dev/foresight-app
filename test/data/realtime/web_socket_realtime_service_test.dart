@@ -14,6 +14,7 @@ import 'package:foresight/data/models/price.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/realtime/web_socket_realtime_service.dart';
 
+import '../../helpers/app_lifecycle.dart';
 import '../../helpers/fake_app_check_service.dart';
 import '../../helpers/fake_session_manager.dart';
 import '../../helpers/recording_logger.dart';
@@ -617,6 +618,22 @@ void main() {
       expect(lateDone, isTrue);
       expect(server.attempts, hasLength(1));
     });
+  });
+
+  testWidgets('starting while paused defers connection until resume', (
+    tester,
+  ) async {
+    background(tester);
+    final service = build()..start();
+    final subscription = service.ticker('A').listen(null);
+    await tester.pump(const Duration(minutes: 1));
+    expect(server.attempts, isEmpty);
+    foreground(tester);
+    await tester.pump();
+    expect(server.attempts, hasLength(1));
+    unawaited(subscription.cancel());
+    unawaited(service.dispose());
+    await tester.pump();
   });
 
   testWidgets('follows the real app lifecycle', (tester) async {

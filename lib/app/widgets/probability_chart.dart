@@ -89,13 +89,15 @@ class ProbabilityChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Expanded(
-              child: CustomPaint(
-                painter: ProbabilityChartPainter(
-                  points: points,
-                  low: bounds.low,
-                  high: bounds.high,
-                  line: SemanticColors.of(context).yes,
-                  grid: theme.colorScheme.outlineVariant,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: ProbabilityChartPainter(
+                    points: points,
+                    low: bounds.low,
+                    high: bounds.high,
+                    line: SemanticColors.of(context).yes,
+                    grid: theme.colorScheme.outlineVariant,
+                  ),
                 ),
               ),
             ),
