@@ -42,15 +42,6 @@ const Map<String, _Pair> _textPairs = <String, _Pair>{
   ),
 };
 
-/// Token defects kept as given (sprint 0 spec, section 3) and reported to the
-/// product owner. Each is pinned to its measured ratio, so this test fails
-/// when a token is corrected (remove the entry) or when a new pair drops
-/// below 4.5:1 (fix the token instead of adding an entry).
-const Map<String, double> _knownBelowAa = <String, double>{
-  'no on noContainer': 4.48,
-  'textMuted on surfaceMuted': 4.34,
-};
-
 void main() {
   test('contrastRatio matches the WCAG reference values', () {
     const black = Color(0xFF000000);
@@ -63,19 +54,13 @@ void main() {
     expect(contrastRatio(const Color(0xFF767676), white), closeTo(4.54, 0.005));
   });
 
-  test('text token pairs meet WCAG AA 4.5:1, except the named ones', () {
-    final below = <String, double>{};
+  test('all text token pairs meet WCAG AA for normal text', () {
     for (final MapEntry(key: name, value: (fg, bg)) in _textPairs.entries) {
-      final ratio = contrastRatio(fg, bg);
-      printOnFailure('$name: ${ratio.toStringAsFixed(2)}:1');
-      if (ratio < wcagAaNormalText) {
-        below[name] = ratio;
-      }
-    }
-
-    expect(below.keys.toSet(), _knownBelowAa.keys.toSet());
-    for (final MapEntry(key: name, value: ratio) in _knownBelowAa.entries) {
-      expect(below[name], closeTo(ratio, 0.005), reason: name);
+      expect(
+        contrastRatio(fg, bg),
+        greaterThanOrEqualTo(wcagAaNormalText),
+        reason: name,
+      );
     }
   });
 

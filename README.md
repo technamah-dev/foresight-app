@@ -18,7 +18,9 @@ its forecast score, and the activity list. Sprint 5 added the profile and settin
 session reminders, invite friends with the friends leaderboard, the AI brief, alerts with push,
 and the Pro paywall. Sprint 6 added the Phase 2 shells: hidden real-money screens that end at a
 Kalshi TSV stub (see "Phase 2 shells"). See the [Sprint 7 security review](docs/security/MASVS_REVIEW.md)
-for the changes to the app and the remaining release requirements.
+for the changes to the app and the remaining release requirements. The
+[accessibility review](docs/accessibility/ACCESSIBILITY_REVIEW.md) covers automated checks,
+contrast changes and the remaining device checks.
 
 ## Requirements
 

@@ -297,7 +297,7 @@ Sprint 4 lessons for later sprints:
 Sprint 3 lessons for later sprints:
 - get 4.7.3 closes the new page's view model when a route replaces a stack that still holds its own page. Never `offAllNamed` to a page already in the stack (use `NavigationService.backToRoot`). Two pages of the same view model type on one stack also share one view model, so a Market detail on top of another needs per-route tags first (Sprint 5 alerts deep links).
 - Widget tests: finders skip off-stage widgets; in long lists scroll with `scrollUntilVisible` and pump after it (it jumps the item to the top without a layout); a list scrolled down no longer builds its top rows; a tick from the fake realtime needs two pumps; pump a pending debounce before a test ends.
-- `testWidgets` checks tap targets, labels and contrast with `meetsGuideline`; Market detail does, and new screens should too.
+- Call `expectAccessibleScreen(tester)` from `test/helpers/screen_harness.dart` on new screens and after scrolling to important actions. Keep the separate 200% text layout checks.
 
 E4 notes, decided before the context was compacted:
 - The wireframe frame (`https://8cdd454b-5d2b-4fe5-9ffb-6ac5502ca05a.frame.claudeusercontent.com/_f/current/`) now asks for a claude.ai sign-in, and `read_artifact` says "not found". Build from the tokens and type scale already measured from it (`lib/app/theme/`) and the screen list in the context file §6, and ask the owner to sign in to claude.ai in the browser pane so the screens can be compared later (open question 15).
@@ -373,7 +373,7 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **I0.** Branch `sprint-7-hardening` from `sprint-6-phase2-shells`, the spec and this list.
 - [x] **I1.** Release builds: R8 and resource shrinking in release, `tool/build_release.sh` with `--obfuscate --split-debug-info=build/symbols`, symbols kept out of git. No signing (S7-2). Done: `tool/build_release.sh staging` built an obfuscated app bundle with symbols for arm, arm64 and x64 in `build/symbols/staging` (ignored by git); release builds stay on the debug key until the owner's upload key (S7-2); the README says how.
 - [x] **I2.** Completed 2026-12-15. [Section 9 security review](docs/security/MASVS_REVIEW.md) records evidence and remaining release dependencies for each control. Added the minimum-version screen, device warning and Pro block, and a second Phase 2 gate check after authentication. Hardened app lock, deletion, cross-session retries and responses, store and push cleanup, sensitive fields, logging and BFF origin checks. Release HTTP and WebSocket calls require App Check tokens. The local gate passed with 2,025 tests, both dev builds and a clean OSV scan of 91 packages. Cloud Run pinning still waits for S7-3. Runtime detection remains unconfigured, staging monitors App Check and the backend still needs auth, config, device cleanup, deletion step-up and security reporting. See the review before release.
-- [ ] **I3.** Accessibility audit: tap target, labelled tap target and contrast guideline tests on the main screens; fix what fails.
+- [x] **I3.** Completed 2026-12-15. The [accessibility review](docs/accessibility/ACCESSIBILITY_REVIEW.md) covers all 30 module views, the required update and the device warning. Added shared Android and iOS tap target, label and text contrast checks, plus keyboard tests for Welcome and Sort. Kept 200% layout tests, exposed the date picker as a button and removed both contrast exceptions with owner approval. All 2,027 tests passed. TalkBack and VoiceOver checks remain for device testing.
 - [ ] **I4.** Performance pass: lazy lists, the chart's repaint boundary, no polling in the background.
 - [ ] **I5.** Privacy: `ios/Runner/PrivacyInfo.xcprivacy`, `docs/store/DATA_SAFETY.md`, and the in-app privacy policy link (`[TODO: URL]`, S7-4).
 - [ ] **I6.** Store metadata drafts: `docs/store/LISTING.md` (S7-4).
@@ -405,9 +405,7 @@ For each sprint:
 - **Backend hosting:** Cloud Run free tier, billing linked, with a budget alert.
 - **iOS** is postponed.
 - **Light theme only** for now. Inter is the font family, falling back to the system font until the font files are added.
-- **Two contrast pairs** under 4.5:1 are kept as given for now and recorded as test exceptions:
-  - "No" `#C2410C` on `#FFEBDD`: 4.48:1.
-  - Muted `#64748B` on `#F1F5F9`: 4.34:1.
+- **Contrast (owner approved 2026-12-15).** "No" uses `#C1400C` on `#FFEBDD` and muted text uses `#617188` on `#F1F5F9`. Both round to 4.54:1. All tested text pairs must reach 4.5:1 without exceptions.
 - **No error colour** token exists, so the theme uses the warning pair (`#9A3412` on `#FFF1E8`).
 
 - **Stacked sprints (2026-12-12):** start the next sprint without waiting for the previous PR to merge (see section 5 C).
@@ -417,7 +415,7 @@ For each sprint:
 ## 7. Open questions for the owner (ask; don't guess)
 1. TechNamah's Apple team ID (when iOS resumes).
 2. The Inter font files: five static TTFs. See `assets/fonts/README.md`.
-3. Whether to change the two low-contrast colour pairs, or add an error token.
+3. Whether to add a dedicated error colour token.
 4. **freeRASP.** It needs a watcher email and the SHA-256 of every signing key (including Play App Signing). Its free tier sends threat telemetry to Talsec. Accept it, or choose another approach?
 5. **Compromised-device reports.** Build prompt §9 asks for them to go to the backend, but §7 has no endpoint for it. Define one?
 6. **Backend error envelope.** Confirm `{"error":{"code","fields"}}` and the codes `region_not_allowed` and `integrity_check_failed`.

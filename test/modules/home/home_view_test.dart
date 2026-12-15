@@ -89,6 +89,7 @@ void main() {
       tester,
     ) async {
       await open(tester, textScale: scale);
+      await expectAccessibleScreen(tester);
 
       expect(find.text('Featured'), findsOneWidget);
       expect(find.text('Sample market M2'), findsOneWidget);
@@ -106,6 +107,7 @@ void main() {
       );
       expect(find.text('Trending'), findsOneWidget);
       expect(find.text('See Pro'), findsOneWidget);
+      await expectAccessibleScreen(tester);
       expect(find.text('Sample attribution.'), findsOneWidget);
       expect(find.byType(AppNavigationBar), findsOneWidget);
     });

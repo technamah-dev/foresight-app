@@ -205,10 +205,7 @@ void main() {
   ) async {
     await open(tester);
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectAccessibleScreen(tester);
     for (final finder in <Finder>[
       find.text('Unlock with Pro'),
       find.text('Sample attribution.'),

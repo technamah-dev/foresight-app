@@ -45,6 +45,7 @@ void main() {
   testWidgets('placeholders for what Kalshi needs and the disclaimer, and '
       'Continue', (tester) async {
     await open(tester);
+    await expectAccessibleScreen(tester);
 
     expect(find.text('Add funds'), findsOneWidget);
     expect(find.textContaining('[TODO: how deposits work'), findsOneWidget);
@@ -93,6 +94,9 @@ void main() {
 
   testWidgets('fits at 200% text', (tester) async {
     await open(tester, textScale: 2);
+    await tester.scrollUntilVisible(find.text('Continue'), 200);
+    await tester.pumpAndSettle();
+    await expectAccessibleScreen(tester);
 
     expect(tester.takeException(), isNull);
   });

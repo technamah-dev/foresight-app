@@ -71,6 +71,7 @@ void main() {
 
     await pumpScreen(tester, const LaunchView(), textScale: 2);
     await tester.pump();
+    await expectAccessibleScreen(tester);
 
     expect(find.text("We couldn't load your account"), findsOneWidget);
     await tester.ensureVisible(find.text('Try again'));

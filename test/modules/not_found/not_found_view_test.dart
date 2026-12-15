@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/routes/app_pages.dart';
 import 'package:foresight/app/routes/app_routes.dart';
+import 'package:foresight/app/theme/app_theme.dart';
 import 'package:foresight/app/translations/app_translations.dart';
 import 'package:foresight/modules/not_found/not_found_view.dart';
 import 'package:get/get.dart';
 
 import '../../helpers/fake_navigation_service.dart';
+import '../../helpers/screen_harness.dart';
 import '../../helpers/test_initial_binding.dart';
 
 void main() {
@@ -33,7 +35,8 @@ void main() {
   }
 
   testWidgets('shows the translated title, body and button', (tester) async {
-    await pumpView(tester);
+    await pumpView(tester, theme: AppTheme.light);
+    await expectAccessibleScreen(tester);
 
     expect(find.byType(NotFoundView), findsOneWidget);
     expect(find.text('Page not found'), findsOneWidget);

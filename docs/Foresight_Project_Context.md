@@ -1,6 +1,6 @@
 # Foresight: Prediction Market App — Project Context
 
-**Last updated:** 13 December 2026 (Kalshi's answers, our reply and Kalshi's agreements; the rest as of 10 December)
+**Last updated:** 15 December 2026 (approved contrast changes in section 6). Kalshi correspondence and agreements are current to 13 December. Other sections are current to 10 December.
 **Owner:** Ansh Ramani, TechNamah LLP (Surat, India) · ansh@technamah.com · +91 9925130479
 **Stage:** research done, partner talks started, play-money build is next
 
@@ -207,9 +207,9 @@ Design canvas: https://claude.ai/artifact/JPtCMcLHmTGGuCeFpdDaFB
 | --- | --- |
 | Ink (text, primary buttons) | `#0F172A` |
 | Yes (accent) | `#1D4ED8` on `#E0E9FF` |
-| No | `#C2410C` on `#FFEBDD` |
+| No | `#C1400C` on `#FFEBDD` |
 | Pro | `#5B21B6` on `#F1ECFF` / `#F6F2FF` |
-| Muted text | `#64748B` / `#475569` |
+| Muted text | `#617188` / `#475569` |
 | Borders | `#E2E8F0` / `#CBD5E1` |
 | Surfaces | `#FFFFFF`, `#F8FAFC`, `#F1F5F9` |
 | Warning / blocked | `#9A3412` on `#FFF1E8` |

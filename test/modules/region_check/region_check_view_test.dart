@@ -84,6 +84,7 @@ void main() {
     );
 
     expect(find.text('Not available in your region'), findsOneWidget);
+    await expectAccessibleScreen(tester);
     expect(find.byType(PracticeDisclaimer), findsNothing);
     await tap(tester, 'Delete account');
     await tap(tester, 'Sign out');
@@ -99,6 +100,7 @@ void main() {
     when(() => account.requestRealMoneyNotification())
         .thenAnswer((_) async => const Ok<void>(null));
     await open(tester);
+    await expectAccessibleScreen(tester);
 
     expect(find.text("You're in practice mode"), findsOneWidget);
     expect(find.byType(PracticeDisclaimer), findsOneWidget);

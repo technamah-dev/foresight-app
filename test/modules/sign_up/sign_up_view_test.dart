@@ -44,6 +44,7 @@ void main() {
   testWidgets('phone: country code and number; a bad number is an inline '
       'error', (tester) async {
     await pumpScreen(tester, const SignUpView());
+    await expectAccessibleScreen(tester);
 
     expect(find.text('Sign in or create an account'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, '+91'), findsOneWidget);
@@ -99,6 +100,8 @@ void main() {
 
     expect(find.byKey(const ValueKey<String>('phone_number')), findsNothing);
     expect(find.text('Enter a valid email address.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectAccessibleScreen(tester);
   });
 
   testWidgets('a failure shows below the form; sending shows progress, at '

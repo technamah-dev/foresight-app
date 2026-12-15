@@ -90,10 +90,7 @@ void main() {
     expect(find.text('Big price moves'), findsOneWidget);
     expect(find.text('Yes at 60 or more'), findsOneWidget);
     expect(find.text(_off), findsNothing);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectAccessibleScreen(tester);
     handle.dispose();
   });
 

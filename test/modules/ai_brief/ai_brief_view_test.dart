@@ -84,8 +84,7 @@ void main() {
     expect(find.text('Sample source'), findsOneWidget);
     expect(find.text('example.com'), findsOneWidget);
     expect(find.text('Not advice.'), findsOneWidget);
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectAccessibleScreen(tester);
     handle.dispose();
   });
 

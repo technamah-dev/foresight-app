@@ -54,6 +54,8 @@ void main() {
     expect(deleteButton(tester).enabled, isTrue);
 
     await tester.ensureVisible(find.text('Delete my account'));
+    await tester.pump();
+    await expectAccessibleScreen(tester);
     await tester.tap(find.text('Delete my account'));
     await tester.pump();
     verify(() => account.deleteAccount()).called(1);

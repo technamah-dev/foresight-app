@@ -109,10 +109,7 @@ void main() {
     await reveal(tester, find.text('Delete account'));
     expect(find.text('Sign out'), findsOneWidget);
     expect(find.text('Sign out of all devices'), findsOneWidget);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectAccessibleScreen(tester);
     handle.dispose();
   });
 

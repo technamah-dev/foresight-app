@@ -21,6 +21,7 @@ import '../helpers/fake_screen_protection_service.dart';
 import '../helpers/fake_servers.dart';
 import '../helpers/fake_session_manager.dart';
 import '../helpers/recording_api_client.dart';
+import '../helpers/screen_harness.dart';
 import '../helpers/test_initial_binding.dart';
 
 void main() {
@@ -80,6 +81,7 @@ void main() {
         ),
       );
       await tester.pump();
+      await expectAccessibleScreen(tester);
       expect(api.calls.single.path, ApiEndpoints.config);
       expect(api.calls.single.authenticated, isFalse);
       expect(Get.currentRoute, Routes.launch);
@@ -102,6 +104,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await expectAccessibleScreen(tester);
     expect(find.textContaining('security risk'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();

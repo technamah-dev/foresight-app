@@ -70,6 +70,7 @@ void main() {
   testWidgets('the market, Yes or No, contracts and a summary whose price, '
       'fee and total are placeholders', (tester) async {
     await open(tester);
+    await expectAccessibleScreen(tester);
 
     expect(find.text('Real-money order'), findsOneWidget);
     expect(find.text(sampleMarket().title), findsOneWidget);
@@ -85,6 +86,7 @@ void main() {
 
     final disclaimer = find.textContaining('[TODO: real-money disclosures');
     await tester.scrollUntilVisible(disclaimer, 200);
+    await expectAccessibleScreen(tester);
     expect(disclaimer, findsOneWidget);
   });
 
@@ -162,6 +164,9 @@ void main() {
 
   testWidgets('fits at 200% text', (tester) async {
     await open(tester, textScale: 2);
+    await tester.scrollUntilVisible(find.text('Place order'), 200);
+    await tester.pumpAndSettle();
+    await expectAccessibleScreen(tester);
 
     expect(tester.takeException(), isNull);
   });

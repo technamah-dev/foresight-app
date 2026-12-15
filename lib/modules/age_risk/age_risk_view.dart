@@ -88,27 +88,30 @@ class _Form extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                InkWell(
-                  onTap: () => unawaited(_pickDate(context)),
-                  borderRadius: const BorderRadius.all(
-                    Radius.circular(AppRadius.input),
-                  ),
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: 'age_risk.date_of_birth'.tr,
-                      suffixIcon: const Icon(Icons.calendar_today_outlined),
-                      errorText: underAge
-                          ? 'age_risk.under_age'.trParams(<String, String>{
-                              'age': '${content.minimumAge}',
-                            })
-                          : null,
+                Semantics(
+                  button: true,
+                  child: InkWell(
+                    onTap: () => unawaited(_pickDate(context)),
+                    borderRadius: const BorderRadius.all(
+                      Radius.circular(AppRadius.input),
                     ),
-                    isEmpty: birth == null,
-                    child: Text(
-                      birth == null
-                          ? ''
-                          : DateFormat.yMMMd(Get.locale?.toLanguageTag())
-                                .format(birth),
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: 'age_risk.date_of_birth'.tr,
+                        suffixIcon: const Icon(Icons.calendar_today_outlined),
+                        errorText: underAge
+                            ? 'age_risk.under_age'.trParams(<String, String>{
+                                'age': '${content.minimumAge}',
+                              })
+                            : null,
+                      ),
+                      isEmpty: birth == null,
+                      child: Text(
+                        birth == null
+                            ? ''
+                            : DateFormat.yMMMd(Get.locale?.toLanguageTag())
+                                  .format(birth),
+                      ),
                     ),
                   ),
                 ),

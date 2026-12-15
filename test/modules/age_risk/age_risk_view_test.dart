@@ -107,6 +107,7 @@ void main() {
       ),
     );
     await open(tester);
+    await expectAccessibleScreen(tester);
 
     expect(find.text('Contracts text from the server'), findsOneWidget);
     expect(find.text('Risk text from the server'), findsOneWidget);
@@ -115,12 +116,18 @@ void main() {
     viewModel.setDateOfBirth(DateTime(2000, 6, 15));
     await tester.pump();
     expect(find.text('Jun 15, 2000'), findsOneWidget);
+    final date = tester.getSemantics(find.text('Jun 15, 2000'));
+    expect(date, isSemantics(isButton: true, hasTapAction: true));
+    expect(date.label, contains('Date of birth'));
+    expect(date.label, contains('Jun 15, 2000'));
     await tester.ensureVisible(find.byType(Checkbox));
     await tester.tap(find.byType(Checkbox));
     await tester.pump();
     expect(continueButton(tester).enabled, isTrue);
 
     await tester.ensureVisible(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await expectAccessibleScreen(tester);
     await tester.tap(find.text('Continue'));
     await tester.pump();
     expect(navigation.calls.single.route, Routes.home);
@@ -132,6 +139,10 @@ void main() {
     await open(tester);
 
     await tester.ensureVisible(find.text('Date of birth'));
+    expect(
+      tester.getSemantics(find.text('Date of birth')),
+      isSemantics(label: 'Date of birth', isButton: true, hasTapAction: true),
+    );
     await tester.tap(find.text('Date of birth'));
     await tester.pumpAndSettle();
     expect(find.text('Choose your date of birth'), findsOneWidget);

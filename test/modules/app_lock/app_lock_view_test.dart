@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/theme/app_theme.dart';
 import 'package:foresight/app/translations/app_translations.dart';
 import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/modules/app_lock/app_lock_view.dart';
@@ -10,6 +11,7 @@ import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
 import '../../helpers/fake_app_lock_service.dart';
+import '../../helpers/screen_harness.dart';
 
 const _title = 'Foresight is locked';
 const _message = 'For your security, unlock to continue.';
@@ -82,7 +84,8 @@ void main() {
 
   testWidgets('locked: the lock screen covers the app', (tester) async {
     lock.isLocked.value = true;
-    await pumpApp(tester);
+    await pumpApp(tester, theme: AppTheme.light);
+    await expectAccessibleScreen(tester);
 
     expect(find.text(_title), findsOneWidget);
     expect(find.text(_message), findsOneWidget);

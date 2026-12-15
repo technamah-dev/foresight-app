@@ -33,3 +33,11 @@ Future<void> pumpScreen(
   );
   await tester.pump();
 }
+
+/// Checks the current viewport. Call again after scrolling to lower actions.
+Future<void> expectAccessibleScreen(WidgetTester tester) async {
+  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(textContrastGuideline));
+}

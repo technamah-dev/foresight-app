@@ -18,7 +18,7 @@ abstract final class AppColors {
   static const Color surfaceMuted = Color(0xFFF1F5F9);
 
   // Muted text.
-  static const Color textMuted = Color(0xFF64748B);
+  static const Color textMuted = Color(0xFF617188);
   static const Color textSecondary = Color(0xFF475569);
 
   // Borders.
@@ -28,7 +28,7 @@ abstract final class AppColors {
   // Semantic pairs: foreground on container.
   static const Color yes = Color(0xFF1D4ED8);
   static const Color yesContainer = Color(0xFFE0E9FF);
-  static const Color no = Color(0xFFC2410C);
+  static const Color no = Color(0xFFC1400C);
   static const Color noContainer = Color(0xFFFFEBDD);
   static const Color pro = Color(0xFF5B21B6);
   static const Color proContainer = Color(0xFFF1ECFF);
