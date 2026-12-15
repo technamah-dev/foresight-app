@@ -90,7 +90,7 @@ ship a replacement backup. Test mismatch, normal CA validation and rollback befo
 | Requirement | Status | Evidence and remaining work |
 | --- | --- | --- |
 | Minimise data, pseudonymous analytics and opt-in | Implemented for current scope | `DebugAnalyticsService` sends nothing externally. No analytics ID, cross-app tracking or marketing SDK is configured. RevenueCat receives an opaque account ID when enabled. Require consent and review provider data before optional analytics, marketing, crash reporting or RASP telemetry. |
-| Deletion, privacy link, manifest and Play disclosures | Partial | In-app deletion exists, backed by a stub outside dev. I5 covers the privacy link, `PrivacyInfo.xcprivacy` and Play Data safety. S7-4 needs approved URLs and support details. |
+| Deletion, privacy link, manifest and Play disclosures | Partial | I5 added the Runner manifest, a [Play worksheet](../store/DATA_SAFETY.md) and policy links on Sign-up and Profile. The public policy and deletion URLs, support details and production erasure flow remain pending. The deletion API is still a stub outside dev. |
 | Rights requests and applicable law | Pending | Owner and counsel must define support identity checks, export, retention and deletion procedures and assess DPDP, GDPR and CCPA applicability. No legal compliance determination is made here. |
 
 ## Logging and supply chain

@@ -8,7 +8,7 @@
 #   tool/build_release.sh            prod
 #   tool/build_release.sh staging    staging
 #
-# REVENUECAT_ANDROID_KEY, when set, is passed on (see "Flavours" in the
+# REVENUECAT_ANDROID_KEY and PRIVACY_POLICY_URL are passed on (see the
 # README). FORESIGHT_REAL_MONEY is never passed: real money stays locked.
 set -euo pipefail
 
@@ -25,5 +25,6 @@ cd "$(dirname "$0")/.."
 flutter build appbundle --release \
   --flavor "$flavor" -t "lib/main_$flavor.dart" \
   --obfuscate --split-debug-info="build/symbols/$flavor" \
+  --dart-define=PRIVACY_POLICY_URL="${PRIVACY_POLICY_URL:-}" \
   --dart-define=REVENUECAT_ANDROID_KEY="${REVENUECAT_ANDROID_KEY:-}"
 echo "Symbols: build/symbols/$flavor (not in git; keep them with the bundle)."

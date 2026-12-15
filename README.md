@@ -271,6 +271,19 @@ disk when the code under test uses `rootBundle`.
 
 The backend contract these screens need is section 3 of `docs/sprints/SPRINT2_SPEC.md`.
 
+## Privacy and store disclosures
+
+Sign-up and Profile both offer **Privacy policy**. Set `PRIVACY_POLICY_URL` to the public HTTPS
+URL approved by the owner and counsel. `tool/build_release.sh` forwards this environment variable.
+For a direct Flutter build or run, pass `--dart-define=PRIVACY_POLICY_URL="$PRIVACY_POLICY_URL"`.
+Rebuild after changing it. The app sends only this URL to the OS. An unset or invalid value
+shows an unavailable message. The placeholder is for development only.
+
+The [Play Data safety draft](docs/store/DATA_SAFETY.md) lists the outstanding provider checks,
+policy URL and web deletion route. The full local check compares the
+[Runner privacy manifest](ios/Runner/PrivacyInfo.xcprivacy) with the copy in the iOS simulator app.
+Review the combined SDK report from a release archive before submission.
+
 ## Markets
 
 - Home, Markets, Portfolio and Profile are tabs. Switching tabs replaces the stack; Market detail

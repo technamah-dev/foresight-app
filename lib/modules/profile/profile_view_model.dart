@@ -6,6 +6,7 @@ import 'package:foresight/core/security/app_lock_service.dart';
 import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/privacy_policy_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
@@ -25,6 +26,7 @@ class ProfileViewModel extends GetxController {
     required this._appLock,
     required this._biometrics,
     required this._navigation,
+    required this._privacyPolicy,
     required this._dialog,
     required this._gate,
   });
@@ -34,6 +36,7 @@ class ProfileViewModel extends GetxController {
   final AppLockService _appLock;
   final BiometricService _biometrics;
   final NavigationService _navigation;
+  final PrivacyPolicyService _privacyPolicy;
   final DialogService _dialog;
   final RealMoneyGate _gate;
 
@@ -144,6 +147,8 @@ class ProfileViewModel extends GetxController {
     busy.value = false;
     appLockOn.value = _appLock.isEnabled;
   }
+
+  void openPrivacyPolicy() => unawaited(_privacyPolicy.open());
 
   void openAlerts() => unawaited(_navigation.toNamed(Routes.alerts));
 

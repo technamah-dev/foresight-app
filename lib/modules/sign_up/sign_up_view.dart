@@ -107,14 +107,18 @@ class SignUpView extends GetView<SignUpViewModel> {
                     onPressed: () => unawaited(controller.sendCode()),
                   ),
                   const SizedBox(height: AppSpacing.s16),
-                  // TODO(owner): link the terms and the privacy policy once
-                  // their URLs exist (open question S2-2).
+                  // TODO(owner): link the Terms of Service (S2-2).
                   Text(
                     'sign_up.terms'.tr,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
                     textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  TextButton(
+                    onPressed: controller.openPrivacyPolicy,
+                    child: Text('privacy.policy'.tr),
                   ),
                 ],
               ),

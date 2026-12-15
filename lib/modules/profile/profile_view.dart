@@ -121,6 +121,11 @@ class _Profile extends StatelessWidget {
                 )
               : const SizedBox.shrink(),
         ),
+        _Link(
+          icon: Icons.privacy_tip_outlined,
+          titleKey: 'privacy.policy',
+          onTap: controller.openPrivacyPolicy,
+        ),
         const Divider(),
         Obx(
           () => Column(

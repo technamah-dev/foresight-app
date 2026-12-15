@@ -275,6 +275,9 @@ const Map<String, String> enUs = {
   'practice.disclaimer':
       "Practice mode. Points are free and have no cash value. They can't be "
       'bought, sold, transferred or cashed out.',
+  'privacy.open_failed': "Couldn't open the privacy policy. Try again later.",
+  'privacy.policy': 'Privacy policy',
+  'privacy.unavailable': 'The privacy policy is not available in this build.',
   'pro.adds': 'With Pro',
   'pro.ai_briefs': 'AI briefs: why the odds moved, key dates and sources',
   'pro.confirming': 'Your purchase is being confirmed.',
