@@ -11,12 +11,17 @@ import 'package:foresight/core/network/api_client.dart';
 import 'package:foresight/core/network/auth_token_api.dart';
 import 'package:foresight/core/network/interceptors/auth_interceptor.dart';
 import 'package:foresight/core/services/secure_session_service.dart';
+import 'package:foresight/core/utils/idempotency.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/data/datasources/remote/account_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/config_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/eligibility_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/practice_remote_data_source.dart';
+import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/otp_challenge.dart';
+import 'package:foresight/data/models/points.dart';
+import 'package:foresight/data/models/practice.dart';
 import 'package:foresight/data/repositories/impl/account_repository_impl.dart';
 import 'package:foresight/data/repositories/impl/eligibility_repository_impl.dart';
 import 'package:foresight/domain/onboarding_flow.dart';
@@ -135,6 +140,8 @@ void main() {
       }
 
       expect(await next(), OnboardingStep.regionCheck);
+      final practice = PracticeRemoteDataSource(signed);
+      await expectLater(practice.portfolio(), throwsA(isA<ServerException>()));
       await account.setDateOfBirth(DateTime(1998));
       await account.acceptDisclosures('v1');
       await account.updateDisplayName('Example');
@@ -142,11 +149,17 @@ void main() {
       expect(await next(), OnboardingStep.done);
       await command('blocked');
       expect(await next(), OnboardingStep.regionCheck);
+      await expectLater(
+        practice.portfolio(),
+        throwsA(isA<ForbiddenRegionException>()),
+      );
       await command('allowed');
       await command('revise');
       expect(await next(), OnboardingStep.regionCheck);
+      await expectLater(practice.portfolio(), throwsA(isA<ServerException>()));
       await account.acceptDisclosures('v2');
       expect(await next(), OnboardingStep.done);
+      await exercisePractice(practice, command);
       await command('advance');
       await auth.requestOtp(contact);
       final other = await auth.verifyOtp(contact, await inbox());
@@ -163,4 +176,69 @@ void main() {
       );
     });
   }
+}
+
+Future<void> exercisePractice(
+  PracticeRemoteDataSource practice,
+  Future<void> Function(String) command,
+) async {
+  const keys = IdempotencyKeys();
+  const ticker = 'SAMPLE-CPI-27JAN';
+  expect((await practice.portfolio()).balance.toJson(), '10000.00');
+  final buy = OrderRequest(
+    ticker: ticker,
+    side: MarketSide.yes,
+    amount: Points.whole(42),
+  );
+  final id = keys.next();
+  final fill = await practice.placeOrder(buy, idempotencyKey: id);
+  expect(fill.contracts, 100);
+  expect(fill.cost.toJson(), '42.00');
+  await command('mark');
+  expect(
+    (await practice.placeOrder(buy, idempotencyKey: id)).orderId,
+    fill.orderId,
+  );
+  expect((await practice.position(ticker)).unrealizedPnl?.toJson(), '1.00');
+  expect((await practice.portfolio()).openPositionsValue.toJson(), '43.00');
+  final closeId = keys.next();
+  final sold = await practice.closePosition(ticker, idempotencyKey: closeId);
+  expect(sold.realizedPnl.toJson(), '1.00');
+  expect(
+    (await practice.closePosition(
+      ticker,
+      idempotencyKey: closeId,
+    )).proceeds.toJson(),
+    '43.00',
+  );
+  final no = OrderRequest(
+    ticker: ticker,
+    side: MarketSide.no,
+    amount: Points.whole(57),
+  );
+  await practice.placeOrder(no, idempotencyKey: keys.next());
+  await command('resolve');
+  await command('resolve');
+  final finalBook = await practice.portfolio();
+  expect(finalBook.balance.toJson(), '10044.00');
+  expect(finalBook.settledPositions.single.payout?.toJson(), '100.00');
+  expect(finalBook.forecastScore.resolvedCount, 1);
+  expect(finalBook.forecastScore.brier?.tenThousandths, 1849);
+  expect((await practice.activity()).items.map((e) => e.type), [
+    ActivityType.payout,
+    ActivityType.buy,
+    ActivityType.sell,
+    ActivityType.buy,
+    ActivityType.grant,
+  ]);
+  await expectLater(
+    practice.placeOrder(no, idempotencyKey: keys.next()),
+    throwsA(
+      isA<TradeRejectedException>().having(
+        (e) => e.reason,
+        'reason',
+        TradeRejection.marketClosed,
+      ),
+    ),
+  );
 }
