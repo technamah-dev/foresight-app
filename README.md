@@ -22,6 +22,8 @@ for the changes to the app and the remaining release requirements. The
 [accessibility review](docs/accessibility/ACCESSIBILITY_REVIEW.md) covers automated checks,
 contrast changes and the remaining device checks.
 
+See the [mobile design gallery](docs/design/README.md) for 16 screens rendered with sample data.
+
 ## Requirements
 
 | Tool | Version |

@@ -1,6 +1,3 @@
-// Goldens for the core design-system widgets. The Inter font is not in the
-// repository yet, so text renders in the test font; regenerate with
-// `flutter test --update-goldens test/app/widgets` once it is.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/theme/app_theme.dart';
@@ -11,7 +8,10 @@ import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/errors/app_failure.dart';
 import 'package:get/get.dart';
 
+import '../../helpers/design_fonts.dart';
+
 void main() {
+  setUpAll(loadDesignFonts);
   tearDown(Get.reset);
 
   Future<void> golden(

@@ -201,20 +201,20 @@ Design canvas: https://claude.ai/artifact/JPtCMcLHmTGGuCeFpdDaFB
 13. Payout.
 14. Withdraw, or trade again.
 
-### Design tokens (from the wireframes)
+### Design tokens (December UI refresh)
 
 | Token | Value |
 | --- | --- |
-| Ink (text, primary buttons) | `#0F172A` |
-| Yes (accent) | `#1D4ED8` on `#E0E9FF` |
+| Ink (text and selected tabs) | `#0F172A` |
+| Yes and primary action | `#1D4ED8` on `#E0E9FF` |
 | No | `#C1400C` on `#FFEBDD` |
 | Pro | `#5B21B6` on `#F1ECFF` / `#F6F2FF` |
-| Muted text | `#617188` / `#475569` |
-| Borders | `#E2E8F0` / `#CBD5E1` |
-| Surfaces | `#FFFFFF`, `#F8FAFC`, `#F1F5F9` |
+| Muted text | `#55647C` / `#475569` |
+| Borders | `#E2E8F0` / `#7987A2` |
+| Surfaces | `#FFFFFF`, `#F4F6FC`, `#E9EEFA` |
 | Warning / blocked | `#9A3412` on `#FFF1E8` |
 | Font | Inter (400–800) |
-| Radius | Cards 14, buttons 12, pills 999 |
+| Radius | Cards 14, featured panels 22, buttons 12, pills 999 |
 | Button height | 52–54; touch targets 44 minimum |
 | Phone frame | 390 × 844 |
 

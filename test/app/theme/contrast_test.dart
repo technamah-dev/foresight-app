@@ -3,6 +3,7 @@ import 'dart:ui' show Color;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/theme/app_colors.dart';
 import 'package:foresight/app/theme/app_theme.dart';
+import 'package:foresight/app/widgets/brand.dart';
 
 import 'wcag.dart';
 
@@ -43,6 +44,33 @@ const Map<String, _Pair> _textPairs = <String, _Pair>{
 };
 
 void main() {
+  test('control outlines contrast with the field and surrounding canvas', () {
+    const scheme = AppTheme.lightColorScheme;
+    for (final surface in [
+      scheme.surface,
+      scheme.surfaceContainer,
+      scheme.surfaceContainerHighest,
+    ]) {
+      expect(contrastRatio(scheme.outline, surface), greaterThanOrEqualTo(3));
+    }
+  });
+
+  test('Spotlight text stays legible even over the brightest contours', () {
+    const scheme = AppTheme.lightColorScheme;
+    for (final stop in Spotlight.stops(scheme)) {
+      final highlight = Color.alphaBlend(
+        scheme.onPrimary.withValues(alpha: Spotlight.contourOpacity),
+        stop,
+      );
+      for (final fg in [scheme.onPrimary, scheme.secondaryContainer]) {
+        expect(
+          contrastRatio(fg, highlight),
+          greaterThanOrEqualTo(wcagAaNormalText),
+        );
+      }
+    }
+  });
+
   test('contrastRatio matches the WCAG reference values', () {
     const black = Color(0xFF000000);
     const white = Color(0xFFFFFFFF);

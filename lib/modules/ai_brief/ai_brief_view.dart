@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
@@ -51,7 +52,11 @@ class _Brief extends StatelessWidget {
     return SectionList(
       padding: const EdgeInsets.all(16),
       header: <Widget>[
-        Text(title, style: text.headlineSmall),
+        ScreenHeading(
+          title,
+          icon: Icons.auto_awesome_rounded,
+          color: Theme.of(context).colorScheme.tertiary,
+        ),
         const SizedBox(height: 4),
         Text(
           'ai_brief.written'.trParams(<String, String>{
@@ -62,7 +67,12 @@ class _Brief extends StatelessWidget {
         const SizedBox(height: 16),
         Text('ai_brief.why'.tr, style: text.titleMedium),
         const SizedBox(height: 8),
-        Text(brief.summary),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(brief.summary, style: text.bodyLarge),
+          ),
+        ),
         if (brief.keyDates.isNotEmpty) ...<Widget>[
           const SizedBox(height: 16),
           Text('ai_brief.key_dates'.tr, style: text.titleMedium),

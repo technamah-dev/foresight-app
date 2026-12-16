@@ -10,6 +10,10 @@
 | Muted text on `#F1F5F9` measured 4.34:1. | Darkened `#64748B` to `#617188` for 4.54:1. | Both approved changes remove the former exceptions. The token tests compare unrounded ratios against 4.5:1. |
 | The date picker exposed its label and tap action without a button role. | Added the role and preserved the field name and selected date. | [Age and risk](../../test/modules/age_risk/age_risk_view_test.dart) checks semantics before and after selection. |
 
+## Design follow-up, 16 December
+
+The [redesign](../design/README.md) uses muted text #55647C on #E9EEFA. The No colors are unchanged. A contrast test checks both text colors over the gradient stops with the contour tint applied. The market-card tests also exercise the bundled Inter fonts at 200%, confirm one labeled action in both card variants and ensure that no bar appears when a chance is unavailable. The chart failure message can expand past the usual plot height to accommodate large text.
+
 ## What the tests cover
 
 All 30 module views have [tests](../../test/modules) that use the [shared screen check](../../test/helpers/screen_harness.dart).
@@ -36,6 +40,6 @@ These are automated widget and colour tests. No live TalkBack or VoiceOver sessi
 1. With TalkBack, follow onboarding through the date picker. Confirm the selected date and validation
    errors are announced. Verify that focus stays inside the app lock while locked.
 2. At large system text sizes, inspect phone fields, the four navigation labels and the trade
-   confirmation on a small screen. Check field boundaries in particular. The wireframe outline
-   (`#CBD5E1` on white, about 1.48:1) is faint and outside Flutter's text contrast check.
+   confirmation on a small screen. Confirm that field boundaries remain distinct. The refreshed outline
+   (#7987A2) measures 3.62:1 on white and 3.35:1 on the page background.
 3. When iOS testing resumes, repeat the flow with VoiceOver and check focus after closing a menu.

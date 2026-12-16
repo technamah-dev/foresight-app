@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/state_views.dart';
@@ -49,7 +50,10 @@ class _Alerts extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Obx(
-            () => Text(controller.title, style: textTheme.titleMedium),
+            () => ScreenHeading(
+              controller.title,
+              icon: Icons.notifications_active_outlined,
+            ),
           ),
         ),
         Obx(
@@ -62,6 +66,7 @@ class _Alerts extends StatelessWidget {
         for (final type in AlertType.standard)
           Obx(
             () => SwitchListTile(
+              activeTrackColor: Theme.of(context).colorScheme.secondary,
               title: Text(alertLabel(type)),
               value: controller.isOn(type),
               onChanged: controller.saving.containsKey(type)
@@ -88,7 +93,10 @@ class _Alerts extends StatelessWidget {
             title: Text(alertLabel(alert.type, threshold: alert.threshold)),
             trailing: IconButton(
               tooltip: 'alerts.delete'.tr,
-              icon: const Icon(Icons.delete_outline),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
               onPressed: controller.deleting.contains(alert.id)
                   ? null
                   : () => unawaited(controller.delete(alert)),

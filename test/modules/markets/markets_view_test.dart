@@ -298,7 +298,9 @@ void main() {
     expect(find.text('Default order'), findsOneWidget);
     await expectAccessibleScreen(tester);
     expect(find.text('Closing soon'), findsOneWidget);
-    await tester.tap(find.text('Most traded'));
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<int>, 'Most traded'),
+    );
     await tester.pumpAndSettle();
     expect(markets.listCalls.last.query.sort, MarketSort.volume);
 
@@ -308,7 +310,9 @@ void main() {
       find.widgetWithText(CheckedPopupMenuItem<int>, 'Most traded'),
     );
     expect(checked.checked, isTrue);
-    await tester.tap(find.text('Default order'));
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<int>, 'Default order'),
+    );
     await tester.pumpAndSettle();
     expect(markets.listCalls.last.query.sort, isNull);
   });

@@ -72,9 +72,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       colorScheme: colorScheme,
-      // Applied to the default text themes before `textTheme` is merged on
-      // top, so every style gets the family. Inter is not bundled yet (see
-      // assets/fonts/README.md): until it is, the platform font is used.
+      scaffoldBackgroundColor: colorScheme.surfaceContainer,
       fontFamily: AppTypography.fontFamily,
       textTheme: AppTypography.textTheme,
       // Pinned so that the 52 px minimum is not reduced on desktop, where the
@@ -83,14 +81,78 @@ abstract final class AppTheme {
       materialTapTargetSize: MaterialTapTargetSize.padded,
       extensions: <ThemeExtension<dynamic>>[semanticColors],
       appBarTheme: AppBarThemeData(
-        backgroundColor: colorScheme.surface,
+        backgroundColor: colorScheme.surfaceContainer,
+        titleSpacing: AppSpacing.screenHorizontal,
+        titleTextStyle: AppTypography.textTheme.titleLarge?.copyWith(
+          fontFamily: AppTypography.fontFamily,
+          color: colorScheme.onSurface,
+          fontWeight: AppTypography.extraBold,
+          letterSpacing: -0.65,
+        ),
         foregroundColor: colorScheme.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 72,
+        backgroundColor: colorScheme.surface,
+        elevation: 0,
+        indicatorColor: colorScheme.secondary,
+        indicatorShape: const StadiumBorder(),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => AppTypography.textTheme.labelSmall?.copyWith(
+            fontFamily: AppTypography.fontFamily,
+            fontWeight: FontWeight.w700,
+            color: states.contains(WidgetState.selected)
+                ? colorScheme.secondary
+                : colorScheme.onSurfaceVariant,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: 23,
+            color: states.contains(WidgetState.selected)
+                ? colorScheme.onSecondary
+                : colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: colorScheme.secondary,
+        titleTextStyle: AppTypography.textTheme.titleSmall?.copyWith(
+          fontFamily: AppTypography.fontFamily,
+          color: colorScheme.onSurface,
+        ),
+        subtitleTextStyle: AppTypography.textTheme.bodySmall?.copyWith(
+          fontFamily: AppTypography.fontFamily,
+          color: colorScheme.onSurfaceVariant,
+        ),
+        shape: const RoundedRectangleBorder(borderRadius: inputRadius),
+      ),
+      chipTheme: ChipThemeData(
+        shape: const StadiumBorder(),
+        backgroundColor: colorScheme.surface,
+        side: BorderSide(color: colorScheme.outlineVariant),
+        labelStyle: AppTypography.textTheme.labelMedium?.copyWith(
+          color: colorScheme.onSurface,
+          fontFamily: AppTypography.fontFamily,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          backgroundColor: colorScheme.surface,
+          foregroundColor: colorScheme.onSurfaceVariant,
+          selectedBackgroundColor: colorScheme.primary,
+          selectedForegroundColor: colorScheme.onPrimary,
+          side: BorderSide(color: colorScheme.outlineVariant),
+          shape: buttonShape,
+        ),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: colorScheme.secondary,
+          foregroundColor: colorScheme.onSecondary,
           minimumSize: buttonMinimumSize,
           padding: buttonPadding,
           shape: buttonShape,
@@ -98,6 +160,7 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          backgroundColor: colorScheme.surface,
           foregroundColor: colorScheme.onSurface,
           minimumSize: buttonMinimumSize,
           padding: buttonPadding,
@@ -107,6 +170,7 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          foregroundColor: colorScheme.secondary,
           // 44 px visual height; the tap area is still padded to 48.
           minimumSize: const Size(
             AppSizes.minTouchTarget,
@@ -130,9 +194,11 @@ abstract final class AppTheme {
         thickness: 1,
         space: 1,
       ),
-      // Wireframe fields: white, 1 px #CBD5E1 border, radius 14, 14 px side
-      // padding, 56 high (16 px text at 1.5 line height + 2 x 16).
       inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: colorScheme.surface,
+        prefixIconColor: colorScheme.secondary,
+        floatingLabelStyle: TextStyle(color: colorScheme.secondary),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.s14,
           vertical: AppSpacing.s16,
@@ -147,7 +213,7 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: inputRadius,
-          borderSide: BorderSide(color: colorScheme.primary, width: 2),
+          borderSide: BorderSide(color: colorScheme.secondary, width: 2),
         ),
       ),
     );

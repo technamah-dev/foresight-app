@@ -5,6 +5,7 @@ import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/theme/semantic_colors.dart';
 import 'package:foresight/app/widgets/app_navigation_bar.dart';
 import 'package:foresight/app/widgets/attribution_note.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/category_chips.dart';
 import 'package:foresight/app/widgets/market_card.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
@@ -20,7 +21,40 @@ class HomeView extends GetView<HomeViewModel> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('home.title'.tr)),
+    appBar: AppBar(
+      title: Row(
+        children: [
+          const ForesightMark(size: 34),
+          const SizedBox(width: AppSpacing.s10),
+          Flexible(child: Text('home.title'.tr)),
+        ],
+      ),
+      actions: [
+        if (MediaQuery.textScalerOf(context).scale(16) <= 22 &&
+            MediaQuery.sizeOf(context).width >= 350)
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.screenHorizontal),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Text(
+                  'home.practice'.tr,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
     bottomNavigationBar: AppNavigationBar(
       current: AppTab.home,
       onSelected: controller.selectTab,
@@ -141,7 +175,24 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     header: true,
-    child: Text(labelKey.tr, style: Theme.of(context).textTheme.titleMedium),
+    child: Row(
+      children: [
+        Icon(
+          labelKey == 'home.featured'
+              ? Icons.bolt_rounded
+              : Icons.trending_up_rounded,
+          color: Theme.of(context).colorScheme.secondary,
+          size: 22,
+        ),
+        const SizedBox(width: AppSpacing.s6),
+        Flexible(
+          child: Text(
+            labelKey.tr,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -166,9 +217,23 @@ class _ProBanner extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              'home.pro_title'.tr,
-              style: theme.textTheme.titleMedium?.copyWith(color: colors.pro),
+            Row(
+              children: [
+                Icon(
+                  Icons.workspace_premium_rounded,
+                  color: colors.pro,
+                  size: 20,
+                ),
+                const SizedBox(width: AppSpacing.s8),
+                Flexible(
+                  child: Text(
+                    'home.pro_title'.tr,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colors.pro,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.s4),
             Text('home.pro_body'.tr, style: theme.textTheme.bodyMedium),

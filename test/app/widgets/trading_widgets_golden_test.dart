@@ -1,6 +1,3 @@
-// Goldens for the Sprint 4 trading widgets. Like the other goldens, text
-// renders in the test font until Inter is in the repository; regenerate
-// with `flutter test --update-goldens test/app/widgets`.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/theme/app_theme.dart';
@@ -14,7 +11,10 @@ import 'package:foresight/data/models/practice.dart';
 import 'package:foresight/data/models/price.dart';
 import 'package:get/get.dart';
 
+import '../../helpers/design_fonts.dart';
+
 void main() {
+  setUpAll(loadDesignFonts);
   tearDown(Get.reset);
 
   Future<void> golden(

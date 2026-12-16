@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/state_views.dart';
@@ -48,21 +49,42 @@ class _Invite extends StatelessWidget {
     return SectionList(
       padding: const EdgeInsets.all(16),
       header: <Widget>[
-        Text('referral.your_code'.tr, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(summary.code, style: theme.textTheme.headlineSmall),
-            ),
-            TextButton.icon(
-              onPressed: () => unawaited(controller.copyCode()),
-              icon: const Icon(Icons.copy),
-              label: Text('referral.copy'.tr),
-            ),
-          ],
+        Spotlight(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'referral.your_code'.tr,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.secondaryContainer,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      summary.code,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: theme.colorScheme.onPrimary,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.onPrimary,
+                    ),
+                    onPressed: () => unawaited(controller.copyCode()),
+                    icon: const Icon(Icons.copy),
+                    label: Text('referral.copy'.tr),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Text(
           ReferralViewModel.joinedKey(summary.joinedCount).trParams(
             <String, String>{'count': Formatters.count(summary.joinedCount)},

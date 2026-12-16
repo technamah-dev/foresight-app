@@ -43,22 +43,22 @@ class AppNavigationBar extends StatelessWidget {
       destinations: <NavigationDestination>[
         NavigationDestination(
           icon: const Icon(Icons.home_outlined),
-          selectedIcon: const Icon(Icons.home),
+          selectedIcon: const Icon(Icons.home_rounded),
           label: 'nav.home'.tr,
         ),
         NavigationDestination(
-          icon: const Icon(Icons.query_stats_outlined),
-          selectedIcon: const Icon(Icons.query_stats),
+          icon: const Icon(Icons.explore_outlined),
+          selectedIcon: const Icon(Icons.explore_rounded),
           label: 'nav.markets'.tr,
         ),
         NavigationDestination(
           icon: const Icon(Icons.pie_chart_outline),
-          selectedIcon: const Icon(Icons.pie_chart),
+          selectedIcon: const Icon(Icons.pie_chart_rounded),
           label: 'nav.portfolio'.tr,
         ),
         NavigationDestination(
           icon: const Icon(Icons.person_outline),
-          selectedIcon: const Icon(Icons.person),
+          selectedIcon: const Icon(Icons.person_rounded),
           label: 'nav.profile'.tr,
         ),
       ],

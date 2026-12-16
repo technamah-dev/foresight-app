@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/theme/app_typography.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/failure_note.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
@@ -125,9 +126,7 @@ class _StatementsRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          ExcludeSemantics(
-            child: Icon(Icons.description_outlined, color: muted),
-          ),
+          const IconTile(Icons.receipt_long_outlined),
           const SizedBox(width: AppSpacing.s12),
           Expanded(
             child: Column(
@@ -202,47 +201,69 @@ class _ActivityTile extends StatelessWidget {
     final ticker = item.ticker;
     final detail = _detail();
     return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(
-              flex: 3,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    _what(),
+      child: Card(
+        margin: const EdgeInsets.only(top: AppSpacing.s8),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (MediaQuery.textScalerOf(context).scale(14) < 20) ...[
+                IconTile(
+                  switch (item.type) {
+                    ActivityType.buy => Icons.north_east_rounded,
+                    ActivityType.sell => Icons.south_west_rounded,
+                    ActivityType.grant => Icons.redeem_rounded,
+                    ActivityType.payout => Icons.task_alt_rounded,
+                  },
+                  size: 30,
+                  color: item.amount.isNegative
+                      ? colors.onSurfaceVariant
+                      : colors.secondary,
+                ),
+                const SizedBox(width: AppSpacing.s8),
+              ],
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _what(),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurface,
+                        fontWeight: AppTypography.semiBold,
+                      ),
+                    ),
+                    if (ticker != null)
+                      Obx(
+                        () => Text(controller.titles.of(ticker), style: muted),
+                      ),
+                    if (detail != null) Text(detail, style: muted),
+                    Text(Formatters.time(item.occurredAt), style: muted),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              // Long amounts wrap at 200% text instead of overflowing.
+              Expanded(
+                flex: 2,
+                child: Align(
+                  alignment: AlignmentDirectional.topEnd,
+                  child: PointsText.change(
+                    item.amount,
+                    textAlign: TextAlign.end,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurface,
+                      color: item.amount.isNegative
+                          ? colors.onSurface
+                          : colors.secondary,
                       fontWeight: AppTypography.semiBold,
                     ),
                   ),
-                  if (ticker != null)
-                    Obx(() => Text(controller.titles.of(ticker), style: muted)),
-                  if (detail != null) Text(detail, style: muted),
-                  Text(Formatters.time(item.occurredAt), style: muted),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.s12),
-            // Long amounts wrap at 200% text instead of overflowing.
-            Expanded(
-              flex: 2,
-              child: Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: PointsText.change(
-                  item.amount,
-                  textAlign: TextAlign.end,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: AppTypography.semiBold,
-                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

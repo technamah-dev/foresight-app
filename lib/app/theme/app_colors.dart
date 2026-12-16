@@ -6,7 +6,7 @@ import 'dart:ui' show Color;
 /// Widgets never read these directly: they read `Theme.of(context).colorScheme`
 /// and `SemanticColors`, so that a dark palette can be swapped in later.
 abstract final class AppColors {
-  // Ink (text, primary buttons).
+  // Ink (text and selected tabs).
   static const Color ink = Color(0xFF0F172A);
 
   // Text and icons on ink, Yes and Pro fills (the wireframes use #FFFFFF).
@@ -14,16 +14,16 @@ abstract final class AppColors {
 
   // Surfaces.
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceSubtle = Color(0xFFF8FAFC);
-  static const Color surfaceMuted = Color(0xFFF1F5F9);
+  static const Color surfaceSubtle = Color(0xFFF4F6FC);
+  static const Color surfaceMuted = Color(0xFFE9EEFA);
 
   // Muted text.
-  static const Color textMuted = Color(0xFF617188);
+  static const Color textMuted = Color(0xFF55647C);
   static const Color textSecondary = Color(0xFF475569);
 
   // Borders.
   static const Color border = Color(0xFFE2E8F0);
-  static const Color borderStrong = Color(0xFFCBD5E1);
+  static const Color borderStrong = Color(0xFF7987A2);
 
   // Semantic pairs: foreground on container.
   static const Color yes = Color(0xFF1D4ED8);

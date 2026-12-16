@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/app/widgets/state_views.dart';
@@ -61,12 +62,9 @@ class _Form extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Semantics(
-            header: true,
-            child: Text(
-              'age_risk.heading'.tr,
-              style: theme.textTheme.headlineSmall,
-            ),
+          ScreenHeading(
+            'age_risk.heading'.tr,
+            icon: Icons.verified_user_outlined,
           ),
           const SizedBox(height: AppSpacing.s16),
           _LegalText(

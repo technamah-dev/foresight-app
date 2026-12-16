@@ -124,6 +124,7 @@ const Map<String, String> enUs = {
   'failure.validation': 'Please check the details and try again.',
   'home.empty': 'No markets are open right now. Check back soon.',
   'home.featured': 'Featured',
+  'home.practice': 'Practice',
   'home.pro_action': 'See Pro',
   'home.pro_body':
       'Read an AI brief on any market, with the sources behind it.',

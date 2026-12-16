@@ -116,12 +116,11 @@ class _Detail extends StatelessWidget {
             const SizedBox(height: AppSpacing.sectionGap),
           ],
           Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: AppSpacing.s4,
             spacing: AppSpacing.s8,
             children: <Widget>[
-              Text(
-                MarketCard.categoryLabel(market),
-                style: AppTypography.caption.copyWith(color: muted),
-              ),
+              MarketCategoryLabel(market),
               if (eventTitle != null)
                 Text(
                   eventTitle,
@@ -139,7 +138,12 @@ class _Detail extends StatelessWidget {
           const SizedBox(height: AppSpacing.s6),
           Semantics(
             header: true,
-            child: Text(market.title, style: theme.textTheme.headlineSmall),
+            child: Text(
+              market.title,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                letterSpacing: -.65,
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.s10),
           Wrap(
@@ -151,13 +155,21 @@ class _Detail extends StatelessWidget {
                   'market.chance'.trParams(<String, String>{
                     'percent': Formatters.chance(chance),
                   }),
-                  style: theme.textTheme.titleLarge,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: theme.colorScheme.secondary,
+                    letterSpacing: -.65,
+                  ),
                 ),
               if (change != null) ChangeLabel(change: change),
             ],
           ),
           const SizedBox(height: AppSpacing.sectionGap),
-          const _Chart(),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.s12),
+              child: _Chart(),
+            ),
+          ),
           const SizedBox(height: AppSpacing.sectionGap),
           Wrap(
             spacing: AppSpacing.s8,
@@ -251,8 +263,10 @@ class _Chart extends GetView<MarketDetailViewModel> {
           points: series.points,
           range: range,
         ),
-        ViewFailure() => SizedBox(
-          height: ProbabilityChart.defaultHeight,
+        ViewFailure() => ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: ProbabilityChart.defaultHeight,
+          ),
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -311,9 +325,19 @@ class _BriefTeaser extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              'market_detail.brief_title'.tr,
-              style: theme.textTheme.titleMedium?.copyWith(color: colors.pro),
+            Row(
+              children: [
+                Icon(Icons.auto_awesome_rounded, color: colors.pro, size: 20),
+                const SizedBox(width: AppSpacing.s8),
+                Flexible(
+                  child: Text(
+                    'market_detail.brief_title'.tr,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colors.pro,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.s4),
             Text(

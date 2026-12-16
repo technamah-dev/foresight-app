@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/otp_challenge.dart';
@@ -34,12 +35,9 @@ class SignUpView extends GetView<SignUpViewModel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'sign_up.heading'.tr,
-                      style: theme.textTheme.headlineSmall,
-                    ),
+                  ScreenHeading(
+                    'sign_up.heading'.tr,
+                    icon: Icons.person_add_alt_1_rounded,
                   ),
                   const SizedBox(height: AppSpacing.s8),
                   Text(

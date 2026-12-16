@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/widgets/app_navigation_bar.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
@@ -56,7 +57,6 @@ class _Portfolio extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
     final tab = controller.tab.value;
     final positions = switch (tab) {
       PositionsTab.open => portfolio.openPositions.toList(),
@@ -75,20 +75,39 @@ class _Portfolio extends StatelessWidget {
             StaleDataBanner(onRetry: () => unawaited(controller.reload())),
             const SizedBox(height: AppSpacing.sectionGap),
           ],
-          MergeSemantics(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'portfolio.balance'.tr,
-                  style: theme.textTheme.titleSmall?.copyWith(color: muted),
-                ),
-                const SizedBox(height: AppSpacing.s4),
-                PointsText(
-                  portfolio.balance,
-                  style: theme.textTheme.headlineMedium,
-                ),
-              ],
+          Spotlight(
+            child: MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.account_balance_wallet_outlined,
+                        color: theme.colorScheme.secondaryContainer,
+                        size: 20,
+                      ),
+                      const SizedBox(width: AppSpacing.s8),
+                      Expanded(
+                        child: Text(
+                          'portfolio.balance'.tr,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: theme.colorScheme.secondaryContainer,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.s4),
+                  PointsText(
+                    portfolio.balance,
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      color: theme.colorScheme.onPrimary,
+                      letterSpacing: -1.2,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.s12),
@@ -98,14 +117,14 @@ class _Portfolio extends StatelessWidget {
           const SizedBox(height: AppSpacing.s8),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.history),
+            leading: const IconTile(Icons.history_rounded),
             title: Text('activity.title'.tr),
             trailing: const Icon(Icons.chevron_right),
             onTap: controller.openActivity,
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.group_add_outlined),
+            leading: const IconTile(Icons.group_add_outlined),
             title: Text('referral.title'.tr),
             trailing: const Icon(Icons.chevron_right),
             onTap: controller.openInvite,
@@ -223,7 +242,7 @@ class _PositionTile extends StatelessWidget {
       child: Semantics(
         button: true,
         child: Material(
-          color: colors.surfaceContainerHighest,
+          color: colors.surface,
           borderRadius: const BorderRadius.all(Radius.circular(AppRadius.card)),
           child: InkWell(
             onTap: onTap,

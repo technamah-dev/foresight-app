@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/otp_code_field.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/core/utils/view_state.dart';
@@ -30,12 +31,9 @@ class OtpView extends GetView<OtpViewModel> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          'otp.heading'.tr,
-                          style: theme.textTheme.headlineSmall,
-                        ),
+                      ScreenHeading(
+                        'otp.heading'.tr,
+                        icon: Icons.password_rounded,
                       ),
                       const SizedBox(height: AppSpacing.s8),
                       Text(

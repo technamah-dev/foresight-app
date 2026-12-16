@@ -34,10 +34,24 @@ dev_dependencies:
 # No default-flavor on purpose: a command without --flavor and -t must fail.
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-ExtraBold.ttf
+          weight: 800
   # JSON fixtures for the mock API, bundled in the dev flavour only, so
   # staging and prod never ship them. Plain `flutter test` (no --flavor) does
   # not see flavoured assets: tests read them with DiskAssetBundle.
   assets:
+    - assets/fonts/OFL.txt
     - path: assets/mocks/auth/
       flavors: [dev]
     - path: assets/mocks/account/

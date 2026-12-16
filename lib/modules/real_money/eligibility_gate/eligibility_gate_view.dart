@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/modules/real_money/eligibility_gate/eligibility_gate_view_model.dart';
@@ -98,7 +99,7 @@ class _Steps extends StatelessWidget {
           onTap: controller.openLimits,
         ),
         ListTile(
-          leading: const Icon(Icons.support_agent_outlined),
+          leading: const IconTile(Icons.support_agent_outlined),
           title: Text('real_money.support'.tr),
           subtitle: Text('real_money.support_note'.tr),
         ),
@@ -130,7 +131,7 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: Icon(icon),
+    leading: IconTile(icon),
     title: Text(titleKey.tr),
     trailing: const Icon(Icons.chevron_right),
     enabled: onTap != null,

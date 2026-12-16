@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/theme/semantic_colors.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_view_model.dart';
@@ -32,10 +33,12 @@ class AccountDeletionView extends GetView<AccountDeletionViewModel> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 ExcludeSemantics(
-                  child: Icon(
-                    Icons.delete_forever_outlined,
-                    size: _iconSize,
-                    color: SemanticColors.of(context).warning,
+                  child: Center(
+                    child: IconTile(
+                      Icons.delete_forever_outlined,
+                      size: _iconSize,
+                      color: SemanticColors.of(context).warning,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s16),

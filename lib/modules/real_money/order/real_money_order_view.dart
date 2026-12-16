@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/app/widgets/side_toggle.dart';
@@ -85,10 +86,7 @@ class _Order extends StatelessWidget {
         vertical: AppSpacing.screenVertical,
       ),
       children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(detail.market.title, style: theme.textTheme.titleLarge),
-        ),
+        ScreenHeading(detail.market.title, icon: Icons.swap_vert_rounded),
         if (controller.marketClosed) ...<Widget>[
           const SizedBox(height: AppSpacing.s8),
           Text(

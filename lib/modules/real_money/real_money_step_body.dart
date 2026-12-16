@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:get/get.dart';
 
@@ -33,7 +34,18 @@ class RealMoneyStepBody extends StatelessWidget {
           vertical: AppSpacing.screenVertical,
         ),
         children: <Widget>[
-          Text(bodyKey.tr, style: theme.textTheme.bodyLarge),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.s16),
+              child: Column(
+                children: [
+                  const IconTile(Icons.shield_outlined, size: 56),
+                  const SizedBox(height: AppSpacing.s12),
+                  Text(bodyKey.tr, style: theme.textTheme.bodyLarge),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: AppSpacing.sectionGap),
           Text(
             'real_money.disclaimer'.tr,

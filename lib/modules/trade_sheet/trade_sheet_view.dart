@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/failure_note.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
@@ -105,10 +106,7 @@ class _Sheet extends StatelessWidget {
           StaleDataBanner(onRetry: () => unawaited(controller.refreshAsk())),
           const SizedBox(height: AppSpacing.sectionGap),
         ],
-        Semantics(
-          header: true,
-          child: Text(detail.market.title, style: theme.textTheme.titleLarge),
-        ),
+        ScreenHeading(detail.market.title, icon: Icons.swap_vert_rounded),
         const SizedBox(height: AppSpacing.sectionGap),
         Text(
           'trade_sheet.side'.tr,
@@ -151,6 +149,14 @@ class _Sheet extends StatelessWidget {
             for (final points in TradeSheetViewModel.quickAmounts)
               ActionChip(
                 label: Text(PointsText.amount(Points.whole(points))),
+                backgroundColor: controller.amountText.value == '$points'
+                    ? theme.colorScheme.secondaryContainer
+                    : theme.colorScheme.surface,
+                side: BorderSide(
+                  color: controller.amountText.value == '$points'
+                      ? theme.colorScheme.secondary
+                      : theme.colorScheme.outlineVariant,
+                ),
                 onPressed: submitting
                     ? null
                     : () => controller.pickQuickAmount(points),
@@ -232,6 +238,7 @@ class _AmountFieldState extends State<_AmountField> {
   @override
   Widget build(BuildContext context) => TextField(
     controller: _text,
+    style: Theme.of(context).textTheme.headlineSmall,
     enabled: widget.enabled,
     onChanged: _changed,
     keyboardType: TextInputType.number,
@@ -244,6 +251,8 @@ class _AmountFieldState extends State<_AmountField> {
     enableIMEPersonalizedLearning: false,
     decoration: InputDecoration(
       labelText: 'trade_sheet.amount'.tr,
+      labelStyle: Theme.of(context).textTheme.bodyMedium,
+      suffixStyle: Theme.of(context).textTheme.bodyMedium,
       suffixText: 'trade_sheet.amount_unit'.tr,
     ),
   );

@@ -26,9 +26,9 @@ class PracticeDisclaimer extends StatelessWidget {
             children: <Widget>[
               ExcludeSemantics(
                 child: Icon(
-                  Icons.info_outline,
+                  Icons.info_outline_rounded,
                   size: _iconSize,
-                  color: colors.onSurfaceVariant,
+                  color: colors.secondary,
                 ),
               ),
               const SizedBox(width: AppSpacing.s8),

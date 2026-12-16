@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
@@ -69,7 +70,7 @@ class _SecurityNotice extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.security, size: 48),
+              const Center(child: IconTile(Icons.security, size: 72)),
               const SizedBox(height: AppSpacing.s16),
               Semantics(
                 liveRegion: true,
@@ -114,11 +115,16 @@ class _LockScreen extends GetView<AppLockViewModel> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.lock_outline,
-                  size: 48,
-                  color: colors.primary,
-                  semanticLabel: 'app_lock.icon_label'.tr,
+                Semantics(
+                  label: 'app_lock.icon_label'.tr,
+                  image: true,
+                  child: Center(
+                    child: IconTile(
+                      Icons.lock_outline,
+                      size: 72,
+                      color: colors.primary,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.s16),
                 Semantics(

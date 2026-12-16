@@ -138,12 +138,13 @@ void main() {
   ) async {
     await open(tester);
 
-    await tester.ensureVisible(find.text('Date of birth'));
+    final field = find.widgetWithText(InputDecorator, 'Date of birth');
+    await tester.ensureVisible(field);
     expect(
       tester.getSemantics(find.text('Date of birth')),
       isSemantics(label: 'Date of birth', isButton: true, hasTapAction: true),
     );
-    await tester.tap(find.text('Date of birth'));
+    await tester.tap(field);
     await tester.pumpAndSettle();
     expect(find.text('Choose your date of birth'), findsOneWidget);
     await tester.enterText(
