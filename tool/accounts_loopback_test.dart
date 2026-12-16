@@ -14,10 +14,12 @@ import 'package:foresight/core/services/secure_session_service.dart';
 import 'package:foresight/core/utils/idempotency.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/data/datasources/remote/account_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/ai_brief_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/alerts_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/config_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/eligibility_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/notices_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/practice_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/referrals_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/watchlist_remote_data_source.dart';
@@ -182,6 +184,26 @@ void main() {
       expect(await watches.list(), isEmpty);
       await exercisePractice(practice, command);
       await command('check-alert');
+      final notices = NoticesRemoteDataSource(signed);
+      final notice = (await notices.list()).single;
+      expect(notice.read, isFalse);
+      expect(notice.event.ticker, ticker);
+      await notices.markRead(notice.event.id);
+      expect((await notices.list()).single.read, isTrue);
+      final briefs = AiBriefRemoteDataSource(signed);
+      await expectLater(
+        briefs.brief(ticker),
+        throwsA(isA<ProRequiredException>()),
+      );
+      await command('purchase');
+      expect((await account.me()).isPro, isTrue);
+      expect((await briefs.brief(ticker)).sources.single.host, 'example.com');
+      await command('revoke');
+      expect((await account.me()).isPro, isFalse);
+      await expectLater(
+        briefs.brief(ticker),
+        throwsA(isA<ProRequiredException>()),
+      );
       await alerts.delete(alert.id);
       expect(await alerts.alerts(), isEmpty);
       final referrals = ReferralsRemoteDataSource(signed);

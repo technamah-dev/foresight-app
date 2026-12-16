@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/services/analytics_service.dart';
+import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/result.dart';
@@ -13,6 +14,7 @@ import 'package:foresight/data/models/market_tick.dart';
 import 'package:foresight/data/realtime/live_prices.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/repositories/config_repository.dart';
+import 'package:foresight/data/repositories/library_repository.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
 import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/pro/paywall_source.dart';
@@ -31,6 +33,8 @@ class MarketDetailViewModel extends GetxController {
     required this._navigation,
     required this._analytics,
     required this._gate,
+    this._library,
+    this._dialog,
     this._pollInterval = LivePrices.defaultPollInterval,
   });
 
@@ -38,6 +42,50 @@ class MarketDetailViewModel extends GetxController {
   static const CandleRange defaultRange = CandleRange.week;
 
   final String? _ticker;
+  final LibraryRepository? _library;
+  final DialogService? _dialog;
+  final RxBool saving = false.obs;
+  final RxnBool saved = RxnBool();
+  bool get supportsSaving => _library != null && hasMarket;
+
+  Future<void> _loadSaved() async {
+    final library = _library;
+    if (library == null) return;
+    final result = await library.saved();
+    if (_closed) return;
+    if (result case Ok(:final value)) {
+      saved.value = value.contains(_ticker);
+    }
+  }
+
+  Future<void> toggleSaved() async {
+    final library = _library;
+    final ticker = _ticker;
+    if (library == null || ticker == null || saving.value || _closed) return;
+    saving.value = true;
+    try {
+      if (saved.value == null) {
+        await _loadSaved();
+        if (_closed) return;
+        if (saved.value == null) {
+          _dialog?.showMessage('library.unavailable');
+          return;
+        }
+      }
+      final target = saved.value != true;
+      final result = await library.setSaved(ticker, saved: target);
+      if (_closed) return;
+      switch (result) {
+        case Ok():
+          saved.value = target;
+        case Err(:final failure):
+          _dialog?.showMessage(failure.messageKey);
+      }
+    } finally {
+      if (!_closed) saving.value = false;
+    }
+  }
+
   final MarketRepository _markets;
   final ConfigRepository _config;
   final SessionService _session;
@@ -86,6 +134,14 @@ class MarketDetailViewModel extends GetxController {
     unawaited(load());
     unawaited(_loadChart());
     unawaited(_loadAttribution());
+    if (!saving.value && saved.value == null) {
+      saving.value = true;
+      unawaited(
+        _loadSaved().whenComplete(() {
+          if (!_closed) saving.value = false;
+        }),
+      );
+    }
   }
 
   /// The market; [refresh] skips the cache. A failure keeps what is on

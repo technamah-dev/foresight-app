@@ -14,6 +14,7 @@ import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/domain/discover.dart';
 import 'package:foresight/modules/home/home_view_model.dart';
+import 'package:foresight/modules/library/library_page.dart';
 import 'package:get/get.dart';
 
 class HomeView extends GetView<HomeViewModel> {
@@ -22,37 +23,49 @@ class HomeView extends GetView<HomeViewModel> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Row(
-        children: [
-          const ForesightMark(size: 34),
-          const SizedBox(width: AppSpacing.s10),
-          Flexible(child: Text('home.title'.tr)),
-        ],
-      ),
-      actions: [
-        if (MediaQuery.textScalerOf(context).scale(16) <= 22 &&
-            MediaQuery.sizeOf(context).width >= 350)
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.screenHorizontal),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                child: Text(
-                  'home.practice'.tr,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.secondary,
+      title: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            const ForesightMark(size: 34),
+            const SizedBox(width: AppSpacing.s10),
+            Flexible(child: Text('home.title'.tr)),
+            if (MediaQuery.textScalerOf(context).scale(16) <= 22 &&
+                constraints.maxWidth >= 245)
+              Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.s10),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Text(
+                      'home.practice'.tr,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+          ],
+        ),
+      ),
+      actions: [
+        IconButton(
+          tooltip: 'library.saved'.tr,
+          icon: const Icon(Icons.bookmarks_outlined),
+          onPressed: () => controller.openLibrary(LibraryPage.saved),
+        ),
+        IconButton(
+          tooltip: 'library.inbox'.tr,
+          icon: const Icon(Icons.notifications_none_rounded),
+          onPressed: () => controller.openLibrary(LibraryPage.inbox),
+        ),
       ],
     ),
     bottomNavigationBar: AppNavigationBar(

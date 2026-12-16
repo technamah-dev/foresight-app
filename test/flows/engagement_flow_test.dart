@@ -183,6 +183,40 @@ void main() {
     expect(find.text('Why the odds moved'), findsOneWidget);
   });
 
+  testWidgets('save from detail, revisit and remove from the watchlist', (
+    tester,
+  ) async {
+    await boot(tester);
+    await openBitcoin(tester);
+    await tapAndSettle(tester, find.byTooltip('Save to watchlist'));
+    expect(find.byTooltip('Remove from watchlist'), findsOneWidget);
+    await back(tester);
+    await tapAndSettle(tester, find.byTooltip('Watchlist'));
+    expect(title('Watchlist'), findsOneWidget);
+    await tapAndSettle(tester, find.text(bitcoinTitle));
+    expect(find.byTooltip('Remove from watchlist'), findsOneWidget);
+    await back(tester);
+    await tapAndSettle(tester, find.byTooltip('Remove from watchlist'));
+    expect(find.textContaining('Tap the bookmark'), findsOneWidget);
+  });
+
+  testWidgets('inbox opens the market, remembers reads and manages alerts', (
+    tester,
+  ) async {
+    await boot(tester);
+    await tapAndSettle(tester, find.byTooltip('Notifications'));
+    expect(title('Notifications'), findsOneWidget);
+    expect(find.textContaining('Unread'), findsNWidgets(2));
+    await tapAndSettle(tester, find.text(bitcoinTitle));
+    expect(Get.currentRoute, Routes.marketDetailOf(bitcoin));
+    await back(tester);
+    expect(find.textContaining('Unread'), findsOneWidget);
+    await tapAndSettle(tester, find.byTooltip('Manage alerts'));
+    expect(title('Alerts'), findsOneWidget);
+    await tapAndSettle(tester, find.byTooltip('Notifications'));
+    expect(find.textContaining('Unread'), findsOneWidget);
+  });
+
   testWidgets('Market detail → bell → a result alert → Alerts → delete', (
     tester,
   ) async {
