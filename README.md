@@ -275,6 +275,8 @@ The backend contract these screens need is section 3 of `docs/sprints/SPRINT2_SP
 
 ## Privacy and store disclosures
 
+The [store listing drafts](docs/store/LISTING.md) cover Google Play and the App Store, including the screenshot plan and pending approvals.
+
 Sign-up and Profile both offer **Privacy policy**. Set `PRIVACY_POLICY_URL` to the public HTTPS
 URL approved by the owner and counsel. `tool/build_release.sh` forwards this environment variable.
 For a direct Flutter build or run, pass `--dart-define=PRIVACY_POLICY_URL="$PRIVACY_POLICY_URL"`.
