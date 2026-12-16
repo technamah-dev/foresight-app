@@ -78,14 +78,45 @@ class AccountDeletionView extends GetView<AccountDeletionViewModel> {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.s16),
-                PrimaryButton(
-                  label: 'account_deletion.delete'.tr,
-                  destructive: true,
-                  loading: controller.deleting,
-                  onPressed: controller.canDelete
-                      ? () => unawaited(controller.delete())
-                      : null,
-                ),
+                if (controller.codeSent.value) ...[
+                  TextField(
+                    key: ValueKey(controller.delivery),
+                    enabled: !controller.deleting,
+                    onChanged: (value) => controller.code.value = value,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    obscureText: true,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      labelText: 'account_deletion.code'.tr,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: controller.deleting
+                        ? null
+                        : () => unawaited(controller.sendCode()),
+                    child: Text('account_deletion.resend'.tr),
+                  ),
+                ],
+                if (!controller.codeSent.value)
+                  PrimaryButton(
+                    label: 'account_deletion.send'.tr,
+                    loading: controller.deleting,
+                    onPressed:
+                        controller.understood.value && !controller.deleting
+                        ? () => unawaited(controller.sendCode())
+                        : null,
+                  )
+                else
+                  PrimaryButton(
+                    label: 'account_deletion.delete'.tr,
+                    destructive: true,
+                    loading: controller.deleting,
+                    onPressed: controller.canDelete
+                        ? () => unawaited(controller.delete())
+                        : null,
+                  ),
               ],
             );
           }),

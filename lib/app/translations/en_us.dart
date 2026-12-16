@@ -2,12 +2,15 @@ const Map<String, String> enUs = {
   'account_deletion.body':
       'Your account, practice points, positions and activity will be deleted. '
       "This can't be undone.",
+  'account_deletion.code': '6-digit deletion code',
   'account_deletion.confirm': 'Delete',
   'account_deletion.confirm_message': "This can't be undone.",
   'account_deletion.confirm_title': 'Delete your account?',
   'account_deletion.delete': 'Delete my account',
   'account_deletion.done': 'Your account was deleted.',
   'account_deletion.heading': 'Delete your account',
+  'account_deletion.resend': 'Resend code',
+  'account_deletion.send': 'Send deletion code',
   'account_deletion.title': 'Delete account',
   'account_deletion.understand': "I understand that this can't be undone.",
   'activity.buy': 'Bought @side',

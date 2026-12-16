@@ -11,6 +11,7 @@ abstract final class ApiEndpoints {
 
   // Account (GET, PATCH and DELETE /me)
   static const me = '/me';
+  static const deletionCode = '/me/deletion-code';
   static const consents = '/me/consents';
 
   // Eligibility and config

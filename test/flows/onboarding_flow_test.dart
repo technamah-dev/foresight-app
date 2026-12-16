@@ -118,6 +118,9 @@ void main() {
     unawaited(Get.toNamed<Object?>(Routes.accountDeletion));
     await tester.pumpAndSettle();
     await tap(tester, find.byType(Checkbox));
+    await tap(tester, find.text('Send deletion code'));
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pumpAndSettle();
     await tap(tester, find.text('Delete my account'));
 
     expect(dialog.confirms.single.destructive, isTrue);

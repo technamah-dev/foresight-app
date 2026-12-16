@@ -31,14 +31,17 @@ void main() {
     navigation = FakeNavigationService();
     dialog = FakeDialogService();
     analytics = RecordingAnalyticsService();
-    viewModel = AccountDeletionViewModel(
-      account: account,
-      biometrics: biometrics,
-      navigation: navigation,
-      dialog: dialog,
-      analytics: analytics,
-    );
-    when(() => account.deleteAccount())
+    viewModel =
+        AccountDeletionViewModel(
+            account: account,
+            biometrics: biometrics,
+            navigation: navigation,
+            dialog: dialog,
+            analytics: analytics,
+          )
+          ..codeSent.value = true
+          ..code.value = '123456';
+    when(() => account.deleteAccount('123456'))
         .thenAnswer((_) async => const Ok<void>(null));
   });
 
@@ -49,7 +52,7 @@ void main() {
     await viewModel.delete();
 
     expect(dialog.confirms, isEmpty);
-    verifyNever(() => account.deleteAccount());
+    verifyNever(() => account.deleteAccount('123456'));
   });
 
   test('ticked, confirmed and verified: deletes, then Welcome', () async {
@@ -66,7 +69,7 @@ void main() {
     expect(biometrics.reasons, <BiometricReason>[
       BiometricReason.sensitiveAction,
     ]);
-    verify(() => account.deleteAccount()).called(1);
+    verify(() => account.deleteAccount('123456')).called(1);
     expect(analytics.names, <String>['account_deleted']);
     expect(navigation.calls.single.method, 'offAllNamed');
     expect(navigation.calls.single.route, Routes.welcome);
@@ -81,7 +84,7 @@ void main() {
     await second;
     await first;
     expect(dialog.confirms, hasLength(1));
-    verifyNever(() => account.deleteAccount());
+    verifyNever(() => account.deleteAccount('123456'));
   });
 
   test('a declined confirmation does nothing', () async {
@@ -91,7 +94,7 @@ void main() {
     await viewModel.delete();
 
     expect(biometrics.reasons, isEmpty);
-    verifyNever(() => account.deleteAccount());
+    verifyNever(() => account.deleteAccount('123456'));
   });
 
   test('a device without a passcode relies on the confirmation', () async {
@@ -100,7 +103,7 @@ void main() {
 
     await viewModel.delete();
 
-    verify(() => account.deleteAccount()).called(1);
+    verify(() => account.deleteAccount('123456')).called(1);
   });
 
   for (final (result, message) in <(BiometricResult, String?)>[
@@ -114,7 +117,7 @@ void main() {
 
       await viewModel.delete();
 
-      verifyNever(() => account.deleteAccount());
+      verifyNever(() => account.deleteAccount('123456'));
       expect(dialog.messages, <String>[?message]);
       expect(navigation.calls, isEmpty);
     });
@@ -122,7 +125,7 @@ void main() {
 
   test('a failed deletion shows its failure and stays', () async {
     viewModel.understood.value = true;
-    when(() => account.deleteAccount())
+    when(() => account.deleteAccount('123456'))
         .thenAnswer((_) async => const Err<void>(ServerFailure()));
 
     await viewModel.delete();
@@ -138,7 +141,8 @@ void main() {
   test('cannot start a second deletion while one runs', () async {
     viewModel.understood.value = true;
     final answer = Completer<Result<void>>();
-    when(() => account.deleteAccount()).thenAnswer((_) => answer.future);
+    when(() => account.deleteAccount('123456'))
+        .thenAnswer((_) => answer.future);
 
     final first = viewModel.delete();
     await pumpEventQueue();
@@ -148,7 +152,7 @@ void main() {
     answer.complete(const Ok<void>(null));
     await first;
 
-    verify(() => account.deleteAccount()).called(1);
+    verify(() => account.deleteAccount('123456')).called(1);
     expect(dialog.confirms, hasLength(1));
   });
 }

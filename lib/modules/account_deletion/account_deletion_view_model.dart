@@ -6,14 +6,14 @@ import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/utils/result.dart';
+import 'package:foresight/core/utils/validators.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/repositories/account_repository.dart';
 import 'package:get/get.dart';
 
 /// Deletes the account after the user ticks "I understand", confirms, and
 /// passes the biometric or device-passcode check (build prompt §9).
-// TODO(backend): server step-up (a fresh code) before deletion, together
-// with contact-detail changes; it needs a backend contract.
+/// The server also requires a fresh code issued for this deletion.
 class AccountDeletionViewModel extends GetxController {
   AccountDeletionViewModel({
     required this._account,
@@ -34,7 +34,31 @@ class AccountDeletionViewModel extends GetxController {
 
   bool get deleting => state.value is ViewLoading<void>;
 
-  bool get canDelete => understood.value && !deleting;
+  final RxBool codeSent = false.obs;
+  final RxString code = ''.obs;
+  int delivery = 0;
+
+  bool get canDelete =>
+      understood.value &&
+      !deleting &&
+      codeSent.value &&
+      Validators.isOtpCode(code.value);
+
+  Future<void> sendCode() async {
+    if (isClosed || deleting || !understood.value) return;
+    state.value = const ViewLoading<void>();
+    final result = await _account.requestDeletionCode();
+    if (isClosed) return;
+    switch (result) {
+      case Ok():
+        delivery++;
+        code.value = '';
+        codeSent.value = true;
+        state.value = const ViewIdle<void>();
+      case Err(:final failure):
+        state.value = ViewFailure<void>(failure);
+    }
+  }
 
   Future<void> delete() async {
     if (isClosed || !canDelete) return;
@@ -52,7 +76,9 @@ class AccountDeletionViewModel extends GetxController {
       return;
     }
     if (isClosed) return;
-    switch (await _account.deleteAccount()) {
+    final result = await _account.deleteAccount(code.value);
+    if (isClosed) return;
+    switch (result) {
       case Ok():
         _analytics.track(const AccountDeleted());
         // The future of offAllNamed completes only when Welcome is popped.

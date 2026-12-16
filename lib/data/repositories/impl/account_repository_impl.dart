@@ -67,13 +67,20 @@ final class AccountRepositoryImpl implements AccountRepository {
       }, logger: _logger);
 
   @override
-  Future<Result<void>> deleteAccount() => ErrorMapper.guard(() async {
-    await _remote.deleteAccount();
-    _cache.clear();
-    // The account is gone, so the logout call inside may fail; sign-out
-    // tolerates that and always ends the session here.
-    await _session.signOut();
-  }, logger: _logger);
+  Future<Result<void>> requestDeletionCode() =>
+      ErrorMapper.guard(_remote.requestDeletionCode, logger: _logger);
+
+  @override
+  Future<Result<void>> deleteAccount(String code) =>
+      ErrorMapper.guard(() async {
+        final generation = _session.sessionGeneration;
+        await _remote.deleteAccount(code);
+        if (generation != _session.sessionGeneration) return;
+        _cache.clear();
+        // The account is gone, so the logout call inside may fail; sign-out
+        // tolerates that and always ends the session here.
+        await _session.signOut();
+      }, logger: _logger);
 
   /// Stops listening to the session. For tests; the app keeps one for life.
   Future<void> dispose() => _subscription.cancel();

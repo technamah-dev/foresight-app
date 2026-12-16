@@ -17,8 +17,10 @@ abstract interface class AccountRepository {
   /// the time.
   Future<Result<Disclosures>> acceptDisclosures(String version);
 
+  Future<Result<void>> requestDeletionCode();
+
   /// Deletes the account on the server, then signs out on this device.
-  Future<Result<void>> deleteAccount();
+  Future<Result<void>> deleteAccount(String code);
 
   /// Saves the name friends see, and keeps the account up to date.
   /// `RefusedFailure` when the server will not take the name.

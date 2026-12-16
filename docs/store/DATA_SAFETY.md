@@ -45,6 +45,8 @@ Each row proposes **Collected = Yes** for the stated scope. Use **Processed ephe
 
 ## Deletion and publication checks
 
+Sprint 8 local tests use a separate deletion code sent to the verified contact. The code is bound to the signed-in session and submitted in the deletion request body. Synthetic profiles, consent history and sessions are removed together. Temporary keyed rate limits expire separately. No live delivery, device vendor, production retention or backup deletion was tested.
+
 1. Exercise Profile → Delete account, including cancellation, failure, successful `DELETE /me`, sign-out and session invalidation. Blocked-region and underage screens also offer deletion. Verify backend reauthentication, removal of stored device mappings, downstream erasure and backup expiry. Local token removal alone cannot establish erasure.
 2. **[TODO: public account deletion URL]** Provide a working web request route that identifies Foresight and its developer, works without reinstalling the app, and explains what is deleted, what is retained, why and for how long. Test it signed out. See [Google Play’s deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en).
 3. **[TODO: support contact, retention schedule and response times]** Owner and counsel to approve support, identity verification, access, export and deletion procedures, including how Pro subscriptions are managed.

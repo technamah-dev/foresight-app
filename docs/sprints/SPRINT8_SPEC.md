@@ -1,6 +1,6 @@
 # Sprint 8 · Authentication and accounts
 
-16 December 2026 · J0 · Phase 1 practice mode
+16 December 2026 · Phase 1 practice mode · Local integration
 
 ## 1. Files and dependencies
 
@@ -27,8 +27,8 @@ accept current disclosures, reach Home, edit a display name, restore a
 session, sign out and request account deletion against the backend.
 A returning user sees revised disclosures before proceeding.
 
-Today the 11 method/path pairs below return 501. Replace each stub only when
-its handler and tests land. Preserve health, market and WebSocket routes.
+The original 11 operations now have local handlers plus one new deletion-code route.
+The normal server entry point keeps the original 501 responses until external integration. Preserve health, market and WebSocket routes.
 Leave social sign-in, practice balances and execution, Pro, referrals,
 notifications and all real-money paths out of scope. Keep real-money flags
 false for everyone. No live deployment or store submission is authorized by J0.
@@ -46,23 +46,24 @@ require a valid session. Use [Sprint 2 §3](SPRINT2_SPEC.md) and the actual
 | POST /auth/otp/request | Public. Accept channel (email or phone) and destination. Return resendAfterSeconds without revealing whether an account exists. |
 | POST /auth/otp/verify | Public. Accept channel, destination and six-digit code. Return accessToken, refreshToken, expiresIn in seconds and isNewUser. |
 | POST /auth/refresh | Accept refreshToken alone. Rotate it and return the same token fields. Reject invalid, expired or revoked refresh credentials with 401. |
-| POST /auth/logout | Accept refreshToken alone. Revoke the session. Proposed success 204. |
-| POST /auth/logout-all | Accept refreshToken alone. Revoke all sessions belonging to its verified owner. Proposed success 204. |
+| POST /auth/logout | Accept refreshToken alone. Revoke the session. Success 204. |
+| POST /auth/logout-all | Accept refreshToken alone. Revoke all sessions belonging to its verified owner. Success 204. |
 | POST /eligibility/check | Send an empty object. Return practiceAllowed, realMoneyAllowed=false, reasons and minimumAge from server policy. |
 | GET /me | Return id, displayName, email, phone, region, isPro and disclosures with currentVersion, acceptedVersion and acceptedAt. Match nullable values in [Account](../../lib/data/models/account.dart). |
 | PATCH /me | Accept one supported change per request, dateOfBirth (YYYY-MM-DD), notifyRealMoney=true or displayName. Return the updated account. Reject edits to identity, region, permissions or entitlements. |
 | POST /me/consents | Accept kind=risk_disclosure and version. Verify eligibility, age and current version. Record server time and return the nested disclosures object. |
-| DELETE /me | Current client sends no body and expects 204. Agree fresh verification and deletion semantics in J1 before enabling this route. Never present a failed deletion as complete. |
+| POST /me/deletion-code | Send an empty object with the signed-in session. Return resendAfterSeconds. Use only the account’s verified contact. |
+| DELETE /me | Send code in the JSON body. Require a fresh deletion-only challenge for this session family, then remove synthetic records and revoke all sessions atomically. Return 204. |
 
 The [token client](../../lib/core/network/auth_token_api.dart) deliberately sends
 no bearer on refresh or logout. The [error mapper](../../lib/core/errors/error_mapper.dart)
 reads error.code and error.fields. Keep safe message and requestId fields. Return
 422 with field names for incorrect or expired codes and invalid profile fields,
 429 for throttling and 401 for invalid session credentials. Never echo input.
-The backend currently emits 401 app_check_failed in enforcement mode. Flutter
-expects 403 integrity_check_failed for integrity failures. J1 must agree status and
-code, test both sides through migration and prevent token refresh on an
-integrity rejection. Confirm region_not_allowed handling as well.
+Enforced App Check now sends 403 integrity_check_failed. Flutter also accepts
+the legacy 401 app_check_failed without rotating tokens. A policy refusal uses
+403 region_not_allowed. A normal blocked eligibility result uses 200 with
+practiceAllowed=false so the app can explain the restriction.
 
 ## 4. Delivery sequence and acceptance
 
@@ -86,6 +87,20 @@ integrity rejection. Confirm region_not_allowed handling as well.
 | S8-4 · Owner and backend agree error codes, session lifetimes, deletion verification, retention schedule and provider cleanup. | Finalizing the affected contracts and enabling deletion |
 | S8-5 · Confirm staging isolation, trusted region source, App Check enforcement, client signing and host policy. | Remote testing and production rollout |
 
-The first actionable task is J1 with synthetic fixtures. None of the provider
-decisions is needed to compare the existing wire formats. Carry forward the
-[Sprint 7 security review](../security/MASVS_REVIEW.md) and keep production closed.
+## 6. Implementation and verification
+
+The owner approved temporary Node 24 SQLite and a provisional local contract.
+The [backend review](https://github.com/technamah-dev/foresight-backend/pull/1)
+covers the migration and credential services under src/accounts, the routes
+under src/routes/accounts.ts and the test-only injection in src/server.ts.
+No package or lockfile changed. Tests use a synthetic clock and policy,
+five-minute codes with five attempts, 15-minute access and rotating refresh
+within a provisional 30-day family lifetime. Throttle digests expire separately.
+No production retention period is implied.
+
+- Run `tool/check.sh` in both repositories. The backend suite covers concurrent consumption, restart, expiry, replay, policy failures, consent changes and deletion rollback.
+- With the sibling backend branch checked out and existing dependencies installed, run `flutter test tool/accounts_loopback_test.dart` in the app. It compares [wire examples](../../test/contracts/accounts.json) and starts Fastify on loopback for each channel. It uses private temporary delivery and in-memory test secure storage. The Flutter service and onboarding layers use HTTP. Screen navigation is verified separately by widget tests.
+- The [privacy worksheet](../store/DATA_SAFETY.md) and [security review](../security/MASVS_REVIEW.md) distinguish tested local cleanup from unverified external systems.
+
+S8-1 through S8-5 remain open for external use. No staging change, paid traffic,
+production account, real-money access or store submission is part of this review.

@@ -42,7 +42,7 @@ void main() {
     final accepted = await source.acceptDisclosures(
       account.disclosures.currentVersion,
     );
-    await source.deleteAccount();
+    await source.deleteAccount('123456');
 
     expect(account.isPro, isFalse);
     expect(account.disclosures.acceptedCurrent, isFalse);

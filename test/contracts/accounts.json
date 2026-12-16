@@ -1,0 +1,142 @@
+{
+  "GET /config": {
+    "body": null,
+    "status": 200,
+    "response": {
+      "featureFlags": {
+        "realMoneyTrading": false
+      },
+      "minAppVersion": "1.0.0",
+      "attributionText": "Test",
+      "proProductIds": [],
+      "disclosures": {
+        "version": "v1",
+        "howContractsWork": "Test",
+        "riskDisclosure": "Test"
+      }
+    }
+  },
+  "POST /auth/otp/request": {
+    "body": {
+      "channel": "email",
+      "destination": "local@example.test"
+    },
+    "status": 200,
+    "response": {
+      "resendAfterSeconds": 30
+    }
+  },
+  "POST /auth/otp/verify": {
+    "body": {
+      "channel": "email",
+      "destination": "local@example.test",
+      "code": "000000"
+    },
+    "status": 200,
+    "response": {
+      "accessToken": "example-access",
+      "refreshToken": "example-refresh",
+      "expiresIn": 900,
+      "isNewUser": true
+    }
+  },
+  "POST /auth/refresh": {
+    "body": {
+      "refreshToken": "example-refresh"
+    },
+    "status": 200,
+    "response": {
+      "accessToken": "example-access",
+      "refreshToken": "example-refresh",
+      "expiresIn": 900
+    }
+  },
+  "POST /auth/logout": {
+    "body": {
+      "refreshToken": "example-refresh"
+    },
+    "status": 204,
+    "response": null
+  },
+  "POST /auth/logout-all": {
+    "body": {
+      "refreshToken": "example-refresh"
+    },
+    "status": 204,
+    "response": null
+  },
+  "POST /eligibility/check": {
+    "body": {},
+    "status": 200,
+    "response": {
+      "practiceAllowed": true,
+      "realMoneyAllowed": false,
+      "reasons": [],
+      "minimumAge": 18
+    }
+  },
+  "GET /me": {
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "example",
+      "displayName": null,
+      "email": "local@example.test",
+      "phone": null,
+      "region": "XX",
+      "isPro": false,
+      "disclosures": {
+        "currentVersion": "v1",
+        "acceptedVersion": null,
+        "acceptedAt": null
+      }
+    }
+  },
+  "PATCH /me": {
+    "body": {
+      "displayName": "Example"
+    },
+    "status": 200,
+    "response": {
+      "id": "example",
+      "displayName": "Example",
+      "email": "local@example.test",
+      "phone": null,
+      "region": "XX",
+      "isPro": false,
+      "disclosures": {
+        "currentVersion": "v1",
+        "acceptedVersion": null,
+        "acceptedAt": null
+      }
+    }
+  },
+  "POST /me/consents": {
+    "body": {
+      "kind": "risk_disclosure",
+      "version": "v1"
+    },
+    "status": 200,
+    "response": {
+      "disclosures": {
+        "currentVersion": "v1",
+        "acceptedVersion": "v1",
+        "acceptedAt": "2026-12-16T00:00:00.000Z"
+      }
+    }
+  },
+  "POST /me/deletion-code": {
+    "body": {},
+    "status": 200,
+    "response": {
+      "resendAfterSeconds": 30
+    }
+  },
+  "DELETE /me": {
+    "body": {
+      "code": "000000"
+    },
+    "status": 204,
+    "response": null
+  }
+}

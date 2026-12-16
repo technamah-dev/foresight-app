@@ -316,7 +316,7 @@ void main() {
       session.isAuthenticated = true;
       await repository.me();
 
-      _ok(await repository.deleteAccount());
+      _ok(await repository.deleteAccount('123456'));
       await repository.me();
 
       expect(api.calls.map((call) => call.method), <String>[
@@ -333,7 +333,10 @@ void main() {
       api.respond = (_) => throw const ServerException(statusCode: 500);
       session.isAuthenticated = true;
 
-      expect(_err(await repository.deleteAccount()), isA<ServerFailure>());
+      expect(
+        _err(await repository.deleteAccount('123456')),
+        isA<ServerFailure>(),
+      );
       expect(session.signOuts, isEmpty);
       expect(session.isAuthenticated, isTrue);
     });
@@ -345,7 +348,7 @@ void main() {
       );
       await expectFailuresMapped(repository.requestRealMoneyNotification);
       await expectFailuresMapped(() => repository.acceptDisclosures('v1'));
-      await expectFailuresMapped(repository.deleteAccount);
+      await expectFailuresMapped(() => repository.deleteAccount('123456'));
       expect(session.signOuts, isEmpty);
     });
   });
