@@ -106,6 +106,58 @@ void main() {
     expect((await current()).entries, isEmpty);
   });
 
+  test(
+    'cancel leaves the invite intact and duplicate taps replace once',
+    () async {
+      final model = await ready();
+      addTearDown(model.onClose);
+      dialog.confirmAnswer = false;
+      await model.replaceCode();
+      expect(referrals.replacements, isEmpty);
+      expect(shown(model).summary.code, 'SAMPLE7');
+      dialog.confirmAnswer = true;
+      await Future.wait([
+        model.replaceCode(),
+        model.replaceCode(),
+        model.copyCode(),
+      ]);
+      expect(referrals.replacements, ['SAMPLE7']);
+      expect(copied, isEmpty);
+      expect(shown(model).summary.code, 'NEWCODE7');
+      await model.copyCode();
+      expect(copied, ['NEWCODE7']);
+    },
+  );
+
+  test('unconfirmed replacement reloads the latest summary', () async {
+    final model = await ready();
+    addTearDown(model.onClose);
+    referrals
+      ..replaceFailure = const NetworkFailure()
+      ..summaryResult = const Ok(
+        ReferralSummary(code: 'SERVER7', joinedCount: 3),
+      );
+    await model.replaceCode();
+    expect(shown(model).summary.code, 'SERVER7');
+    expect(dialog.messages, [const NetworkFailure().messageKey]);
+    expect(model.busy, isFalse);
+  });
+
+  test('demo replacement is session scoped and safe to retry', () async {
+    final session = FakeSessionManager();
+    addTearDown(session.close);
+    final demo = MockReferrals(session, referrals);
+    final first = await demo.replaceCode('SAMPLE7') as Ok<ReferralSummary>;
+    expect(first.value.code, isNot('SAMPLE7'));
+    expect(await demo.redeem('SAMPLE7'), isA<Err<void>>());
+    expect(
+      (await demo.replaceCode('SAMPLE7') as Ok<ReferralSummary>).value.code,
+      first.value.code,
+    );
+    session.sessionGeneration++;
+    expect((await demo.summary() as Ok<ReferralSummary>).value.code, 'SAMPLE7');
+  });
+
   group('load', () {
     test('shows the code and the board', () async {
       referrals.boardResult = Ok<Leaderboard>(friendsBoard());

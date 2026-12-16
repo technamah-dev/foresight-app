@@ -26,8 +26,7 @@ class ReferralView extends GetView<ReferralViewModel> {
             tooltip: 'referral.refresh'.tr,
             icon: const Icon(Icons.refresh_rounded),
             onPressed:
-                controller.savingSharing.value ||
-                    controller.redeeming.value ||
+                controller.busy ||
                     controller.state.value is ViewLoading<InviteData>
                 ? null
                 : () => unawaited(controller.load()),
@@ -76,26 +75,40 @@ class _Invite extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      summary.code,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: theme.colorScheme.onPrimary,
-                        letterSpacing: 1.2,
+              Text(
+                summary.code,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: theme.colorScheme.onPrimary,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Obx(
+                () => Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.onPrimary,
                       ),
+                      onPressed: controller.replacing.value
+                          ? null
+                          : () => unawaited(controller.copyCode()),
+                      icon: const Icon(Icons.copy),
+                      label: Text('referral.copy'.tr),
                     ),
-                  ),
-                  TextButton.icon(
-                    style: TextButton.styleFrom(
-                      foregroundColor: theme.colorScheme.onPrimary,
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.onPrimary,
+                      ),
+                      onPressed: controller.busy
+                          ? null
+                          : () => unawaited(controller.replaceCode()),
+                      icon: const Icon(Icons.autorenew_rounded),
+                      label: Text('referral.replace'.tr),
                     ),
-                    onPressed: () => unawaited(controller.copyCode()),
-                    icon: const Icon(Icons.copy),
-                    label: Text('referral.copy'.tr),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -129,7 +142,8 @@ class _Invite extends StatelessWidget {
           () => PrimaryButton(
             label: 'referral.redeem'.tr,
             loading: controller.redeeming.value,
-            onPressed: controller.savingSharing.value
+            onPressed:
+                controller.replacing.value || controller.savingSharing.value
                 ? null
                 : () => unawaited(controller.redeem()),
           ),
@@ -144,8 +158,7 @@ class _Invite extends StatelessWidget {
               title: Text('referral.share'.tr),
               subtitle: Text('referral.share_hint'.tr),
               value: board.sharing,
-              onChanged:
-                  controller.savingSharing.value || controller.redeeming.value
+              onChanged: controller.busy
                   ? null
                   : (value) =>
                         unawaited(controller.changeSharing(sharing: value)),

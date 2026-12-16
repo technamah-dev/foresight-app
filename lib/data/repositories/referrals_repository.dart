@@ -5,6 +5,8 @@ import 'package:foresight/data/models/referrals.dart';
 abstract interface class ReferralsRepository {
   Future<Result<ReferralSummary>> summary();
 
+  Future<Result<ReferralSummary>> replaceCode(String currentCode);
+
   Future<Result<Leaderboard>> leaderboard();
 
   Future<Result<Leaderboard>> setSharing({required bool sharing});

@@ -78,6 +78,13 @@ final class ReferralsRepositoryImpl implements ReferralsRepository {
       ErrorMapper.guard(_remote.summary, logger: _logger);
 
   @override
+  Future<Result<ReferralSummary>> replaceCode(String currentCode) =>
+      ErrorMapper.guard(
+        () => _remote.replaceCode(currentCode),
+        logger: _logger,
+      );
+
+  @override
   Future<Result<Leaderboard>> leaderboard() =>
       ErrorMapper.guard(_remote.leaderboard, logger: _logger);
 

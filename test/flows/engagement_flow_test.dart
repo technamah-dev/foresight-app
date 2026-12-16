@@ -311,6 +311,16 @@ void main() {
     ]);
     expect(dialog.messages, contains('referral.copied'));
     expect(analytics.names, contains('invite_code_copied'));
+    dialog.confirmAnswer = false;
+    await tapAndSettle(tester, find.text('Replace code'));
+    expect(find.text('SAMPLE7'), findsOneWidget);
+    dialog.confirmAnswer = true;
+    await tapAndSettle(tester, find.text('Replace code'));
+    expect(find.text('DEMO0001'), findsOneWidget);
+    await tapAndSettle(tester, find.byTooltip('Refresh friends'));
+    expect(find.text('DEMO0001'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Copy'));
+    expect(copied.last, {'text': 'DEMO0001'});
 
     await reveal(tester, find.text('Your score is hidden from friends.'));
     expect(find.text('Sample Friend A'), findsNothing);

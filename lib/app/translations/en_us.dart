@@ -413,6 +413,12 @@ const Map<String, String> enUs = {
   'referral.redeem': 'Redeem',
   'referral.redeemed': 'Code redeemed. You’re connected.',
   'referral.refresh': 'Refresh friends',
+  'referral.replace': 'Replace code',
+  'referral.replace_hint':
+      'The old code will stop working immediately. '
+      'Friends already connected will stay connected.',
+  'referral.replace_title': 'Replace your invite code?',
+  'referral.replaced': 'New invite code ready.',
   'referral.resolved_many': '@count resolved forecasts',
   'referral.resolved_one': '1 resolved forecast',
   'referral.score': 'Forecast score @score',
