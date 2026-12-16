@@ -7,6 +7,12 @@ abstract interface class AccountRepository {
   /// from the server again, as after a Pro purchase.
   Future<Result<Account>> me({bool refresh = false});
 
+  /// Counts other signed-in sessions, including those awaiting refresh.
+  Future<Result<int>> otherSessions();
+
+  /// Keeps this session and its local credentials intact.
+  Future<Result<void>> endOtherSessions();
+
   /// Under the region's minimum age is a `ValidationFailure`.
   Future<Result<void>> setDateOfBirth(DateTime dateOfBirth);
 

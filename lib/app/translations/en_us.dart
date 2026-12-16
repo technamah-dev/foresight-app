@@ -330,6 +330,18 @@ const Map<String, String> enUs = {
   'profile.real_money': 'Real-money account',
   'profile.region': 'Region: @region',
   'profile.reminders': 'Session reminders',
+  'profile.sessions': 'Other sessions',
+  'profile.sessions_end': 'End other sessions',
+  'profile.sessions_ended': 'Signed out of all other sessions.',
+  'profile.sessions_hint': 'Review other sign-ins and stay signed in here.',
+  'profile.sessions_many':
+      'You have @count other sessions. '
+      'Ending all other sessions keeps you signed in here.',
+  'profile.sessions_none': 'You’re signed in only here.',
+  'profile.sessions_one':
+      'You have one other session. '
+      'Ending all other sessions keeps you signed in here.',
+  'profile.sessions_title': 'End all other sessions?',
   'profile.sign_out_all': 'Sign out of all devices',
   'profile.sign_out_all_message':
       "You'll be signed out here and on every other device.",

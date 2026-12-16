@@ -45,6 +45,8 @@ Each row proposes **Collected = Yes** for the stated scope. Use **Processed ephe
 
 ## Deletion and publication checks
 
+Sprint 15 local tests return a count of other sessions without identifiers, device names or locations. Ending those sessions removes associated refresh tokens, pending deletion challenges, device bindings and queued pushes. The current sign-in and account history remain.
+
 Sprint 8 local tests use a separate deletion code sent to the verified contact. The code is bound to the signed-in session and submitted in the deletion request body. Synthetic profiles, consent history and sessions are removed together. Temporary keyed rate limits expire separately. No live delivery, device vendor, production retention or backup deletion was tested.
 
 1. Exercise Profile → Delete account, including cancellation, failure, successful `DELETE /me`, sign-out and session invalidation. Blocked-region and underage screens also offer deletion. Verify backend reauthentication, removal of stored device mappings, downstream erasure and backup expiry. Local token removal alone cannot establish erasure.

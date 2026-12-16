@@ -261,6 +261,18 @@ void main() {
       await auth.requestOtp(contact);
       final other = await auth.verifyOtp(contact, await inbox());
       expect(other.isNewUser, isFalse);
+      expect(await account.otherSessions(), 1);
+      await account.endOtherSessions();
+      expect(await account.otherSessions(), 0);
+      await expectLater(
+        tokenApi.refresh(other.tokens.refreshToken),
+        throwsA(isA<UnauthorizedException>()),
+      );
+      expect((await account.me()).displayName, 'Example');
+      await command('advance');
+      await auth.requestOtp(contact);
+      final remaining = await auth.verifyOtp(contact, await inbox());
+      expect(await account.otherSessions(), 1);
       await account.requestDeletionCode();
       final repo = AccountRepositoryImpl(remote: account, session: restored);
       addTearDown(repo.dispose);
@@ -269,7 +281,7 @@ void main() {
       expect(store.values, isEmpty);
       expect((await guestReferrals.leaderboard()).isAlone, isTrue);
       await expectLater(
-        tokenApi.refresh(other.tokens.refreshToken),
+        tokenApi.refresh(remaining.tokens.refreshToken),
         throwsA(isA<UnauthorizedException>()),
       );
     });

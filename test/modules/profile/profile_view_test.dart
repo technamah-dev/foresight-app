@@ -128,6 +128,20 @@ void main() {
     expect(navigation.calls, isEmpty);
   });
 
+  testWidgets('other sessions is accessible at double text size', (
+    tester,
+  ) async {
+    when(account.otherSessions).thenAnswer((_) async => const Ok(0));
+    await open(tester, textScale: 2);
+    final row = find.text('Other sessions');
+    await reveal(tester, row);
+    await tester.pumpAndSettle();
+    await expectAccessibleScreen(tester);
+    await tester.tap(row);
+    await tester.pump();
+    expect(dialog.messages, ['profile.sessions_none']);
+  });
+
   testWidgets('Pro on, no name and no contact', (tester) async {
     when(() => account.me()).thenAnswer(
       (_) async => Ok<Account>(_sample(name: null, email: null, isPro: true)),
@@ -203,8 +217,8 @@ void main() {
 
   testWidgets('signing out of this device', (tester) async {
     await open(tester);
-    await reveal(tester, find.text('Delete account'));
-
+    await reveal(tester, find.text('Sign out'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
     await tester.pump();
 

@@ -172,6 +172,33 @@ void main() {
     int calls(String method) =>
         api.calls.where((call) => call.method == method).length;
 
+    test('other sessions bypass account cache and keep this login', () async {
+      api.respond = (c) => {'otherSessions': c.method == 'GET' ? 1 : 0};
+      expect(_ok(await repository.otherSessions()), 1);
+      expect(_ok(await repository.otherSessions()), 1);
+      expect(calls('GET'), 2);
+      expect(await repository.endOtherSessions(), isA<Ok<void>>());
+      expect(session.signOuts, isEmpty);
+    });
+
+    test(
+      'demo sign-outs reset on account changes without network calls',
+      () async {
+        final demo = AccountRepositoryImpl(
+          remote: AccountRemoteDataSource(api),
+          session: session,
+          demoOtherSessions: 2,
+        );
+        addTearDown(demo.dispose);
+        expect(_ok(await demo.otherSessions()), 2);
+        await demo.endOtherSessions();
+        expect(_ok(await demo.otherSessions()), 0);
+        session.sessionGeneration++;
+        expect(_ok(await demo.otherSessions()), 2);
+        expect(api.calls, isEmpty);
+      },
+    );
+
     test('keeps the account for a minute', () async {
       api.respond = (_) => _account();
 

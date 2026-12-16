@@ -13,6 +13,7 @@ final class AccountRepositoryImpl implements AccountRepository {
   AccountRepositoryImpl({
     required this._remote,
     required this._session,
+    this._demoOtherSessions,
     DateTime Function()? now,
     this._logger = const SilentLogger(),
   }) : _cache = TtlCache<Account>(ttl: cacheTtl, now: now) {
@@ -24,6 +25,8 @@ final class AccountRepositoryImpl implements AccountRepository {
 
   final AccountRemoteDataSource _remote;
   final SessionManager _session;
+  final int? _demoOtherSessions;
+  int? _demoEndedGeneration;
   final AppLogger _logger;
   final TtlCache<Account> _cache;
   late final StreamSubscription<SessionEvent> _subscription;
@@ -32,6 +35,22 @@ final class AccountRepositoryImpl implements AccountRepository {
   Future<Result<Account>> me({bool refresh = false}) => ErrorMapper.guard(() {
     if (refresh) _cache.clear();
     return _cache.getOrLoad(_remote.me);
+  }, logger: _logger);
+
+  @override
+  Future<Result<int>> otherSessions() => ErrorMapper.guard(() async {
+    final demo = _demoOtherSessions;
+    if (demo == null) return await _remote.otherSessions();
+    return _demoEndedGeneration == _session.sessionGeneration ? 0 : demo;
+  }, logger: _logger);
+
+  @override
+  Future<Result<void>> endOtherSessions() => ErrorMapper.guard(() async {
+    if (_demoOtherSessions == null) {
+      await _remote.endOtherSessions();
+    } else {
+      _demoEndedGeneration = _session.sessionGeneration;
+    }
   }, logger: _logger);
 
   @override

@@ -176,6 +176,49 @@ class ProfileViewModel extends GetxController {
   void openAccountDeletion() =>
       unawaited(_navigation.toNamed(Routes.accountDeletion));
 
+  /// Always check before prompting, since a sign-in elsewhere can change
+  /// the count without a profile update.
+  Future<void> reviewSessions() async {
+    if (_closed || busy.value || !_session.isAuthenticated) return;
+    final generation = _session.sessionGeneration;
+    bool stale() =>
+        _closed ||
+        !_session.isAuthenticated ||
+        generation != _session.sessionGeneration;
+    busy.value = true;
+    try {
+      final result = await _account.otherSessions();
+      if (stale()) return;
+      switch (result) {
+        case Err(:final failure):
+          _dialog.showMessage(failure.messageKey);
+        case Ok(:final value):
+          if (value == 0) {
+            _dialog.showMessage('profile.sessions_none');
+            return;
+          }
+          final confirmed = await _dialog.confirm(
+            titleKey: 'profile.sessions_title',
+            messageKey: value == 1
+                ? 'profile.sessions_one'
+                : 'profile.sessions_many',
+            messageParams: {'count': value.toString()},
+            confirmKey: 'profile.sessions_end',
+            destructive: true,
+          );
+          if (!confirmed || stale()) return;
+          final ended = await _account.endOtherSessions();
+          if (stale()) return;
+          _dialog.showMessage(switch (ended) {
+            Ok() => 'profile.sessions_ended',
+            Err(:final failure) => failure.messageKey,
+          });
+      }
+    } finally {
+      if (!_closed) busy.value = false;
+    }
+  }
+
   /// Asks first; [everywhere] also ends the sessions on other devices.
   Future<void> signOut({bool everywhere = false}) async {
     if (busy.value) return;
