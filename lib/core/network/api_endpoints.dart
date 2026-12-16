@@ -40,6 +40,10 @@ abstract final class ApiEndpoints {
 
   static const practiceActivity = '/practice/activity';
 
+  static const watchlist = '/watchlist';
+  static String watch(String ticker) =>
+      '$watchlist/${Uri.encodeComponent(ticker)}';
+
   // Alerts and push
   static const alerts = '/alerts';
   static String alert(String id) => '$alerts/${Uri.encodeComponent(id)}';

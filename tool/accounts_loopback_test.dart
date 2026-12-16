@@ -14,10 +14,15 @@ import 'package:foresight/core/services/secure_session_service.dart';
 import 'package:foresight/core/utils/idempotency.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/data/datasources/remote/account_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/alerts_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/config_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/eligibility_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/practice_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/referrals_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/watchlist_remote_data_source.dart';
+import 'package:foresight/data/models/alert.dart';
+import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/otp_challenge.dart';
 import 'package:foresight/data/models/points.dart';
@@ -159,7 +164,54 @@ void main() {
       await expectLater(practice.portfolio(), throwsA(isA<ServerException>()));
       await account.acceptDisclosures('v2');
       expect(await next(), OnboardingStep.done);
+      const ticker = 'SAMPLE-CPI-27JAN';
+      final watches = WatchlistRemoteDataSource(signed);
+      await watches.add(ticker);
+      await watches.add(ticker);
+      expect(await watches.list(), [ticker]);
+      final alerts = AlertsRemoteDataSource(signed);
+      await alerts.registerDevice(
+        token: 'local-test-token',
+        platform: DevicePlatform.android,
+      );
+      const rule = NewAlert(ticker: ticker, type: AlertType.result);
+      final alert = await alerts.create(rule);
+      expect((await alerts.alerts()).single.id, alert.id);
+      await expectLater(alerts.create(rule), throwsA(isA<RefusedException>()));
+      await watches.remove(ticker);
+      expect(await watches.list(), isEmpty);
       await exercisePractice(practice, command);
+      await command('check-alert');
+      await alerts.delete(alert.id);
+      expect(await alerts.alerts(), isEmpty);
+      final referrals = ReferralsRemoteDataSource(signed);
+      final summary = await referrals.summary();
+      expect(summary.rewardNote, isNull);
+      await expectLater(
+        referrals.redeem(summary.code),
+        throwsA(isA<RefusedException>()),
+      );
+      final row = (await referrals.leaderboard()).entries.single;
+      expect(row.isYou, isTrue);
+      expect(row.rank, 1);
+      expect(row.brier?.tenThousandths, 1849);
+      const guest = OtpDestination.email('guest@example.test');
+      await auth.requestOtp(guest);
+      final guestLogin = await auth.verifyOtp(guest, await inbox());
+      final guestDio = client();
+      guestDio.options.headers[ApiHeaders.authorization] =
+          'Bearer ${guestLogin.tokens.accessToken}';
+      final guestApi = DioApiClient(guestDio);
+      final friend = AccountRemoteDataSource(guestApi);
+      await friend.setDateOfBirth(DateTime(1995));
+      await friend.acceptDisclosures('v2');
+      final guestReferrals = ReferralsRemoteDataSource(guestApi);
+      await guestReferrals.redeem(summary.code);
+      expect((await referrals.summary()).joinedCount, 1);
+      final friends = (await guestReferrals.leaderboard()).entries;
+      expect(friends.first.displayName, 'Example');
+      expect(friends.last.isYou, isTrue);
+      expect(friends.last.rank, isNull);
       await command('advance');
       await auth.requestOtp(contact);
       final other = await auth.verifyOtp(contact, await inbox());
@@ -170,6 +222,7 @@ void main() {
       expect(await repo.deleteAccount(await inbox()), isA<Ok<void>>());
       expect(restored.isAuthenticated, isFalse);
       expect(store.values, isEmpty);
+      expect((await guestReferrals.leaderboard()).isAlone, isTrue);
       await expectLater(
         tokenApi.refresh(other.tokens.refreshToken),
         throwsA(isA<UnauthorizedException>()),
