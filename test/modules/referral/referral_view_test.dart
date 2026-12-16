@@ -116,7 +116,7 @@ void main() {
     await open(tester);
 
     expect(find.text('1 friend joined with your code.'), findsOneWidget);
-    await reveal(tester, find.text('Invite friends to compare forecasts.'));
+    await reveal(tester, find.text('Your score is hidden from friends.'));
     expect(find.text('A note from the server.'), findsNothing);
   });
 

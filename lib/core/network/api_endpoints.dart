@@ -62,5 +62,6 @@ abstract final class ApiEndpoints {
   static const referrals = '/referrals';
   static const redeemReferral = '/referrals/redeem';
   static const friendsLeaderboard = '/leaderboard/friends';
+  static const friendSharing = '$friendsLeaderboard/sharing';
   static const limits = '/limits';
 }

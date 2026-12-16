@@ -149,7 +149,7 @@ class TestInitialBinding extends Bindings {
       );
     // The real data layer, over [api].
     DataLayer.register(
-      demoLibrary: env.useMockData,
+      demoEngagement: env.useMockData,
       api: api,
       session: sessionManager,
       featureFlags: featureFlags,

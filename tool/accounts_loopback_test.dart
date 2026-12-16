@@ -237,10 +237,16 @@ void main() {
       final guestReferrals = ReferralsRemoteDataSource(guestApi);
       await guestReferrals.redeem(summary.code);
       expect((await referrals.summary()).joinedCount, 1);
-      final friends = (await guestReferrals.leaderboard()).entries;
+      expect((await guestReferrals.leaderboard()).sharing, isFalse);
+      expect((await referrals.setSharing(sharing: true)).isAlone, isTrue);
+      expect((await guestReferrals.leaderboard()).isAlone, isTrue);
+      final friends = (await guestReferrals.setSharing(sharing: true)).entries;
       expect(friends.first.displayName, 'Example');
       expect(friends.last.isYou, isTrue);
       expect(friends.last.rank, isNull);
+      expect((await referrals.setSharing(sharing: false)).isAlone, isTrue);
+      expect((await guestReferrals.leaderboard()).isAlone, isTrue);
+      expect((await referrals.setSharing(sharing: true)).entries, hasLength(2));
       await command('advance');
       await auth.requestOtp(contact);
       final other = await auth.verifyOtp(contact, await inbox());

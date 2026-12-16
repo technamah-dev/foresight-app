@@ -143,6 +143,7 @@ void main() {
           'joinedCount': 0,
         },
         ApiEndpoints.friendsLeaderboard => <String, Object?>{
+          'sharing': false,
           'entries': <Object?>[],
         },
         _ => throw const RefusedException(Refusal.ownCode),

@@ -82,6 +82,13 @@ final class ReferralsRepositoryImpl implements ReferralsRepository {
       ErrorMapper.guard(_remote.leaderboard, logger: _logger);
 
   @override
+  Future<Result<Leaderboard>> setSharing({required bool sharing}) =>
+      ErrorMapper.guard(
+        () => _remote.setSharing(sharing: sharing),
+        logger: _logger,
+      );
+
+  @override
   Future<Result<void>> redeem(String code) =>
       ErrorMapper.guard(() => _remote.redeem(code), logger: _logger);
 }

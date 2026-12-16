@@ -3,6 +3,7 @@ import 'package:foresight/core/network/api_client.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/datasources/mock/mock_library.dart';
+import 'package:foresight/data/datasources/mock/mock_referrals.dart';
 import 'package:foresight/data/datasources/remote/account_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/ai_brief_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/alerts_remote_data_source.dart';
@@ -47,7 +48,7 @@ abstract final class DataLayer {
     required FeatureFlagService featureFlags,
     required AppLogger logger,
     bool permanent = false,
-    bool demoLibrary = false,
+    bool demoEngagement = false,
   }) {
     final account = AccountRepositoryImpl(
       remote: AccountRemoteDataSource(api),
@@ -57,6 +58,10 @@ abstract final class DataLayer {
     final eligibility = EligibilityRepositoryImpl(
       remote: EligibilityRemoteDataSource(api),
       sessionEvents: session.events,
+      logger: logger,
+    );
+    final referrals = ReferralsRepositoryImpl(
+      remote: ReferralsRemoteDataSource(api),
       logger: logger,
     );
     Get
@@ -97,7 +102,7 @@ abstract final class DataLayer {
         permanent: permanent,
       )
       ..put<LibraryRepository>(
-        demoLibrary
+        demoEngagement
             ? MockLibrary(session)
             : LibraryRepositoryImpl(
                 WatchlistRemoteDataSource(api),
@@ -120,10 +125,7 @@ abstract final class DataLayer {
         permanent: permanent,
       )
       ..put<ReferralsRepository>(
-        ReferralsRepositoryImpl(
-          remote: ReferralsRemoteDataSource(api),
-          logger: logger,
-        ),
+        demoEngagement ? MockReferrals(session, referrals) : referrals,
         permanent: permanent,
       )
       ..put<LimitsRepository>(

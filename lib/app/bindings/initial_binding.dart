@@ -89,7 +89,7 @@ class InitialBinding extends Bindings {
         permanent: true,
       );
     DataLayer.register(
-      demoLibrary: env.useMockData,
+      demoEngagement: env.useMockData,
       api: services.api,
       session: services.session,
       featureFlags: featureFlags,

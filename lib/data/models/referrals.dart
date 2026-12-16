@@ -110,13 +110,15 @@ final class LeaderboardEntry {
 /// `GET /leaderboard/friends`: ranked entries by rank (ties share one), then
 /// the unranked; at most one entry is the user.
 final class Leaderboard {
-  const Leaderboard(this.entries);
+  const Leaderboard(this.entries, {this.sharing = false});
 
   factory Leaderboard.fromJson(Object? json) {
-    final entries = JsonReader.of(
-      json,
-      'leaderboard',
-    ).list('entries', LeaderboardEntry.fromJson);
+    final reader = JsonReader.of(json, 'leaderboard');
+    final sharing = reader.required<bool>('sharing');
+    final entries = reader.list('entries', LeaderboardEntry.fromJson);
+    if (!sharing && entries.any((entry) => !entry.isYou)) {
+      throw const FormatException('private leaderboard contains friends');
+    }
     if (entries.where((entry) => entry.isYou).length > 1) {
       throw const FormatException('entries has more than one isYou');
     }
@@ -132,11 +134,12 @@ final class Leaderboard {
         lastRank = rank;
       }
     }
-    return Leaderboard(entries);
+    return Leaderboard(entries, sharing: sharing);
   }
 
+  final bool sharing;
   final List<LeaderboardEntry> entries;
 
-  /// Just the user: no friend has joined yet.
+  /// No friends are visible on this board.
   bool get isAlone => entries.every((entry) => entry.isYou);
 }

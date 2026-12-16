@@ -312,10 +312,17 @@ void main() {
     expect(dialog.messages, contains('referral.copied'));
     expect(analytics.names, contains('invite_code_copied'));
 
-    // The friends leaderboard, with the user's own row as "You".
+    await reveal(tester, find.text('Your score is hidden from friends.'));
+    expect(find.text('Sample Friend A'), findsNothing);
+    await tapAndSettle(tester, find.text('Share my score'));
     await reveal(tester, find.text('Sample Friend B'));
     expect(find.text('Sample Friend A'), findsOneWidget);
     expect(find.text('You'), findsOneWidget);
+    await tapAndSettle(tester, find.byTooltip('Refresh friends'));
+    await reveal(tester, find.text('Sample Friend B'));
+    await tapAndSettle(tester, find.text('Share my score'));
+    expect(find.text('Sample Friend A'), findsNothing);
+    expect(find.text('Your score is hidden from friends.'), findsOneWidget);
   });
 
   testWidgets('Limits → every 30 minutes → the reminder after 30 minutes', (

@@ -7,6 +7,8 @@ abstract interface class ReferralsRepository {
 
   Future<Result<Leaderboard>> leaderboard();
 
+  Future<Result<Leaderboard>> setSharing({required bool sharing});
+
   /// `RefusedFailure` for a code that does not work, the user's own, or a
   /// second one.
   Future<Result<void>> redeem(String code);

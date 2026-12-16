@@ -132,7 +132,24 @@ void main() {
 
   group('Leaderboard', () {
     Leaderboard board(List<Map<String, Object?>> entries) =>
-        Leaderboard.fromJson(<String, Object?>{'entries': entries});
+        Leaderboard.fromJson(<String, Object?>{
+          'entries': entries,
+          'sharing': true,
+        });
+
+    test('requires a sharing flag and rejects friends on a private board', () {
+      for (final json in [
+        {
+          'entries': [_entry()],
+        },
+        {
+          'entries': [_entry()],
+          'sharing': false,
+        },
+      ]) {
+        expect(() => Leaderboard.fromJson(json), throwsFormatException);
+      }
+    });
 
     test('ranked by rank, ties allowed, then the unranked', () {
       final read = board(<Map<String, Object?>>[

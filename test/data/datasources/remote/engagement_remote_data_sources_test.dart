@@ -192,6 +192,22 @@ void main() {
 
     setUp(() => source = ReferralsRemoteDataSource(api));
 
+    test(
+      'requires a confirmed sharing update and sends only the flag',
+      () async {
+        api.respond = (_) => _fixture('referrals/leaderboard.json');
+        expect((await source.setSharing(sharing: true)).sharing, isTrue);
+        expect(api.calls.single.method, 'PUT');
+        expect(api.calls.single.path, '/leaderboard/friends/sharing');
+        expect(api.calls.single.body, {'sharing': true});
+        expect(api.calls.single.authenticated, isTrue);
+        await expectLater(
+          source.setSharing(sharing: false),
+          throwsFormatException,
+        );
+      },
+    );
+
     test('reads the code and the leaderboard', () async {
       api.respond = (call) => switch (call.path) {
         ApiEndpoints.referrals => _fixture('referrals/summary.json'),

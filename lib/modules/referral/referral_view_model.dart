@@ -42,6 +42,36 @@ class ReferralViewModel extends GetxController {
   /// While a code is redeemed, Redeem waits.
   final RxBool redeeming = false.obs;
 
+  final RxBool savingSharing = false.obs;
+
+  Future<void> changeSharing({required bool sharing}) async {
+    final data = _data;
+    if (_closed ||
+        data == null ||
+        savingSharing.value ||
+        redeeming.value ||
+        data.board.sharing == sharing) {
+      return;
+    }
+    savingSharing.value = true;
+    final generation = ++_generation;
+    final result = await _referrals.setSharing(sharing: sharing);
+    if (_closed || generation != _generation) return;
+    savingSharing.value = false;
+    switch (result) {
+      case Ok(:final value):
+        state.value = ViewData<InviteData>((
+          summary: data.summary,
+          board: value,
+        ));
+      case Err(:final failure):
+        // A lost response can follow a successful write. Read back the
+        // server state instead of promising a privacy change.
+        _dialog.showMessage(failure.messageKey);
+        await load();
+    }
+  }
+
   var _closed = false;
   var _generation = 0;
 
@@ -71,6 +101,7 @@ class ReferralViewModel extends GetxController {
   };
 
   Future<void> load() async {
+    if (_closed || savingSharing.value || redeeming.value) return;
     final generation = ++_generation;
     state.value = const ViewLoading<InviteData>();
     final summaryAnswer = _referrals.summary();
@@ -103,7 +134,7 @@ class ReferralViewModel extends GetxController {
 
   Future<void> redeem() async {
     final data = _data;
-    if (data == null || redeeming.value) return;
+    if (data == null || redeeming.value || savingSharing.value) return;
     final code = ReferralCode.normalize(friendCode.text);
     if (code == null) {
       _dialog.showMessage('referral.code_invalid');
@@ -116,7 +147,6 @@ class ReferralViewModel extends GetxController {
     redeeming.value = true;
     final result = await _referrals.redeem(code);
     if (_closed) return;
-    redeeming.value = false;
     switch (result) {
       case Ok():
         friendCode.clear();
@@ -126,9 +156,10 @@ class ReferralViewModel extends GetxController {
       case Err(:final failure):
         _dialog.showMessage(failure.messageKey);
     }
+    if (!_closed) redeeming.value = false;
   }
 
-  /// The new friend shows on the board; a failure keeps the old board.
+  /// Recheck mutual sharing after redemption.
   Future<void> _refreshBoard() async {
     final generation = _generation;
     final result = await _referrals.leaderboard();
