@@ -12,3 +12,5 @@ final class MarketNotice {
   final bool read;
   MarketNotice asRead() => MarketNotice(event, read: true);
 }
+
+typedef NoticeFeed = ({List<MarketNotice> items, bool pushPaused});

@@ -185,11 +185,18 @@ void main() {
       await exercisePractice(practice, command);
       await command('check-alert');
       final notices = NoticesRemoteDataSource(signed);
-      final notice = (await notices.list()).single;
+      final notice = (await notices.list()).items.single;
       expect(notice.read, isFalse);
       expect(notice.event.ticker, ticker);
+      expect((await notices.list()).pushPaused, isFalse);
+      await notices.setPushPaused(paused: true);
+      expect((await notices.list()).pushPaused, isTrue);
+      await notices.markBatch([notice.event.id]);
+      expect((await notices.list()).items.single.read, isTrue);
+      await notices.setPushPaused(paused: false);
+      expect((await notices.list()).pushPaused, isFalse);
       await notices.markRead(notice.event.id);
-      expect((await notices.list()).single.read, isTrue);
+      expect((await notices.list()).items.single.read, isTrue);
       final briefs = AiBriefRemoteDataSource(signed);
       await expectLater(
         briefs.brief(ticker),

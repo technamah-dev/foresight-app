@@ -44,8 +44,52 @@ class AlertsViewModel extends GetxController {
         const ViewLoading<List<MarketNotice>>(),
       );
   final RxSet<String> pending = <String>{}.obs;
+  final RxBool unreadOnly = false.obs;
+  final RxBool pushPaused = false.obs;
+  final RxBool updatingInbox = false.obs;
+
+  Future<void> updateInbox({bool? paused}) async {
+    final repo = _library;
+    final current = inbox.value;
+    if (repo == null ||
+        updatingInbox.value ||
+        _closed ||
+        pending.isNotEmpty ||
+        page.value != LibraryPage.inbox ||
+        current is! ViewData<List<MarketNotice>>) {
+      return;
+    }
+    final items = current.data;
+    final ids = [
+      for (final n in items)
+        if (!n.read) n.event.id,
+    ];
+    if (paused == null && ids.isEmpty) return;
+    updatingInbox.value = true;
+    final generation = _generation;
+    try {
+      final result = paused == null
+          ? await repo.markBatch(ids)
+          : await repo.setPushPaused(paused: paused);
+      if (_closed || generation != _generation) return;
+      switch (result) {
+        case Ok():
+          if (paused != null) {
+            pushPaused.value = paused;
+          } else {
+            inbox.value = ViewData([for (final n in items) n.asRead()]);
+          }
+        case Err(:final failure):
+          _dialog.showMessage(failure.messageKey);
+      }
+    } finally {
+      if (!_closed) updatingInbox.value = false;
+    }
+  }
+
   bool get hasLibrary => _library != null;
   Future<void> show(LibraryPage next) async {
+    if (updatingInbox.value) return;
     page.value = next;
     final repo = _library;
     if (next == LibraryPage.rules || repo == null) {
@@ -72,10 +116,9 @@ class AlertsViewModel extends GetxController {
       if (_closed || generation != _generation) return;
       switch (result) {
         case Ok(:final value):
-          inbox.value = value.isEmpty
-              ? const ViewEmpty<List<MarketNotice>>()
-              : ViewData(value);
-          titles.load(value.map((n) => n.event.ticker));
+          pushPaused.value = value.pushPaused;
+          inbox.value = ViewData(value.items);
+          titles.load(value.items.map((n) => n.event.ticker));
         case Err(:final failure):
           inbox.value = ViewFailure(failure);
       }
@@ -102,7 +145,7 @@ class AlertsViewModel extends GetxController {
   }
 
   Future<void> visit(String ticker, {MarketNotice? notice}) async {
-    if (_closed || !pending.add(ticker)) return;
+    if (_closed || updatingInbox.value || !pending.add(ticker)) return;
     final repo = _library;
     final generation = _generation;
     if (notice != null && !notice.read && repo != null) {

@@ -17,9 +17,14 @@ final class LibraryRepositoryImpl implements LibraryRepository {
         () => saved ? _watches.add(ticker) : _watches.remove(ticker),
       );
   @override
-  Future<Result<List<MarketNotice>>> notices() =>
-      ErrorMapper.guard(_notices.list);
+  Future<Result<NoticeFeed>> notices() => ErrorMapper.guard(_notices.list);
   @override
   Future<Result<void>> markRead(String id) =>
       ErrorMapper.guard(() => _notices.markRead(id));
+  @override
+  Future<Result<void>> markBatch(List<String> ids) =>
+      ErrorMapper.guard(() => _notices.markBatch(ids));
+  @override
+  Future<Result<void>> setPushPaused({required bool paused}) =>
+      ErrorMapper.guard(() => _notices.setPushPaused(paused: paused));
 }

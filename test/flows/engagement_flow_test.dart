@@ -200,21 +200,48 @@ void main() {
     expect(find.textContaining('Tap the bookmark'), findsOneWidget);
   });
 
+  testWidgets(
+    'push pause keeps inbox available and bulk reads survive reopening',
+    (tester) async {
+      await boot(tester);
+      await tapAndSettle(tester, find.byTooltip('Notifications'));
+      await tapAndSettle(tester, find.text('Pause push alerts'));
+      await tapAndSettle(tester, find.text('Unread only'));
+      expect(find.textContaining('Unread ·'), findsNWidgets(2));
+      await tapAndSettle(tester, find.text('Mark all as read'));
+      expect(find.text('You’re all caught up.'), findsOneWidget);
+      await tapAndSettle(tester, find.text('Show all notifications'));
+      expect(find.text(bitcoinTitle), findsOneWidget);
+      await back(tester);
+      await tapAndSettle(tester, find.byTooltip('Notifications'));
+      expect(find.text('Mark all as read'), findsNothing);
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+      await tapAndSettle(tester, find.text('Pause push alerts'));
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isFalse,
+      );
+    },
+  );
+
   testWidgets('inbox opens the market, remembers reads and manages alerts', (
     tester,
   ) async {
     await boot(tester);
     await tapAndSettle(tester, find.byTooltip('Notifications'));
     expect(title('Notifications'), findsOneWidget);
-    expect(find.textContaining('Unread'), findsNWidgets(2));
+    expect(find.textContaining('Unread ·'), findsNWidgets(2));
     await tapAndSettle(tester, find.text(bitcoinTitle));
     expect(Get.currentRoute, Routes.marketDetailOf(bitcoin));
     await back(tester);
-    expect(find.textContaining('Unread'), findsOneWidget);
+    expect(find.textContaining('Unread ·'), findsOneWidget);
     await tapAndSettle(tester, find.byTooltip('Manage alerts'));
     expect(title('Alerts'), findsOneWidget);
     await tapAndSettle(tester, find.byTooltip('Notifications'));
-    expect(find.textContaining('Unread'), findsOneWidget);
+    expect(find.textContaining('Unread ·'), findsOneWidget);
   });
 
   testWidgets('Market detail → bell → a result alert → Alerts → delete', (
