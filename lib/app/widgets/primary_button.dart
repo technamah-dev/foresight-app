@@ -33,7 +33,7 @@ class PrimaryButton extends StatelessWidget {
         style: destructive
             ? FilledButton.styleFrom(
                 backgroundColor: SemanticColors.of(context).warning,
-                foregroundColor: colors.onPrimary,
+                foregroundColor: colors.onError,
               )
             : null,
         child: loading

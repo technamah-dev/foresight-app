@@ -413,7 +413,8 @@ class _BuyBar extends StatelessWidget {
         onPressed: open ? () => onBuy(side) : null,
         style: FilledButton.styleFrom(
           backgroundColor: color,
-          foregroundColor: theme.colorScheme.onPrimary,
+          // White in light mode, near-black on the lighter dark-mode fills.
+          foregroundColor: theme.colorScheme.onSecondary,
         ),
         child: Text(labelKey.tr, textAlign: TextAlign.center),
       ),

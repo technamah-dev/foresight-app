@@ -26,7 +26,7 @@ class MarketCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = featured ? Spotlight.colors : theme.colorScheme;
     final ink = featured ? colors.onPrimary : colors.onSurface;
     final muted = featured
         ? colors.secondaryContainer

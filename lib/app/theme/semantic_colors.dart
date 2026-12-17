@@ -32,6 +32,19 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
     warningContainer: AppColors.warningContainer,
   );
 
+  /// The approved dark partners (Sprint 22 spec D0).
+  static const SemanticColors dark = SemanticColors(
+    yes: AppDarkColors.yes,
+    yesContainer: AppDarkColors.yesContainer,
+    no: AppDarkColors.no,
+    noContainer: AppDarkColors.noContainer,
+    pro: AppDarkColors.pro,
+    proContainer: AppDarkColors.proContainer,
+    proContainerSubtle: AppDarkColors.proContainerSubtle,
+    warning: AppDarkColors.warning,
+    warningContainer: AppDarkColors.warningContainer,
+  );
+
   final Color yes;
   final Color yesContainer;
   final Color no;

@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-17. **All planned work is done. The owner lifted the review pause for Sprint 21 (realistic mock data), which is in review.** Start with the [final handover](#final-handover-2026-12-17) below.
+Last updated 2026-12-17. **All planned work is done. The owner lifted the review pause for Sprint 21 (realistic mock data) and Sprint 22 (dark theme), both in review.** Start with the [final handover](#final-handover-2026-12-17) below.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -16,9 +16,9 @@ Last updated 2026-12-17. **All planned work is done. The owner lifted the review
 ### Where it stands
 
 - **The Phase 1 app is built, in practice mode with points.** It covers onboarding, markets with live prices, practice trading, portfolio and results, alerts and push, the AI brief, Pro, invite friends, limits, profile and account deletion. The Phase 2 real-money screens are shells behind a flag and do nothing until Kalshi's TSV details arrive.
-- **Every task in section 5 is ticked.** Sprints 0 to 21 are built. Sprint 0 is merged ([#1](https://github.com/technamah-dev/foresight-app/pull/1)). Sprints 1 to 21 are open or draft PRs [#2](https://github.com/technamah-dev/foresight-app/pull/2) to [#22](https://github.com/technamah-dev/foresight-app/pull/22), each stacked on the one before. The [review queue](#4-current-state) lists them all.
-- **Backend.** `technamah-dev/foresight-backend` `main` is deployed to Cloud Run staging and serves Kalshi demo market data. Its auth, account and practice endpoints are still 501 stubs there. Sprints 8 to 16 built those features on the backend too, as stacked draft PRs [#1](https://github.com/technamah-dev/foresight-backend/pull/1) to [#9](https://github.com/technamah-dev/foresight-backend/pull/9). They were tested locally against the app and never deployed. Sprints 17 to 21 changed only the app.
-- **Checks.** The last full `tool/check.sh` on `sprint-21-mock-data` ended with `All checks passed.`: 2,191 tests, view models at 99.4% and repositories at 100% line coverage, the Android dev debug build, the iOS simulator build, the privacy manifest and the OSV scan. The only warning is the known `freerasp` Kotlin migration warning.
+- **Every task in section 5 is ticked.** Sprints 0 to 22 are built. Sprint 0 is merged ([#1](https://github.com/technamah-dev/foresight-app/pull/1)). Sprints 1 to 22 are open or draft PRs [#2](https://github.com/technamah-dev/foresight-app/pull/2) to [#23](https://github.com/technamah-dev/foresight-app/pull/23), each stacked on the one before. The [review queue](#4-current-state) lists them all.
+- **Backend.** On 2026-12-17 the owner asked for backend PRs [#1](https://github.com/technamah-dev/foresight-backend/pull/1) to [#9](https://github.com/technamah-dev/foresight-backend/pull/9) (Sprints 8 to 16) to be merged and deployed. They were merged into `main` in order with merge commits, after `tool/check.sh` passed on the Sprint 16 branch (137 tests, 96.6% line coverage), and `main` [8bad3f8](https://github.com/technamah-dev/foresight-backend/commit/8bad3f8) is deployed to Cloud Run staging. Market list, detail, order book and candles answer 200 from Kalshi demo data. **Auth, account, config, eligibility, practice, alerts and referral routes still answer 501 by design.** Those sprints run on test-only SQLite, and the default entry point keeps them closed until the owner approves durable storage, key lifecycle, delivery and retention (backend `ACCOUNTS.md`, `PRACTICE.md`; questions 16 and 19 to 21). Sprints 17 to 22 changed only the app.
+- **Checks.** The last full `tool/check.sh` on `sprint-22-dark-theme` ended with `All checks passed.`: 2,199 tests (and the screen tests again in dark), view models at 99.4% and repositories at 100% line coverage, the Android dev debug build, the iOS simulator build, the privacy manifest and the OSV scan. The only warning is the known `freerasp` Kotlin migration warning.
 - **Nothing costs money yet** beyond the staging Cloud Run project, which has a ₹100 monthly budget alert and at most 2 instances. Firebase is on the free Spark plan. There are no GitHub Actions.
 
 ### Phone test (Samsung Galaxy S10e, Android 12, 2026-12-17)
@@ -27,15 +27,16 @@ The dev build (mock data) was driven over USB with `adb` through every Phase 1 j
 
 - **Mock data limits, not app bugs.** Every market shared one price history and one order book, so the chart and trade price disagreed with the headline chance. Orders returned one canned fill, the balance and portfolio never changed, and the alerts list and session reminder always read back the same. Sprint 21 fixed all of these in the mock layer, so practice trading can now be tried on the dev build.
 - **Fixed after the test: 200% text.** The Welcome title broke mid-word ("Foresig / ht"); it now shrinks to fit on one line. Wrapped button labels touched their borders; buttons now have 8 px vertical padding, and the Welcome sign-in label is centred. On Sign up, from 130% text the channel toggle drops its icons and the phone fields stack, so "Code" and "Phone number" show in full. Widget tests didn't catch these, because a mid-word break or crowded label is not an overflow; new tests cover each fix.
+- **Cold start (build prompt §8, target under 2 s), measured 2026-12-17:** a dev-flavour profile build (arm64) on the S10e, launched from force-stopped with `am start -W`. Seven cold starts took 970 to 1,058 ms (median 1,004 ms). The very first launch after installing took 1,912 ms. `MainActivity` is a `FlutterFragmentActivity` that renders to a surface, so Android waits for Flutter's first frame before it draws: these times are to the first Flutter frame. Not measured: release builds, or the time until Home can be used (signed in, the app lock appears first).
 - **Not tested:** passing the fingerprint or PIN prompts (they need the owner), real push notifications, and the staging or prod builds.
 
 ### Review pause
 
-The owner paused new sprints on 2026-12-17, then the same day asked for Sprint 21 (realistic mock data) after the phone test. Start no further sprint until the owner says what comes next. Until then, work only on review comments. If an earlier branch changes, rebase every later branch onto it, run the full `tool/check.sh` on each and push.
+The owner paused new sprints on 2026-12-17, then the same day asked for Sprint 21 (realistic mock data) after the phone test, and approved the dark palette for Sprint 22. Start no further sprint until the owner says what comes next. Until then, work only on review comments. If an earlier branch changes, rebase every later branch onto it, run the full `tool/check.sh` on each and push.
 
 ### How to review and merge
 
-1. Review the app PRs in order, from #2 to #22. For Sprints 8 to 16, review the matching backend PR alongside the app PR, since each pair was tested together (see the review queue).
+1. Review the app PRs in order, from #2 to #23. For Sprints 8 to 16, review the matching backend PR alongside the app PR, since each pair was tested together (see the review queue).
 2. Merge in order. After each merge, retarget the next PR's base to `main` (GitHub does this on its own if the merged branch is deleted).
 3. Prefer merge commits to squash merges for this stack. A squash gives `main` new commits, so every later branch still carries the old ones and shows conflicts or duplicate changes. If you squash, rebase the next branch with `git rebase --onto main <merged-branch> <next-branch>` before merging it.
 4. Run `tool/check.sh` on `main` after the last merge.
@@ -54,14 +55,12 @@ The owner paused new sprints on 2026-12-17, then the same day asked for Sprint 2
 | freeRASP watcher email and signing key hashes | Owner | Question 4 |
 | Verified App Links | A real domain to host the verification file | Build prompt §9 |
 | Analytics consent | A provider choice and consent text | Question 13 |
-| Running on a physical Android phone, cold start under 2 s | A phone; Flutter's profile mode doesn't run on emulators | Build prompt §8 |
 | iOS | Postponed by the owner; needs TechNamah's Apple team ID | Question 1 |
-| Production deployment of the backend sprints | Owner approval after review | Questions 19 to 22 |
-| Dark theme | Owner approval of derived dark colours; the context doc has none | Section 6, light theme only |
+| Turning on the backend's account, practice and engagement routes (merged and deployed to staging, still closed) | Owner decision on durable storage and delivery, which may cost money | Questions 16, 19 to 22 |
 
 ### Resuming
 
-When the owner says to continue, re-read sections 6 and 7 for new decisions and answers first. The answered questions decide the next sprint, since almost all remaining work depends on them. The only app-only idea left is the dark theme, which needs the owner's approval of colours first.
+When the owner says to continue, re-read sections 6 and 7 for new decisions and answers first. The answered questions decide the next sprint, since almost all remaining work depends on them. No app-only idea is left: the dark theme was built in Sprint 22.
 
 ---
 
@@ -210,7 +209,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 
 ### Review queue
 
-Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 21 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
+Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
 
 | Sprint and plan | Review status | App PR | Backend PR |
 | --- | --- | --- | --- |
@@ -222,20 +221,28 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 21 added on 2
 | [5 · Engagement](docs/sprints/SPRINT5_SPEC.md) | Open | [#6](https://github.com/technamah-dev/foresight-app/pull/6) | — |
 | [6 · Phase 2 shells](docs/sprints/SPRINT6_SPEC.md) | Open | [#7](https://github.com/technamah-dev/foresight-app/pull/7) | — |
 | [7 · Hardening and store preparation](docs/sprints/SPRINT7_SPEC.md) | Draft | [#8](https://github.com/technamah-dev/foresight-app/pull/8) | — |
-| [8 · Authentication and accounts](docs/sprints/SPRINT8_SPEC.md) | Draft | [#9](https://github.com/technamah-dev/foresight-app/pull/9) | [#1](https://github.com/technamah-dev/foresight-backend/pull/1) |
-| [9 · Practice trading backend](docs/sprints/SPRINT9_SPEC.md) | Draft | [#10](https://github.com/technamah-dev/foresight-app/pull/10) | [#2](https://github.com/technamah-dev/foresight-backend/pull/2) |
-| [10 · Engagement backend](docs/sprints/SPRINT10_SPEC.md) | Draft | [#11](https://github.com/technamah-dev/foresight-app/pull/11) | [#3](https://github.com/technamah-dev/foresight-backend/pull/3) |
-| [11 · Saved markets, notifications and Pro](docs/sprints/SPRINT11_SPEC.md) | Draft | [#12](https://github.com/technamah-dev/foresight-app/pull/12) | [#4](https://github.com/technamah-dev/foresight-backend/pull/4) |
-| [12 · Notification controls](docs/sprints/SPRINT12_SPEC.md) | Draft | [#13](https://github.com/technamah-dev/foresight-app/pull/13) | [#5](https://github.com/technamah-dev/foresight-backend/pull/5) |
-| [13 · Leaderboard privacy](docs/sprints/SPRINT13_SPEC.md) | Draft | [#14](https://github.com/technamah-dev/foresight-app/pull/14) | [#6](https://github.com/technamah-dev/foresight-backend/pull/6) |
-| [14 · Invite controls](docs/sprints/SPRINT14_SPEC.md) | Draft | [#15](https://github.com/technamah-dev/foresight-app/pull/15) | [#7](https://github.com/technamah-dev/foresight-backend/pull/7) |
-| [15 · Session controls](docs/sprints/SPRINT15_SPEC.md) | Draft | [#16](https://github.com/technamah-dev/foresight-app/pull/16) | [#8](https://github.com/technamah-dev/foresight-backend/pull/8) |
-| [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [#17](https://github.com/technamah-dev/foresight-app/pull/17) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) |
+| [8 · Authentication and accounts](docs/sprints/SPRINT8_SPEC.md) | Draft | [#9](https://github.com/technamah-dev/foresight-app/pull/9) | [#1](https://github.com/technamah-dev/foresight-backend/pull/1) (merged) |
+| [9 · Practice trading backend](docs/sprints/SPRINT9_SPEC.md) | Draft | [#10](https://github.com/technamah-dev/foresight-app/pull/10) | [#2](https://github.com/technamah-dev/foresight-backend/pull/2) (merged) |
+| [10 · Engagement backend](docs/sprints/SPRINT10_SPEC.md) | Draft | [#11](https://github.com/technamah-dev/foresight-app/pull/11) | [#3](https://github.com/technamah-dev/foresight-backend/pull/3) (merged) |
+| [11 · Saved markets, notifications and Pro](docs/sprints/SPRINT11_SPEC.md) | Draft | [#12](https://github.com/technamah-dev/foresight-app/pull/12) | [#4](https://github.com/technamah-dev/foresight-backend/pull/4) (merged) |
+| [12 · Notification controls](docs/sprints/SPRINT12_SPEC.md) | Draft | [#13](https://github.com/technamah-dev/foresight-app/pull/13) | [#5](https://github.com/technamah-dev/foresight-backend/pull/5) (merged) |
+| [13 · Leaderboard privacy](docs/sprints/SPRINT13_SPEC.md) | Draft | [#14](https://github.com/technamah-dev/foresight-app/pull/14) | [#6](https://github.com/technamah-dev/foresight-backend/pull/6) (merged) |
+| [14 · Invite controls](docs/sprints/SPRINT14_SPEC.md) | Draft | [#15](https://github.com/technamah-dev/foresight-app/pull/15) | [#7](https://github.com/technamah-dev/foresight-backend/pull/7) (merged) |
+| [15 · Session controls](docs/sprints/SPRINT15_SPEC.md) | Draft | [#16](https://github.com/technamah-dev/foresight-app/pull/16) | [#8](https://github.com/technamah-dev/foresight-backend/pull/8) (merged) |
+| [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [#17](https://github.com/technamah-dev/foresight-app/pull/17) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) (merged) |
 | [17 · Watchlist search and sorting](docs/sprints/SPRINT17_SPEC.md) | Draft | [#18](https://github.com/technamah-dev/foresight-app/pull/18) | — |
 | [18 · Offline banner and kept data](docs/sprints/SPRINT18_SPEC.md) | Draft | [#19](https://github.com/technamah-dev/foresight-app/pull/19) | — |
 | [19 · Pause updates on covered screens](docs/sprints/SPRINT19_SPEC.md) | Draft | [#20](https://github.com/technamah-dev/foresight-app/pull/20) | — |
 | [20 · Quality gates](docs/sprints/SPRINT20_SPEC.md) | Draft | [#21](https://github.com/technamah-dev/foresight-app/pull/21) | — |
 | [21 · Realistic mock data](docs/sprints/SPRINT21_SPEC.md) | Draft | [#22](https://github.com/technamah-dev/foresight-app/pull/22) | — |
+| [22 · Dark theme](docs/sprints/SPRINT22_SPEC.md) | Draft | [#23](https://github.com/technamah-dev/foresight-app/pull/23) | — |
+
+### Sprint 22 handover
+
+- The owner approved the dark palette on 2026-12-17 from the design canvas "Foresight dark theme proposal" (Claude artifact). The tokens are `AppDarkColors` in `lib/app/theme/app_colors.dart`, listed in the [spec](docs/sprints/SPRINT22_SPEC.md). `AppTheme.dark` shares `_build` with the light theme, so only colours differ.
+- The app follows the phone's dark-mode setting; there is no in-app switch. The brand panels (`Spotlight`) and the Foresight mark keep their light colours in both modes. Content inside a panel that is styled from the screen around it reads `Spotlight.colors`.
+- Text on the Yes, No, Pro and warning fills is `onSecondary`/`onError`, not `onPrimary`: white in light mode, near-black on the lighter dark fills.
+- `tool/check.sh` now runs `test/modules` a second time with `--dart-define=FORESIGHT_DARK=true`, so every screen's contrast, tap target and label checks also hold in dark. See list X for results.
 
 ### Sprint 21 handover
 
@@ -290,7 +297,7 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 21 added on 2
 | Piece | State | Where |
 | --- | --- | --- |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
-| Backend (BFF) | **Deployed to Cloud Run staging**; market data works, the auth, account and practice endpoints are still 501 stubs | `technamah-dev/foresight-backend`, `main` |
+| Backend (BFF) | **Deployed to Cloud Run staging** (`main` 8bad3f8, Sprints 8 to 16 merged 2026-12-17); market data works, the account, practice and engagement routes stay closed (501) until storage is approved | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
 
 ### Earlier sprint context
@@ -309,7 +316,7 @@ Sprint 7 (hardening and store prep) is in review as [draft PR #8](https://github
   Android uses `productFlavors`. iOS schemes are generated by `tool/ios_flavors.rb`, and `--check` detects drift.
 - **Core types:** `Result`, `ViewState`, `AppFailure` (nine cases), `Env.forFlavor`, `FeatureFlagService` with `RealMoneyGuard`, `SessionService`, `NavigationService`, `InitialBinding`, and `bootstrap` with a flavour-mismatch check.
 - **Routing:** every Phase 1 route, with sprint placeholder screens and a not-found screen. The middlewares are Auth, Onboarding, Eligibility, FeatureFlag and Pro. A test proves no redirect loops.
-- **Theme:** tokens from the context doc, plus type and spacing measured from the wireframes. Light theme only, built so a dark theme can be added.
+- **Theme:** tokens from the context doc, plus type and spacing measured from the wireframes. A dark theme was added in Sprint 22.
 - **Quality:** en_US translations and 233 tests. Verified running on an Android phone (dev flavour).
 
 ### Sprint 1 (in review, PR #2): what exists on `sprint-1-core-security`
@@ -659,6 +666,13 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **W3.** Alerts and the session reminder read back what was saved. Signing out resets the practice state.
 - [x] **W4.** 2,191 tests passed, including 13 that drive the mock API through the app's real API client and data sources (order, portfolio, close, refusals, idempotency, alerts, reminder) and 22 on the edge cases and the shared live price. The floor step reported view models at 99.4% and repositories at 100%. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.` On the Galaxy S10e (over Wi‑Fi debugging, as USB had dropped): Bitcoin's chart, prices and chance agreed; 100 points of Yes at 21 filled 476 shares for 99.96, the balance and position followed the live price, selling early at 18 returned 85.68, and Activity listed both trades. No Flutter errors were logged.
 
+### X. Sprint 22 tasks (dark theme)
+
+- [x] **X0.** [Scope and tokens](docs/sprints/SPRINT22_SPEC.md): the palette the owner approved on 2026-12-17, one dark partner per light token.
+- [x] **X1.** `AppTheme.dark` with a complete dark `ColorScheme` and `SemanticColors.dark`; the app follows the phone's dark-mode setting.
+- [x] **X2.** Brand panels and the mark keep their light colours; text on Yes, No, Pro and warning fills follows the theme.
+- [x] **X3.** 2,199 tests passed, including the dark palette's contrast pairs, the app following the phone into dark mode and back, and the brand panels staying light; then all 722 screen tests passed again in the dark theme, with their contrast, tap target and label checks. The floor step reported view models at 99.4% and repositories at 100%. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.` **Phone (Galaxy S10e, dark mode, dev build, 2026-12-17):** the lock screen, Welcome, sign in, region check, age and risk (with the date picker), Home and market detail looked right. The brand panels kept their colours, and the Buy Yes/No buttons showed dark text on the light fills. The trade sheet opened, and its text read correctly through the accessibility tree, but no screenshot could be taken. Portfolio and Profile were not reached, because the phone's Wi‑Fi debugging link kept dropping; the owner asked to record what was checked. Those screens are checked in dark by tests only.
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -682,6 +696,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 19, pause updates on covered screens.** App only (list U).
 - [x] **Sprint 20, quality gates.** App only (list V).
 - [x] **Sprint 21, realistic mock data.** App only, dev flavour (list W).
+- [x] **Sprint 22, dark theme.** App only (list X).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.
@@ -698,7 +713,7 @@ For each sprint:
 - **Commit identity:** TechNamah, with the noreply email above. The baseline commit on `main` was rewritten to this identity.
 - **Backend hosting:** Cloud Run free tier, billing linked, with a budget alert.
 - **iOS** is postponed.
-- **Light theme only** for now. The owner approved bundling Inter. The app includes weights 400 to 800 and the license.
+- **Light and dark themes.** The owner approved the dark palette on 2026-12-17 (Sprint 22). The owner approved bundling Inter. The app includes weights 400 to 800 and the license.
 - **Contrast (owner approved 2026-12-15).** "No" uses `#C1400C` on `#FFEBDD` and the UI refresh uses muted text `#55647C` on `#E9EEFA`. All tested text pairs must reach 4.5:1 without exceptions.
 - **No error colour** token exists, so the theme uses the warning pair (`#9A3412` on `#FFF1E8`).
 
@@ -707,6 +722,7 @@ For each sprint:
 - **osv-scanner (2026-12-12):** installed with Homebrew, so both check scripts run the vulnerability scan.
 - **Review pause (2026-12-17):** after Sprint 20, start no new sprint until the owner has reviewed the stack and says to continue. Work only on review comments meanwhile.
 - **Sprint 21 (2026-12-17):** after the phone test the owner asked for realistic mock data, so practice trading can be tried on the dev build. The pause holds for anything after it.
+- **Dark theme approved (2026-12-17):** the owner approved the proposed dark palette and asked for it to be built (Sprint 22). The app follows the phone's setting; there is no in-app switch.
 
 ## 7. Open questions for the owner (ask; don't guess)
 1. TechNamah's Apple team ID (when iOS resumes).

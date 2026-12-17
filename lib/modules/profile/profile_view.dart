@@ -60,16 +60,16 @@ class _Profile extends StatelessWidget {
                 ? IconTile(
                     Icons.person_rounded,
                     size: 48,
-                    color: theme.colorScheme.onPrimary,
+                    color: Spotlight.colors.onPrimary,
                   )
                 : null,
             subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.secondaryContainer,
+              color: Spotlight.colors.secondaryContainer,
             ),
             title: Text(
               account.displayName ?? 'profile.no_name'.tr,
               style: theme.textTheme.titleLarge?.copyWith(
-                color: theme.colorScheme.onPrimary,
+                color: Spotlight.colors.onPrimary,
               ),
             ),
             subtitle: Text(
@@ -86,7 +86,7 @@ class _Profile extends StatelessWidget {
                 tooltip: 'profile.edit_name'.tr,
                 icon: Icon(
                   Icons.edit_outlined,
-                  color: theme.colorScheme.onPrimary,
+                  color: Spotlight.colors.onPrimary,
                 ),
                 onPressed: controller.busy.value
                     ? null

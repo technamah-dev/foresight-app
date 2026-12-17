@@ -37,6 +37,9 @@ flutter test --coverage
 step "Coverage floor (view models and repositories)"
 dart run tool/coverage_floor.dart coverage/lcov.info
 
+step "Screen tests in the dark theme"
+flutter test --dart-define=FORESIGHT_DARK=true test/modules
+
 if [[ "$quick" == true ]]; then
   printf '\nQuick checks passed.\n'
   exit 0

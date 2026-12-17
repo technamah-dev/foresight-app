@@ -22,7 +22,9 @@ class ForesightApp extends StatelessWidget {
       enableLog: false,
       onGenerateTitle: (_) => 'app.name'.tr,
       theme: AppTheme.light,
-      themeMode: ThemeMode.light,
+      // The default ThemeMode.system follows the phone's dark-mode setting
+      // (Sprint 22 spec D1).
+      darkTheme: AppTheme.dark,
       translations: AppTranslations(),
       locale: AppTranslations.locale,
       fallbackLocale: AppTranslations.fallbackLocale,
