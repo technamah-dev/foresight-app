@@ -24,6 +24,7 @@ import 'package:foresight/data/datasources/mock/mock_routes.dart';
 import 'package:foresight/data/datasources/remote/limits_remote_data_source.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/repositories/impl/engagement_repositories.dart';
+import 'package:foresight/modules/library/library_page.dart';
 import 'package:get/get.dart';
 
 import '../helpers/fake_biometric_service.dart';
@@ -210,9 +211,29 @@ void main() {
     await back(tester);
     await tapAndSettle(tester, find.byTooltip('Watchlist'));
     expect(title('Watchlist'), findsOneWidget);
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'unmatched');
+    await tester.pumpAndSettle();
+    expect(find.text(bitcoinTitle), findsNothing);
+    await tapAndSettle(tester, find.text('Show all saved markets'));
+    await tester.enterText(field, 'bItCoIn');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byTooltip('Sort watchlist'));
+    await tapAndSettle(
+      tester,
+      find.byType(CheckedPopupMenuItem<WatchlistOrder>).at(1),
+    );
+    await tester.drag(find.text(bitcoinTitle), const Offset(0, 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Oldest saved'), findsOneWidget);
+    expect(find.text('bItCoIn'), findsOneWidget);
     await tapAndSettle(tester, find.text(bitcoinTitle));
     expect(find.byTooltip('Remove from watchlist'), findsOneWidget);
     await back(tester);
+    expect(find.text('Oldest saved'), findsOneWidget);
+    expect(find.text('bItCoIn'), findsOneWidget);
+    await tapAndSettle(tester, find.byTooltip('Clear search'));
     await tapAndSettle(tester, find.byTooltip('Remove from watchlist'));
     expect(find.textContaining('Tap the bookmark'), findsOneWidget);
   });

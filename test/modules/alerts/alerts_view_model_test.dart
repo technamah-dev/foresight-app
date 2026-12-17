@@ -88,6 +88,30 @@ void main() {
     analytics: analytics,
   );
 
+  test(
+    'watchlist search uses titles as they arrive and falls back to tickers',
+    () async {
+      final model = make();
+      addTearDown(model.onClose);
+      const data = ['ZED', 'ABC', 'FOO'];
+      model.query.value = '  aBc ';
+      expect(model.visibleMarkets(data), ['ABC']);
+      model.query.value = 'SAMPLE INDEX';
+      expect(model.visibleMarkets(data), isEmpty);
+      model.titles.load(['ZED', 'FOO']);
+      await pumpEventQueue();
+      expect(model.visibleMarkets(data), ['ZED', 'FOO']);
+      model.clearSearch();
+      model.order.value = WatchlistOrder.title;
+      expect(model.visibleMarkets(data), ['ABC', 'FOO', 'ZED']);
+      model.order.value = WatchlistOrder.oldest;
+      expect(model.visibleMarkets(data), ['FOO', 'ABC', 'ZED']);
+      model.order.value = WatchlistOrder.newest;
+      expect(model.visibleMarkets(data), ['ZED', 'ABC', 'FOO']);
+      expect(markets.detailCalls, hasLength(2));
+    },
+  );
+
   List<String> shownIds(AlertsViewModel viewModel) =>
       switch (viewModel.state.value) {
         ViewData(:final data) => <String>[for (final a in data) a.id],

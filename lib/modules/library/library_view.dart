@@ -36,12 +36,7 @@ class LibraryView extends StatelessWidget {
       body: SafeArea(
         child: Obx(
           () => saved
-              ? _list<String>(
-                  controller.saved.value,
-                  'library.empty_saved',
-                  Icons.bookmarks_outlined,
-                  _row,
-                )
+              ? _watchlist(controller.saved.value)
               : switch (controller.inbox.value) {
                   ViewData(:final data) => _inbox(data),
                   ViewFailure(:final failure) => ErrorView(
@@ -136,34 +131,124 @@ class LibraryView extends StatelessWidget {
     );
   }
 
-  Widget _list<T>(
-    ViewState<List<T>> state,
-    String empty,
-    IconData icon,
-    Widget Function(T) row,
-  ) => switch (state) {
-    ViewData(:final data) => RefreshIndicator(
-      onRefresh: () => controller.show(page),
-      child: ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppSpacing.s16),
-        itemCount: data.length,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.s10),
-        itemBuilder: (_, i) => row(data[i]),
-      ),
-    ),
+  Widget _watchlist(ViewState<List<String>> state) => switch (state) {
+    ViewData(:final data) => _results(data),
     ViewFailure(:final failure) => ErrorView(
       failure: failure,
       onRetry: () => unawaited(controller.show(page)),
     ),
     ViewEmpty() => EmptyView(
-      messageKey: empty,
-      icon: icon,
+      messageKey: 'library.empty_saved',
+      icon: Icons.bookmarks_outlined,
       actionLabelKey: 'alerts.browse',
       onAction: controller.browseMarkets,
     ),
     _ => const LoadingView(),
   };
+
+  Widget _results(List<String> data) {
+    final visible = controller.visibleMarkets(data);
+    final order = controller.order.value;
+    final hasQuery = controller.query.value.isNotEmpty;
+    return RefreshIndicator(
+      onRefresh: () => controller.show(page),
+      child: ListView.builder(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.s16),
+        itemCount: 1 + (visible.isEmpty ? 1 : visible.length),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Column(
+              children: [
+                TextField(
+                  controller: controller.search,
+                  onChanged: (text) => controller.query.value = text,
+                  textInputAction: TextInputAction.search,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  enableIMEPersonalizedLearning: false,
+                  decoration: InputDecoration(
+                    hintText: 'library.search'.tr,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: !hasQuery
+                        ? null
+                        : IconButton(
+                            tooltip: 'markets.clear_search'.tr,
+                            onPressed: controller.clearSearch,
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: PopupMenuButton<WatchlistOrder>(
+                    tooltip: 'library.sort'.tr,
+                    initialValue: order,
+                    onSelected: (next) => controller.order.value = next,
+                    itemBuilder: (_) => [
+                      for (final option in WatchlistOrder.values)
+                        CheckedPopupMenuItem(
+                          value: option,
+                          checked: order == option,
+                          child: Text(option.label.tr),
+                        ),
+                    ],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 14,
+                        horizontal: 4,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.sort_rounded, size: 20),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              order.label.tr,
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
+                          ),
+                          const Icon(Icons.arrow_drop_down_rounded),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
+          if (visible.isEmpty) {
+            return Column(
+              children: [
+                const SizedBox(height: 24),
+                const IconTile(Icons.search_off_rounded),
+                const SizedBox(height: 12),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    'library.no_match'.tr,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                TextButton(
+                  onPressed: controller.clearSearch,
+                  child: Text('library.show_saved'.tr),
+                ),
+              ],
+            );
+          }
+          final ticker = visible[index - 1];
+          return Padding(
+            key: ValueKey(ticker),
+            padding: const EdgeInsets.only(bottom: AppSpacing.s10),
+            child: _row(ticker),
+          );
+        },
+      ),
+    );
+  }
 
   Widget _row(String ticker, {MarketNotice? notice}) => Builder(
     builder: (context) => Obx(() {
