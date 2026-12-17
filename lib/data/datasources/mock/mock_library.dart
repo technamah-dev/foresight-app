@@ -9,6 +9,7 @@ final class MockLibrary implements LibraryRepository {
   MockLibrary(this._session);
   final TokenProvider _session;
   int? _generation;
+  bool _paused = false;
   final Set<String> _saved = {};
   final Set<String> _read = {};
   void _reset() {
@@ -16,6 +17,7 @@ final class MockLibrary implements LibraryRepository {
     _generation = _session.sessionGeneration;
     _saved.clear();
     _read.clear();
+    _paused = false;
   }
 
   @override
@@ -36,29 +38,46 @@ final class MockLibrary implements LibraryRepository {
   }
 
   @override
-  Future<Result<List<MarketNotice>>> notices() async {
+  Future<Result<NoticeFeed>> notices() async {
     _reset();
-    return Ok([
-      for (final (id, ticker, type, day) in const [
-        ('demo1', 'SAMPLE-BTC-27JAN-100K', AlertType.priceMove, 15),
-        ('demo2', 'SAMPLE-GDP-26Q3', AlertType.result, 12),
-      ])
-        MarketNotice(
-          Alert(
-            id: id,
-            ticker: ticker,
-            type: type,
-            createdAt: DateTime.utc(2026, 12, day, 10),
+    return Ok((
+      pushPaused: _paused,
+      items: <MarketNotice>[
+        for (final (id, ticker, type, day) in const [
+          ('demo1', 'SAMPLE-BTC-27JAN-100K', AlertType.priceMove, 15),
+          ('demo2', 'SAMPLE-GDP-26Q3', AlertType.result, 12),
+        ])
+          MarketNotice(
+            Alert(
+              id: id,
+              ticker: ticker,
+              type: type,
+              createdAt: DateTime.utc(2026, 12, day, 10),
+            ),
+            read: _read.contains(id),
           ),
-          read: _read.contains(id),
-        ),
-    ]);
+      ],
+    ));
   }
 
   @override
   Future<Result<void>> markRead(String id) async {
     _reset();
     _read.add(id);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> markBatch(List<String> ids) async {
+    _reset();
+    _read.addAll(ids);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setPushPaused({required bool paused}) async {
+    _reset();
+    _paused = paused;
     return const Ok<void>(null);
   }
 }

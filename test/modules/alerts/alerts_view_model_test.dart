@@ -6,10 +6,16 @@ import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
+import 'package:foresight/data/datasources/remote/notices_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/watchlist_remote_data_source.dart';
 import 'package:foresight/data/models/alert.dart';
 import 'package:foresight/data/models/market.dart';
+import 'package:foresight/data/models/market_notice.dart';
 import 'package:foresight/data/models/price.dart';
+import 'package:foresight/data/repositories/impl/library_repository_impl.dart';
+import 'package:foresight/data/repositories/library_repository.dart';
 import 'package:foresight/modules/alerts/alerts_view_model.dart';
+import 'package:foresight/modules/library/library_page.dart';
 
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_engagement_repositories.dart';
@@ -17,6 +23,7 @@ import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_push_service.dart';
 import '../../helpers/recording_analytics_service.dart';
+import '../../helpers/recording_api_client.dart';
 import '../market_detail/market_detail_view_model_test.dart'
     show detail, ticker;
 
@@ -70,7 +77,8 @@ void main() {
 
   tearDown(() => push.close());
 
-  AlertsViewModel make() => AlertsViewModel(
+  AlertsViewModel make({LibraryRepository? library}) => AlertsViewModel(
+    library: library,
     alerts: alerts,
     markets: markets,
     push: push,
@@ -85,6 +93,57 @@ void main() {
         ViewData(:final data) => <String>[for (final a in data) a.id],
         _ => const <String>[],
       };
+
+  test(
+    'failed pause and receipt leave confirmed state available for retry',
+    () async {
+      final api = RecordingApiClient((call) {
+        if (call.method == 'GET') {
+          return {
+            'pushPaused': false,
+            'items': [
+              {
+                'id': 'n1',
+                'ticker': ticker,
+                'type': 'result',
+                'read': false,
+                'createdAt': '2026-12-16T00:00:00Z',
+              },
+            ],
+          };
+        }
+        throw const FormatException();
+      });
+      final model = make(
+        library: LibraryRepositoryImpl(
+          WatchlistRemoteDataSource(api),
+          NoticesRemoteDataSource(api),
+        ),
+      );
+      addTearDown(model.onClose);
+      await model.show(LibraryPage.inbox);
+      await model.updateInbox(paused: true);
+      await model.updateInbox();
+      expect(dialog.messages, hasLength(2));
+      expect(model.pushPaused.value, isFalse);
+      expect(
+        (model.inbox.value as ViewData<List<MarketNotice>>).data.single.read,
+        isFalse,
+      );
+      api.respond = (_) => null;
+      await Future.wait([
+        model.updateInbox(paused: true),
+        model.updateInbox(paused: true),
+      ]);
+      expect(api.calls, hasLength(4));
+      expect(model.pushPaused.value, isTrue);
+      await model.updateInbox();
+      expect(
+        (model.inbox.value as ViewData<List<MarketNotice>>).data.single.read,
+        isTrue,
+      );
+    },
+  );
 
   test("the alerts, with each market's title read once", () async {
     final viewModel = make()..onReady();

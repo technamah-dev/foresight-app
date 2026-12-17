@@ -42,13 +42,96 @@ class LibraryView extends StatelessWidget {
                   Icons.bookmarks_outlined,
                   _row,
                 )
-              : _list<MarketNotice>(
-                  controller.inbox.value,
-                  'library.empty_inbox',
-                  Icons.notifications_none_rounded,
-                  (n) => _row(n.event.ticker, notice: n),
-                ),
+              : switch (controller.inbox.value) {
+                  ViewData(:final data) => _inbox(data),
+                  ViewFailure(:final failure) => ErrorView(
+                    failure: failure,
+                    onRetry: () => unawaited(controller.show(page)),
+                  ),
+                  _ => const LoadingView(),
+                },
         ),
+      ),
+    );
+  }
+
+  Widget _inbox(List<MarketNotice> items) {
+    final filtered = controller.unreadOnly.value;
+    final unread = items.where((n) => !n.read).toList();
+    final visible = filtered ? unread : items;
+    final busy =
+        controller.updatingInbox.value || controller.pending.isNotEmpty;
+    final paused = controller.pushPaused.value;
+    return RefreshIndicator(
+      onRefresh: () => controller.show(page),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.s16),
+        children: [
+          Card(
+            margin: EdgeInsets.zero,
+            child: SwitchListTile.adaptive(
+              title: Text('library.pause'.tr),
+              subtitle: Text('library.pause_hint'.tr),
+              value: paused,
+              onChanged: busy
+                  ? null
+                  : (next) => unawaited(controller.updateInbox(paused: next)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                FilterChip(
+                  label: Text('library.unread_only'.tr),
+                  selected: filtered,
+                  onSelected: (next) => controller.unreadOnly.value = next,
+                ),
+                if (unread.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () => unawaited(controller.updateInbox()),
+                    icon: const Icon(Icons.done_all_rounded),
+                    label: Text('library.mark_all'.tr),
+                  ),
+              ],
+            ),
+          ),
+          if (visible.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  const IconTile(Icons.mark_email_read_outlined),
+                  const SizedBox(height: 12),
+                  Text(
+                    (filtered ? 'library.caught_up' : 'library.empty_inbox').tr,
+                    textAlign: TextAlign.center,
+                  ),
+                  if (filtered)
+                    TextButton(
+                      onPressed: () => controller.unreadOnly.value = false,
+                      child: Text('library.show_all'.tr),
+                    )
+                  else
+                    TextButton(
+                      onPressed: controller.browseMarkets,
+                      child: Text('alerts.browse'.tr),
+                    ),
+                ],
+              ),
+            ),
+          for (final n in visible)
+            Padding(
+              key: ValueKey(n.event.id),
+              padding: const EdgeInsets.only(bottom: AppSpacing.s10),
+              child: _row(n.event.ticker, notice: n),
+            ),
+        ],
       ),
     );
   }
@@ -89,7 +172,8 @@ class LibraryView extends StatelessWidget {
       final unread = notice != null && !notice.read;
       final event = notice?.event;
       final accent = unread ? colors.primary : colors.secondary;
-      final busy = controller.pending.contains(ticker);
+      final busy =
+          controller.pending.contains(ticker) || controller.updatingInbox.value;
       return Material(
         color: unread
             ? colors.primaryContainer.withValues(alpha: .35)

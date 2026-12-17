@@ -41,6 +41,8 @@ abstract final class ApiEndpoints {
   static const practiceActivity = '/practice/activity';
 
   static const notifications = '/notifications';
+  static const readNotices = '$notifications/read';
+  static const pushPreference = '$notifications/push';
   static String readNotification(String id) =>
       '$notifications/${Uri.encodeComponent(id)}/read';
   static const watchlist = '/watchlist';
