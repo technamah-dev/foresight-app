@@ -2,14 +2,20 @@ import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter/widgets.dart';
 import 'package:foresight/app/app.dart';
 import 'package:foresight/app/bindings/initial_binding.dart';
+import 'package:foresight/app/startup/app_services.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/flavor.dart';
 
-Future<void> bootstrap(Flavor flavor) async {
+/// Builds the app-wide services, then runs the app. Tests pass a [startup]
+/// that returns fakes.
+Future<void> bootstrap(Flavor flavor, {AppStartup? startup}) async {
   WidgetsFlutterBinding.ensureInitialized();
   assertFlavorMatchesBuild(flavor, buildFlavor: appFlavor);
-  // TODO(sprint-1): install the error hooks together with the crash reporter.
-  runApp(ForesightApp(initialBinding: InitialBinding(Env.forFlavor(flavor))));
+  // TODO(owner): install the error hooks with the crash reporter (Sentry or
+  // Crashlytics), which no sprint has been given yet.
+  final env = Env.forFlavor(flavor);
+  final services = await (startup ?? DefaultAppStartup()).start(env);
+  runApp(ForesightApp(initialBinding: InitialBinding(env, services)));
 }
 
 /// Throws [StateError] when the native flavour (`--flavor`) and the Dart

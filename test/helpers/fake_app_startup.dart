@@ -1,0 +1,58 @@
+import 'package:foresight/app/startup/app_services.dart';
+import 'package:foresight/core/config/env.dart';
+import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/security/app_check_service.dart';
+import 'package:foresight/core/security/app_lock_service.dart';
+import 'package:foresight/core/security/biometric_service.dart';
+import 'package:foresight/core/security/rasp_service.dart';
+import 'package:foresight/core/security/screen_protection_service.dart';
+import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/utils/logger.dart';
+
+import 'fake_app_check_service.dart';
+import 'fake_app_lock_service.dart';
+import 'fake_biometric_service.dart';
+import 'fake_rasp_service.dart';
+import 'fake_screen_protection_service.dart';
+import 'fake_secure_storage_service.dart';
+import 'fake_session_manager.dart';
+import 'unused_api_client.dart';
+
+/// [AppServices] made of fakes. Pass in the ones a test needs to reach.
+AppServices fakeAppServices({
+  AppLogger? logger,
+  SecureStorageService? storage,
+  SessionManager? session,
+  ApiClient? api,
+  AppCheckService? appCheck,
+  RaspService? rasp,
+  ScreenProtectionService? screenProtection,
+  BiometricService? biometrics,
+  AppLockService? appLock,
+}) => AppServices(
+  logger: logger ?? const SilentLogger(),
+  storage: storage ?? FakeSecureStorageService(),
+  session: session ?? FakeSessionManager(),
+  api: api ?? const UnusedApiClient(),
+  appCheck: appCheck ?? FakeAppCheckService(),
+  rasp: rasp ?? FakeRaspService(),
+  screenProtection: screenProtection ?? FakeScreenProtectionService(),
+  biometrics: biometrics ?? FakeBiometricService(),
+  appLock: appLock ?? FakeAppLockService(),
+);
+
+/// Returns [services] and records every [Env] it was started with.
+class FakeAppStartup implements AppStartup {
+  FakeAppStartup([AppServices? services])
+    : services = services ?? fakeAppServices();
+
+  final AppServices services;
+  final List<Env> envs = <Env>[];
+
+  @override
+  Future<AppServices> start(Env env) async {
+    envs.add(env);
+    return services;
+  }
+}

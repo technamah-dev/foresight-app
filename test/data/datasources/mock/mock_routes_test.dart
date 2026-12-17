@@ -1,0 +1,197 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/core/network/api_endpoints.dart';
+import 'package:foresight/data/datasources/mock/fixture_loader.dart';
+import 'package:foresight/data/datasources/mock/mock_routes.dart';
+
+const _ticker = 'SAMPLE-CPI-27JAN';
+
+/// One example per route, in [MockRoutes.all] order, built from the
+/// endpoints the app really calls.
+final List<(String, String)> _examples = <(String, String)>[
+  ('POST', ApiEndpoints.otpRequest),
+  ('POST', ApiEndpoints.otpVerify),
+  ('POST', ApiEndpoints.social),
+  ('POST', ApiEndpoints.refresh),
+  ('POST', ApiEndpoints.logout),
+  ('POST', ApiEndpoints.logoutAll),
+  ('GET', ApiEndpoints.me),
+  ('GET', ApiEndpoints.config),
+  ('POST', ApiEndpoints.eligibilityCheck),
+  ('GET', ApiEndpoints.markets),
+  ('GET', ApiEndpoints.market(_ticker)),
+  ('GET', ApiEndpoints.orderbook(_ticker)),
+  ('GET', ApiEndpoints.candles(_ticker)),
+  ('POST', ApiEndpoints.practiceOrders),
+  ('GET', ApiEndpoints.practicePortfolio),
+  ('GET', ApiEndpoints.practicePosition(_ticker)),
+  ('POST', ApiEndpoints.closePracticePosition(_ticker)),
+  ('GET', ApiEndpoints.practiceActivity),
+];
+
+List<int> _matching(String method, String path) => <int>[
+  for (final (index, route) in MockRoutes.all.indexed)
+    if (route.matches(method, path)) index,
+];
+
+Map<String, Object?> _readJson(String relativePath) =>
+    jsonDecode(File('${FixtureLoader.root}/$relativePath').readAsStringSync())
+        as Map<String, Object?>;
+
+/// Tickers of every market in the list fixtures.
+List<String> _listedTickers() => <String>[
+  for (final page in <String>['markets/list.json', 'markets/list_page_2.json'])
+    for (final market in _readJson(page)['markets']! as List<Object?>)
+      (market! as Map<String, Object?>)['ticker']! as String,
+];
+
+/// Every fixture a route can serve.
+Set<String> _referencedFixtures() {
+  final detail = MockRoutes.all.singleWhere(
+    (route) => route.fixtureForMatch != null,
+  );
+  return <String>{
+    for (final route in MockRoutes.all) ...<String>[
+      ?route.fixture,
+      ...route.pages.values,
+    ],
+    for (final ticker in _listedTickers())
+      detail.fixtureForMatch!(
+        detail.pattern.firstMatch(ApiEndpoints.market(ticker))!,
+      ),
+  };
+}
+
+void main() {
+  test('one example per route', () {
+    expect(_examples, hasLength(MockRoutes.all.length));
+  });
+
+  test('each example matches its own route and no other', () {
+    for (final (index, (method, path)) in _examples.indexed) {
+      expect(_matching(method, path), <int>[index], reason: '$method $path');
+    }
+  });
+
+  test('near misses match nothing', () {
+    for (final (method, path) in _examples) {
+      final misses = <String>[
+        '$path/',
+        '$path/extra',
+        'x$path',
+        if (path.contains(_ticker))
+          path.replaceAll(_ticker, _ticker.toLowerCase()),
+      ];
+      for (final miss in misses) {
+        expect(_matching(method, miss), isEmpty, reason: '$method $miss');
+      }
+      final other = method == 'GET' ? 'POST' : 'GET';
+      expect(_matching(other, path), isEmpty, reason: '$other $path');
+    }
+  });
+
+  test('patterns are anchored and methods upper case', () {
+    for (final route in MockRoutes.all) {
+      expect(route.pattern.pattern, startsWith('^'));
+      expect(route.pattern.pattern, endsWith(r'$'));
+      expect(route.method, route.method.toUpperCase());
+    }
+  });
+
+  test('a request method matches in any case', () {
+    expect(_matching('get', ApiEndpoints.me), hasLength(1));
+  });
+
+  test('statuses: 204 without a body for logout, 201 for orders', () {
+    for (final (index, route) in MockRoutes.all.indexed) {
+      final (method, path) = _examples[index];
+      final expected = switch (path) {
+        ApiEndpoints.logout || ApiEndpoints.logoutAll => 204,
+        ApiEndpoints.practiceOrders => 201,
+        _ => 200,
+      };
+      expect(route.status, expected, reason: '$method $path');
+      if (expected == 204) {
+        expect(route.fixture, isNull);
+        expect(route.fixtureForMatch, isNull);
+      }
+    }
+  });
+
+  test('the ticker pattern', () {
+    final ticker = RegExp('^${MockRoutes.ticker}\$');
+    for (final valid in <String>[
+      'SAMPLE-CPI-27JAN',
+      'SAMPLE-BTC-27JAN-100K',
+      'SAMPLE-FILM-27-BESTPIC',
+      'A1',
+      'X.Y_Z-9',
+      'A' * 64,
+    ]) {
+      expect(ticker.hasMatch(valid), isTrue, reason: valid);
+    }
+    for (final invalid in <String>[
+      'A',
+      'sample-cpi',
+      '-SAMPLE',
+      '.SAMPLE',
+      'SAMPLE/CPI',
+      'SAMPLE CPI',
+      'A' * 65,
+    ]) {
+      expect(ticker.hasMatch(invalid), isFalse, reason: invalid);
+    }
+  });
+
+  test('the list is paged by cursor; candles echo the range', () {
+    final list = MockRoutes.all[9];
+    final candles = MockRoutes.all[12];
+
+    expect(list.pages, <String, String>{'page_2': 'markets/list_page_2.json'});
+    expect(candles.substituteQuery, <String>{'range'});
+    expect(candles.substituteTicker, isTrue);
+  });
+
+  test('every fixture a route can serve exists', () {
+    for (final fixture in _referencedFixtures()) {
+      expect(
+        File('${FixtureLoader.root}/$fixture').existsSync(),
+        isTrue,
+        reason: fixture,
+      );
+    }
+  });
+
+  test('every JSON file under assets/mocks is served by a route', () {
+    final onDisk = <String>{
+      for (final entity in Directory(
+        FixtureLoader.root,
+      ).listSync(recursive: true))
+        if (entity is File && entity.path.endsWith('.json'))
+          entity.path.substring(FixtureLoader.root.length + 1),
+    };
+
+    expect(onDisk, _referencedFixtures());
+  });
+
+  test('every fixture folder ships in the dev flavour only', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final folders = <String>{
+      for (final fixture in _referencedFixtures())
+        fixture.substring(0, fixture.lastIndexOf('/') + 1),
+    };
+
+    for (final folder in folders) {
+      expect(
+        pubspec,
+        contains(
+          '    - path: ${FixtureLoader.root}/$folder\n'
+          '      flavors: [dev]\n',
+        ),
+        reason: folder,
+      );
+    }
+  });
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "585043261391",
+    "project_id": "foresight-tn-staging",
+    "storage_bucket": "foresight-tn-staging.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:585043261391:android:69d5a44e23386dd0ebc4ba",
+        "android_client_info": {
+          "package_name": "com.technamah.foresight.staging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSCw65gIKmN8IZ61y_EJJTEMer4Yf4xJU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

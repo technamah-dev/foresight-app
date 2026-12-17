@@ -1,0 +1,31 @@
+{
+  "ticker": "SAMPLE-CPI-27JAN",
+  "yes": [
+    {
+      "price": "0.41",
+      "quantity": 120
+    },
+    {
+      "price": "0.40",
+      "quantity": 300
+    },
+    {
+      "price": "0.38",
+      "quantity": 450
+    }
+  ],
+  "no": [
+    {
+      "price": "0.57",
+      "quantity": 80
+    },
+    {
+      "price": "0.56",
+      "quantity": 210
+    },
+    {
+      "price": "0.54",
+      "quantity": 500
+    }
+  ]
+}

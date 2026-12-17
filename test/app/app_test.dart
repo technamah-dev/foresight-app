@@ -8,8 +8,12 @@ import 'package:foresight/app/theme/app_theme.dart';
 import 'package:foresight/app/theme/semantic_colors.dart';
 import 'package:foresight/app/translations/app_translations.dart';
 import 'package:foresight/app/translations/en_us.dart';
+import 'package:foresight/core/security/privacy_cover.dart';
+import 'package:foresight/modules/app_lock/app_lock_view.dart';
 import 'package:get/get.dart';
 
+import '../helpers/fake_app_lock_service.dart';
+import '../helpers/fake_screen_protection_service.dart';
 import '../helpers/fake_session_service.dart';
 import '../helpers/test_initial_binding.dart';
 
@@ -20,12 +24,26 @@ void main() {
 
   tearDown(Get.reset);
 
-  Future<void> boot(WidgetTester tester) async {
+  Future<void> boot(
+    WidgetTester tester, {
+    FakeAppLockService? appLock,
+    FakeScreenProtectionService? screenProtection,
+  }) async {
     await tester.pumpWidget(
-      ForesightApp(initialBinding: TestInitialBinding(session: session)),
+      ForesightApp(
+        initialBinding: TestInitialBinding(
+          session: session,
+          appLock: appLock,
+          screenProtection: screenProtection,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
   }
+
+  void onboard() => session
+    ..isAuthenticated = true
+    ..hasAcceptedCurrentDisclosures = true;
 
   Finder appBarTitle(String text) =>
       find.descendant(of: find.byType(AppBar), matching: find.text(text));
@@ -102,5 +120,81 @@ void main() {
         reason: '"$text" looks like a translation key',
       );
     }
+  });
+
+  testWidgets('the privacy cover and the app lock sit above the navigator', (
+    tester,
+  ) async {
+    await boot(tester);
+
+    final navigator = find.byType(Navigator).first;
+    expect(
+      find.ancestor(of: navigator, matching: find.byType(AppLockView)),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(
+        of: find.byType(AppLockView),
+        matching: find.byType(PrivacyCover),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('when locked, the lock screen covers every route until the '
+      'user unlocks', (tester) async {
+    onboard();
+    final lock = FakeAppLockService(locked: true);
+
+    await boot(tester, appLock: lock);
+    unawaited(Get.toNamed<Object?>(Routes.portfolio));
+    await tester.pumpAndSettle();
+
+    expect(Get.currentRoute, Routes.portfolio);
+    expect(find.text('Foresight is locked'), findsOneWidget);
+    expect(
+      tester.widget<IgnorePointer>(
+        find
+            .ancestor(
+              of: find.byType(Navigator).first,
+              matching: find.byType(IgnorePointer),
+            )
+            .first,
+      ),
+      isA<IgnorePointer>().having((w) => w.ignoring, 'ignoring', isTrue),
+    );
+
+    await tester.tap(find.text('Unlock'));
+    await tester.pumpAndSettle();
+
+    expect(lock.unlockCalls, 1);
+    expect(find.text('Foresight is locked'), findsNothing);
+    expect(appBarTitle('Portfolio'), findsOneWidget);
+  });
+
+  testWidgets('only the trade sheet, profile and account deletion block '
+      'screenshots, and only while open', (tester) async {
+    onboard();
+    final screen = FakeScreenProtectionService();
+    await boot(tester, screenProtection: screen);
+
+    for (final route in <String>[
+      Routes.tradeSheet,
+      Routes.profile,
+      Routes.accountDeletion,
+    ]) {
+      unawaited(Get.toNamed<Object?>(route));
+      await tester.pumpAndSettle();
+      expect(screen.isProtected, isTrue, reason: route);
+
+      Get.back<Object?>();
+      await tester.pumpAndSettle();
+      expect(screen.isProtected, isFalse, reason: route);
+    }
+
+    unawaited(Get.toNamed<Object?>(Routes.markets));
+    await tester.pumpAndSettle();
+    expect(screen.acquireCalls, 3);
+    expect(screen.isProtected, isFalse);
   });
 }

@@ -8,12 +8,21 @@ environment:
   flutter: 3.47.5
 
 dependencies:
+  crypto: ^3.0.8
+  dio: ^5.11.1
+  firebase_app_check: ^0.5.2
+  firebase_core: ^5.2.0
   flutter:
     sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  freerasp: ^9.1.0
   get: ^4.7.3
   intl: ^0.20.3
+  local_auth: ^3.0.3
+  uuid: ^4.7.0
 
 dev_dependencies:
+  fake_async: ^1.3.3
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
@@ -22,3 +31,21 @@ dev_dependencies:
 # No default-flavor on purpose: a command without --flavor and -t must fail.
 flutter:
   uses-material-design: true
+  # JSON fixtures for the mock API, bundled in the dev flavour only, so
+  # staging and prod never ship them. Plain `flutter test` (no --flavor) does
+  # not see flavoured assets: tests read them with DiskAssetBundle.
+  assets:
+    - path: assets/mocks/auth/
+      flavors: [dev]
+    - path: assets/mocks/account/
+      flavors: [dev]
+    - path: assets/mocks/config/
+      flavors: [dev]
+    - path: assets/mocks/eligibility/
+      flavors: [dev]
+    - path: assets/mocks/markets/
+      flavors: [dev]
+    - path: assets/mocks/markets/detail/
+      flavors: [dev]
+    - path: assets/mocks/practice/
+      flavors: [dev]

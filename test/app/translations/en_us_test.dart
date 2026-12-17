@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/translations/en_us.dart';
+import 'package:foresight/core/security/biometric_service.dart';
 
 import '../../helpers/app_failures.dart';
 
@@ -26,6 +27,26 @@ void main() {
     test("has every AppFailure case's default message key", () {
       for (final failure in allAppFailures) {
         expect(enUs, contains(failure.messageKey));
+      }
+    });
+
+    test('has the app lock copy', () {
+      const keys = <String>[
+        'app_lock.failed',
+        'app_lock.icon_label',
+        'app_lock.locked_out',
+        'app_lock.message',
+        'app_lock.title',
+        'app_lock.unlock',
+      ];
+      for (final key in keys) {
+        expect(enUs, contains(key));
+      }
+    });
+
+    test('has every biometric prompt reason', () {
+      for (final reason in BiometricReason.values) {
+        expect(enUs, contains(reason.messageKey), reason: reason.name);
       }
     });
 

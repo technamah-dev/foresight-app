@@ -1,0 +1,13 @@
+{
+  "orderId": "ord_sample_1",
+  "status": "filled",
+  "ticker": "SAMPLE-CPI-27JAN",
+  "side": "yes",
+  "contracts": 100,
+  "averagePrice": "0.42",
+  "cost": "42.00",
+  "fee": "0.00",
+  "maxPayout": "100.00",
+  "maxLoss": "42.00",
+  "filledAt": "2026-12-09T15:20:00Z"
+}

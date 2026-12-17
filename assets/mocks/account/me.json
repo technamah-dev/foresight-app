@@ -1,0 +1,14 @@
+{
+  "id": "usr_sample_1",
+  "displayName": "Sample Trader",
+  "email": "sample.trader@example.com",
+  "phone": null,
+  "region": "IN",
+  "isPro": false,
+  "disclosures": {
+    "currentVersion": "[TODO: legal version]",
+    "acceptedVersion": null,
+    "acceptedAt": null
+  },
+  "createdAt": "2026-12-01T09:00:00Z"
+}

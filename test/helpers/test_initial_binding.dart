@@ -1,37 +1,103 @@
+import 'package:foresight/app/startup/session_expiry_listener.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/core/config/flavor.dart';
+import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/security/app_check_service.dart';
+import 'package:foresight/core/security/app_lock_service.dart';
+import 'package:foresight/core/security/biometric_service.dart';
+import 'package:foresight/core/security/rasp_service.dart';
+import 'package:foresight/core/security/screen_protection_service.dart';
+import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
-import 'fake_session_service.dart';
+import 'fake_app_check_service.dart';
+import 'fake_app_lock_service.dart';
+import 'fake_biometric_service.dart';
+import 'fake_rasp_service.dart';
+import 'fake_screen_protection_service.dart';
+import 'fake_secure_storage_service.dart';
+import 'fake_session_manager.dart';
+import 'unused_api_client.dart';
 
-/// Registers the same types as `InitialBinding`, with fakes by default.
-/// Pass it to `ForesightApp(initialBinding: ...)`, or call [dependencies]
-/// directly in a unit test. Keep a reference to the fakes you pass in.
+/// Registers the same types as `InitialBinding`, with fakes by default and
+/// nothing permanent. Pass it to `ForesightApp(initialBinding: ...)`, or call
+/// [dependencies] directly in a unit test. Keep a reference to the fakes you
+/// pass in.
+///
+/// [session] is registered as `SessionService`, and as `SessionManager` too
+/// when it is one. A plain `SessionService` fake (the Sprint 0 tests) leaves
+/// `SessionManager` to a fresh `FakeSessionManager`.
 class TestInitialBinding extends Bindings {
   TestInitialBinding({
     Env? env,
     SessionService? session,
     NavigationService? navigation,
     FeatureFlagService? featureFlags,
+    AppLogger? logger,
+    SecureStorageService? storage,
+    ApiClient? api,
+    AppCheckService? appCheck,
+    RaspService? rasp,
+    ScreenProtectionService? screenProtection,
+    BiometricService? biometrics,
+    AppLockService? appLock,
   }) : env = env ?? Env.forFlavor(Flavor.dev),
-       session = session ?? FakeSessionService(),
+       session = session ?? FakeSessionManager(),
        navigation = navigation ?? const GetNavigationService(),
-       featureFlags = featureFlags ?? FeatureFlagService(flavor: Flavor.dev);
+       featureFlags = featureFlags ?? FeatureFlagService(flavor: Flavor.dev),
+       logger = logger ?? const SilentLogger(),
+       storage = storage ?? FakeSecureStorageService(),
+       api = api ?? const UnusedApiClient(),
+       appCheck = appCheck ?? FakeAppCheckService(),
+       rasp = rasp ?? FakeRaspService(),
+       screenProtection = screenProtection ?? FakeScreenProtectionService(),
+       biometrics = biometrics ?? FakeBiometricService(),
+       appLock = appLock ?? FakeAppLockService();
 
   final Env env;
   final SessionService session;
   final NavigationService navigation;
   final FeatureFlagService featureFlags;
+  final AppLogger logger;
+  final SecureStorageService storage;
+  final ApiClient api;
+  final AppCheckService appCheck;
+  final RaspService rasp;
+  final ScreenProtectionService screenProtection;
+  final BiometricService biometrics;
+  final AppLockService appLock;
+
+  /// [session] when it is a `SessionManager`, otherwise its own fake.
+  late final SessionManager sessionManager = switch (session) {
+    final SessionManager manager => manager,
+    _ => FakeSessionManager(),
+  };
 
   @override
   void dependencies() {
     Get
       ..put<Env>(env)
       ..put<FeatureFlagService>(featureFlags)
+      ..put<AppLogger>(logger)
+      ..put<SecureStorageService>(storage)
+      ..put<SessionManager>(sessionManager)
       ..put<SessionService>(session)
-      ..put<NavigationService>(navigation);
+      ..put<ApiClient>(api)
+      ..put<AppCheckService>(appCheck)
+      ..put<RaspService>(rasp)
+      ..put<ScreenProtectionService>(screenProtection)
+      ..put<BiometricService>(biometrics)
+      ..put<AppLockService>(appLock)
+      ..put<AppLockViewModel>(AppLockViewModel(lock: appLock))
+      ..put<NavigationService>(navigation)
+      ..put<SessionExpiryListener>(
+        SessionExpiryListener(session: sessionManager, navigation: navigation)
+          ..start(),
+      );
   }
 }

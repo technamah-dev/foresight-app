@@ -1,0 +1,128 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:foresight/app/startup/firebase_startup.dart';
+import 'package:foresight/core/config/env.dart';
+import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/network/auth_token_api.dart';
+import 'package:foresight/core/network/certificate_pinning.dart';
+import 'package:foresight/core/network/dio_factory.dart';
+import 'package:foresight/core/network/interceptors/log_interceptor.dart';
+import 'package:foresight/core/security/app_check_service.dart';
+import 'package:foresight/core/security/app_lock_service.dart';
+import 'package:foresight/core/security/biometric_service.dart';
+import 'package:foresight/core/security/rasp_service.dart';
+import 'package:foresight/core/security/screen_protection_service.dart';
+import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/secure_session_service.dart';
+import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/datasources/mock/fixture_loader.dart';
+import 'package:foresight/data/datasources/mock/mock_api_interceptor.dart';
+
+/// The app-wide services, built once before the first frame.
+final class AppServices {
+  const AppServices({
+    required this.logger,
+    required this.storage,
+    required this.session,
+    required this.api,
+    required this.appCheck,
+    required this.rasp,
+    required this.screenProtection,
+    required this.biometrics,
+    required this.appLock,
+  });
+
+  final AppLogger logger;
+  final SecureStorageService storage;
+  final SessionManager session;
+  final ApiClient api;
+  final AppCheckService appCheck;
+  final RaspService rasp;
+  final ScreenProtectionService screenProtection;
+  final BiometricService biometrics;
+  final AppLockService appLock;
+}
+
+abstract interface class AppStartup {
+  /// Never throws.
+  Future<AppServices> start(Env env);
+}
+
+final class DefaultAppStartup implements AppStartup {
+  DefaultAppStartup({this._firebase = const FirebaseStartup()});
+
+  final FirebaseStartup _firebase;
+
+  // Every step below is documented never to throw.
+  @override
+  Future<AppServices> start(Env env) async {
+    final logger = RedactingLogger();
+
+    final firebaseReady = await _firebase.initialize(logger: logger);
+    final appCheck = firebaseReady && env.appCheck.enabled
+        ? FirebaseAppCheckService(logger: logger)
+        : const DisabledAppCheckService();
+    await appCheck.activate();
+
+    final storage = FlutterSecureStorageService(logger: logger);
+
+    // The same two interceptors end both chains, so token refresh and logout
+    // are logged and mocked like every other call.
+    final factory = DioFactory(
+      env: env,
+      pinner: CertificatePinner(env.pinning),
+      appCheck: appCheck,
+      logger: logger,
+      trailingInterceptors: <Interceptor>[
+        if (!kReleaseMode) RedactingLogInterceptor(logger: logger),
+        if (env.useMockData) MockApiInterceptor(fixtures: FixtureLoader()),
+      ],
+    );
+
+    final session = SecureSessionService(
+      storage: storage,
+      tokenApi: DioAuthTokenApi(factory.createAuthDio()),
+      logger: logger,
+    );
+    await session.restore();
+
+    final api = DioApiClient(factory.createApiDio(session));
+
+    final rasp = FreeRaspService(
+      config: env.rasp,
+      reporter: LoggingSecurityEventReporter(logger: logger),
+      logger: logger,
+    );
+    // Never blocks the first frame.
+    unawaited(rasp.start());
+
+    final screenProtection = MethodChannelScreenProtectionService(
+      logger: logger,
+    );
+    final biometrics = LocalAuthBiometricService(logger: logger);
+
+    final appLock = DefaultAppLockService(
+      session: session,
+      biometrics: biometrics,
+      storage: storage,
+      logger: logger,
+      defaultTimeout: env.appLockTimeout,
+    );
+    await appLock.init();
+
+    return AppServices(
+      logger: logger,
+      storage: storage,
+      session: session,
+      api: api,
+      appCheck: appCheck,
+      rasp: rasp,
+      screenProtection: screenProtection,
+      biometrics: biometrics,
+      appLock: appLock,
+    );
+  }
+}
