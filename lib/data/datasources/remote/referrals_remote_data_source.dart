@@ -15,6 +15,16 @@ final class ReferralsRemoteDataSource {
   Future<Leaderboard> leaderboard() async =>
       Leaderboard.fromJson(await _api.get(ApiEndpoints.friendsLeaderboard));
 
+  Future<Leaderboard> setSharing({required bool sharing}) async {
+    final result = Leaderboard.fromJson(
+      await _api.put(ApiEndpoints.friendSharing, body: {'sharing': sharing}),
+    );
+    if (result.sharing != sharing) {
+      throw const FormatException('unconfirmed sharing preference');
+    }
+    return result;
+  }
+
   /// [code] is a friend's code, already normalized.
   Future<void> redeem(String code) async {
     if (!ReferralCode.isValid(code)) {

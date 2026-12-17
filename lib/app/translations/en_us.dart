@@ -394,7 +394,7 @@ const Map<String, String> enUs = {
       '[TODO: how withdrawals work through Kalshi: methods, limits and '
       'timing (S6-2)]',
   'real_money.withdraw.title': 'Withdraw',
-  'referral.alone': 'Invite friends to compare forecasts.',
+  'referral.alone': 'No friends are sharing scores with you yet.',
   'referral.code_invalid': 'Codes are 6 to 12 letters and numbers.',
   'referral.copied': 'Code copied.',
   'referral.copy': 'Copy',
@@ -406,12 +406,20 @@ const Map<String, String> enUs = {
   'referral.joined_none': 'No friends have joined with your code yet.',
   'referral.joined_one': '1 friend joined with your code.',
   'referral.leaderboard': 'Friends leaderboard',
+  'referral.link_hint':
+      'Redeeming links your accounts. Sharing stays optional.',
+  'referral.private': 'Your score is hidden from friends.',
   'referral.rank': 'Rank @rank',
   'referral.redeem': 'Redeem',
-  'referral.redeemed': 'Code redeemed. Your friend is on your leaderboard.',
+  'referral.redeemed': 'Code redeemed. You’re connected.',
+  'referral.refresh': 'Refresh friends',
   'referral.resolved_many': '@count resolved forecasts',
   'referral.resolved_one': '1 resolved forecast',
   'referral.score': 'Forecast score @score',
+  'referral.share': 'Share my score',
+  'referral.share_hint':
+      'When you both share, friends linked by invite code '
+      'can see your display name, score and resolved forecast count.',
   'referral.title': 'Invite friends',
   'referral.unranked': 'Not ranked yet',
   'referral.you': 'You',

@@ -6,12 +6,14 @@ import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
+import 'package:foresight/data/datasources/mock/mock_referrals.dart';
 import 'package:foresight/data/models/practice.dart';
 import 'package:foresight/data/models/referrals.dart';
 import 'package:foresight/modules/referral/referral_view_model.dart';
 
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_engagement_repositories.dart';
+import '../../helpers/fake_session_manager.dart';
 import '../../helpers/recording_analytics_service.dart';
 
 /// A board with a friend, the user, and a friend with no score yet.
@@ -31,7 +33,7 @@ Leaderboard friendsBoard() => Leaderboard(<LeaderboardEntry>[
     isYou: true,
   ),
   const LeaderboardEntry(resolvedCount: 0, isYou: false),
-]);
+], sharing: true);
 
 /// Answers the leaderboard only when [answer] completes.
 class _SlowBoard extends FakeReferralsRepository {
@@ -71,6 +73,38 @@ void main() {
 
   InviteData shown(ReferralViewModel viewModel) =>
       (viewModel.state.value as ViewData<InviteData>).data;
+
+  test(
+    'failed change reads back the confirmed state and allows retry',
+    () async {
+      referrals.sharingFailure = const NetworkFailure();
+      final model = await ready();
+      addTearDown(model.onClose);
+      await model.changeSharing(sharing: true);
+      expect(dialog.messages, [const NetworkFailure().messageKey]);
+      expect(shown(model).board.sharing, isFalse);
+      referrals.sharingFailure = null;
+      await model.changeSharing(sharing: true);
+      expect(shown(model).board.sharing, isTrue);
+      await model.changeSharing(sharing: false);
+      expect(shown(model).board.sharing, isFalse);
+    },
+  );
+
+  test('demo sharing resets when a new session begins', () async {
+    final session = FakeSessionManager();
+    addTearDown(session.close);
+    referrals.boardResult = Ok(friendsBoard());
+    final demo = MockReferrals(session, referrals);
+    Future<Leaderboard> current() async =>
+        (await demo.leaderboard() as Ok<Leaderboard>).value;
+    expect((await current()).sharing, isFalse);
+    await demo.setSharing(sharing: true);
+    expect((await current()).isAlone, isFalse);
+    session.sessionGeneration++;
+    expect((await current()).sharing, isFalse);
+    expect((await current()).entries, isEmpty);
+  });
 
   group('load', () {
     test('shows the code and the board', () async {

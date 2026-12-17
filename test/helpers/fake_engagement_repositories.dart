@@ -92,6 +92,13 @@ class FakeReferralsRepository implements ReferralsRepository {
   Result<ReferralSummary>? summaryResult;
   Result<Leaderboard>? boardResult;
   AppFailure? redeemFailure;
+  AppFailure? sharingFailure;
+  @override
+  Future<Result<Leaderboard>> setSharing({required bool sharing}) async {
+    if (sharingFailure case final failure?) return Err(failure);
+    return boardResult = Ok(Leaderboard(const [], sharing: sharing));
+  }
+
   final List<String> redeemed = <String>[];
 
   @override

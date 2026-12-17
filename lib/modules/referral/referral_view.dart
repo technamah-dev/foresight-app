@@ -18,7 +18,23 @@ class ReferralView extends GetView<ReferralViewModel> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('referral.title'.tr)),
+    appBar: AppBar(
+      title: Text('referral.title'.tr),
+      actions: [
+        Obx(
+          () => IconButton(
+            tooltip: 'referral.refresh'.tr,
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed:
+                controller.savingSharing.value ||
+                    controller.redeeming.value ||
+                    controller.state.value is ViewLoading<InviteData>
+                ? null
+                : () => unawaited(controller.load()),
+          ),
+        ),
+      ],
+    ),
     body: SafeArea(
       child: Obx(
         () => switch (controller.state.value) {
@@ -93,6 +109,8 @@ class _Invite extends StatelessWidget {
         if (note != null) ...<Widget>[const SizedBox(height: 8), Text(note)],
         const Divider(height: 32),
         Text('referral.friend_code'.tr, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 6),
+        Text('referral.link_hint'.tr, style: theme.textTheme.bodySmall),
         const SizedBox(height: 8),
         TextField(
           controller: controller.friendCode,
@@ -111,15 +129,36 @@ class _Invite extends StatelessWidget {
           () => PrimaryButton(
             label: 'referral.redeem'.tr,
             loading: controller.redeeming.value,
-            onPressed: () => unawaited(controller.redeem()),
+            onPressed: controller.savingSharing.value
+                ? null
+                : () => unawaited(controller.redeem()),
           ),
         ),
         const Divider(height: 32),
         Text('referral.leaderboard'.tr, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
-        if (board.isAlone) Text('referral.alone'.tr),
+        Obx(
+          () => Card(
+            margin: EdgeInsets.zero,
+            child: SwitchListTile.adaptive(
+              title: Text('referral.share'.tr),
+              subtitle: Text('referral.share_hint'.tr),
+              value: board.sharing,
+              onChanged:
+                  controller.savingSharing.value || controller.redeeming.value
+                  ? null
+                  : (value) =>
+                        unawaited(controller.changeSharing(sharing: value)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (!board.sharing)
+          Text('referral.private'.tr)
+        else if (board.isAlone)
+          Text('referral.alone'.tr),
       ],
-      itemCount: board.isAlone ? 0 : board.entries.length,
+      itemCount: !board.sharing || board.isAlone ? 0 : board.entries.length,
       itemBuilder: (context, index) => _EntryRow(entry: board.entries[index]),
     );
   }
