@@ -9,6 +9,7 @@ const List<AppFailure> allAppFailures = <AppFailure>[
   ForbiddenRegionFailure(),
   RateLimitedFailure(),
   ValidationFailure(),
+  NotFoundFailure(),
   ServerFailure(),
   IntegrityFailure(),
   UnknownFailure(),

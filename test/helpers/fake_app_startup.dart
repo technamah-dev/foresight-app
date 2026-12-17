@@ -9,11 +9,13 @@ import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/realtime/realtime_service.dart';
 
 import 'fake_app_check_service.dart';
 import 'fake_app_lock_service.dart';
 import 'fake_biometric_service.dart';
 import 'fake_rasp_service.dart';
+import 'fake_realtime_service.dart';
 import 'fake_screen_protection_service.dart';
 import 'fake_secure_storage_service.dart';
 import 'fake_session_manager.dart';
@@ -30,6 +32,7 @@ AppServices fakeAppServices({
   ScreenProtectionService? screenProtection,
   BiometricService? biometrics,
   AppLockService? appLock,
+  RealtimeService? realtime,
 }) => AppServices(
   logger: logger ?? const SilentLogger(),
   storage: storage ?? FakeSecureStorageService(),
@@ -40,6 +43,7 @@ AppServices fakeAppServices({
   screenProtection: screenProtection ?? FakeScreenProtectionService(),
   biometrics: biometrics ?? FakeBiometricService(),
   appLock: appLock ?? FakeAppLockService(),
+  realtime: realtime ?? FakeRealtimeService(),
 );
 
 /// Returns [services] and records every [Env] it was started with.

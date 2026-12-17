@@ -86,7 +86,13 @@ void main() {
     expect(Get.currentRoute, Routes.ageRisk);
     expect(find.text('[TODO: legal copy: risk disclosure]'), findsOneWidget);
 
-    await tap(tester, find.text('Date of birth'));
+    await tap(
+      tester,
+      find.ancestor(
+        of: find.text('Date of birth'),
+        matching: find.byType(InputDecorator),
+      ),
+    );
     await tester.enterText(
       find.descendant(
         of: find.byType(Dialog),

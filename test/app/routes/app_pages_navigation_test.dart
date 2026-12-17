@@ -11,6 +11,9 @@ import 'package:foresight/app/translations/app_translations.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/core/config/flavor.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/modules/home/home_view.dart';
+import 'package:foresight/modules/home/home_view_model.dart';
+import 'package:foresight/modules/market_detail/market_detail_view_model.dart';
 import 'package:get/get.dart';
 
 import '../../helpers/fake_session_service.dart';
@@ -137,7 +140,7 @@ void main() {
       await boot(tester);
 
       expect(title('Home'), findsOneWidget);
-      expect(find.text('This screen arrives in Sprint 3.'), findsOneWidget);
+      expect(find.byType(HomeView), findsOneWidget);
       expect(Get.currentRoute, Routes.home);
     });
 
@@ -235,6 +238,26 @@ void main() {
       expect(Get.currentRoute, Routes.home);
       // Home replaced the stack: Back cannot return to the dead end.
       expect(Get.key.currentState!.canPop(), isFalse);
+    });
+
+    testWidgets('from deeper in the stack goes back to the same Home', (
+      tester,
+    ) async {
+      onboard();
+      await boot(tester);
+      final home = Get.find<HomeViewModel>();
+      await open(tester, Routes.marketDetailOf('SAMPLE-BTC-27JAN-100K'));
+      await open(tester, '/does-not-exist');
+
+      await tester.tap(find.text('Go to home'));
+      await tester.pumpAndSettle();
+
+      expect(Get.currentRoute, Routes.home);
+      expect(Get.key.currentState!.canPop(), isFalse);
+      // The same view model, still open: Home was not opened a second time.
+      expect(Get.find<HomeViewModel>(), same(home));
+      expect(home.isClosed, isFalse);
+      expect(Get.isRegistered<MarketDetailViewModel>(), isFalse);
     });
 
     testWidgets('as the initial route shows the not-found screen too', (

@@ -2,13 +2,16 @@ import 'package:foresight/core/config/flavor.dart';
 
 /// Things that can be switched off remotely. Add a case, then handle it in
 /// [FeatureFlagService.isEnabled].
-enum Feature { realMoneyTrading }
+enum Feature { realMoneyTrading, marketSort }
 
 /// Flags from `GET /config`. Everything defaults to off.
 final class FeatureFlags {
-  const FeatureFlags({this.realMoneyTrading = false});
+  const FeatureFlags({this.realMoneyTrading = false, this.marketSort = false});
 
   final bool realMoneyTrading;
+
+  /// The server can sort the whole market list (`GET /markets?sort=`).
+  final bool marketSort;
 }
 
 /// Compile-time guard for Phase 2: the backend flag alone can never enable
@@ -40,5 +43,6 @@ class FeatureFlagService {
   bool isEnabled(Feature feature) => switch (feature) {
     Feature.realMoneyTrading =>
       _realMoneyAllowedByBuild && remote.realMoneyTrading,
+    Feature.marketSort => remote.marketSort,
   };
 }

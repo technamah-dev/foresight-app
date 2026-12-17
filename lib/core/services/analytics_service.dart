@@ -63,6 +63,43 @@ final class AccountDeleted extends AnalyticsEvent {
   const AccountDeleted() : super('account_deleted');
 }
 
+/// A market's detail opened. Tickers name public markets, not people.
+final class MarketViewed extends AnalyticsEvent {
+  const MarketViewed({required this.ticker}) : super('market_viewed');
+
+  final String ticker;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{'ticker': ticker};
+}
+
+/// The market list was filtered by [category]: a category's API value, or
+/// `all`.
+final class MarketsFiltered extends AnalyticsEvent {
+  const MarketsFiltered({required this.category}) : super('markets_filtered');
+
+  final String category;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{'category': category};
+}
+
+/// A search ran. The search text is never sent.
+final class MarketsSearched extends AnalyticsEvent {
+  const MarketsSearched() : super('markets_searched');
+}
+
+/// A chart range was picked: a range's API value, such as `1W`.
+final class ChartRangeSelected extends AnalyticsEvent {
+  const ChartRangeSelected({required this.range})
+    : super('chart_range_selected');
+
+  final String range;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{'range': range};
+}
+
 abstract interface class AnalyticsService {
   void track(AnalyticsEvent event);
 }

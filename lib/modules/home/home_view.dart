@@ -1,0 +1,186 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/theme/semantic_colors.dart';
+import 'package:foresight/app/widgets/app_navigation_bar.dart';
+import 'package:foresight/app/widgets/attribution_note.dart';
+import 'package:foresight/app/widgets/category_chips.dart';
+import 'package:foresight/app/widgets/market_card.dart';
+import 'package:foresight/app/widgets/practice_disclaimer.dart';
+import 'package:foresight/app/widgets/stale_data_banner.dart';
+import 'package:foresight/app/widgets/state_views.dart';
+import 'package:foresight/core/utils/view_state.dart';
+import 'package:foresight/domain/discover.dart';
+import 'package:foresight/modules/home/home_view_model.dart';
+import 'package:get/get.dart';
+
+class HomeView extends GetView<HomeViewModel> {
+  const HomeView({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text('home.title'.tr)),
+    bottomNavigationBar: AppNavigationBar(
+      current: AppTab.home,
+      onSelected: controller.selectTab,
+    ),
+    body: SafeArea(
+      child: Obx(
+        () => switch (controller.state.value) {
+          ViewData(data: final discover) => _Discover(
+            discover: discover,
+            stale: controller.stale.value,
+            attribution: controller.attribution.value,
+            showProBanner: controller.showProBanner,
+            controller: controller,
+          ),
+          ViewEmpty() => EmptyView(
+            messageKey: 'home.empty',
+            icon: Icons.storefront_outlined,
+            actionLabelKey: 'common.retry',
+            onAction: () => unawaited(controller.load(refresh: true)),
+          ),
+          ViewFailure(:final failure) => ErrorView(
+            failure: failure,
+            onRetry: () => unawaited(controller.load()),
+          ),
+          _ => const LoadingView(),
+        },
+      ),
+    ),
+  );
+}
+
+class _Discover extends StatelessWidget {
+  const _Discover({
+    required this.discover,
+    required this.stale,
+    required this.attribution,
+    required this.showProBanner,
+    required this.controller,
+  });
+
+  final Discover discover;
+  final bool stale;
+  final String? attribution;
+  final bool showProBanner;
+  final HomeViewModel controller;
+
+  static const EdgeInsets _side = EdgeInsets.symmetric(
+    horizontal: AppSpacing.screenHorizontal,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final featured = discover.featured;
+    return RefreshIndicator(
+      onRefresh: () => controller.load(refresh: true),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s16),
+        children: <Widget>[
+          if (stale) ...<Widget>[
+            Padding(
+              padding: _side,
+              child: StaleDataBanner(
+                onRetry: () => unawaited(controller.load(refresh: true)),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sectionGap),
+          ],
+          CategoryChips.links(onSelected: controller.openCategory),
+          const SizedBox(height: AppSpacing.sectionGap),
+          Padding(
+            padding: _side,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (featured != null) ...<Widget>[
+                  const _SectionTitle('home.featured'),
+                  const SizedBox(height: AppSpacing.itemGap),
+                  MarketCard(
+                    market: featured,
+                    featured: true,
+                    onTap: () => controller.openMarket(featured),
+                  ),
+                ],
+                if (discover.trending.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: AppSpacing.sectionGap),
+                  const _SectionTitle('home.trending'),
+                  for (final market in discover.trending) ...<Widget>[
+                    const SizedBox(height: AppSpacing.itemGap),
+                    MarketCard(
+                      market: market,
+                      onTap: () => controller.openMarket(market),
+                    ),
+                  ],
+                ],
+                if (showProBanner) ...<Widget>[
+                  const SizedBox(height: AppSpacing.sectionGap),
+                  _ProBanner(onOpen: controller.openPro),
+                ],
+                const SizedBox(height: AppSpacing.sectionGap),
+                AttributionNote(text: attribution),
+                const SizedBox(height: AppSpacing.s8),
+                const PracticeDisclaimer(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.labelKey);
+
+  final String labelKey;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Text(labelKey.tr, style: Theme.of(context).textTheme.titleMedium),
+  );
+}
+
+/// Pro, for users who do not have it.
+class _ProBanner extends StatelessWidget {
+  const _ProBanner({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SemanticColors.of(context);
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.proContainerSubtle,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: colors.proContainer),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'home.pro_title'.tr,
+              style: theme.textTheme.titleMedium?.copyWith(color: colors.pro),
+            ),
+            const SizedBox(height: AppSpacing.s4),
+            Text('home.pro_body'.tr, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.s8),
+            TextButton(
+              onPressed: onOpen,
+              style: TextButton.styleFrom(foregroundColor: colors.pro),
+              child: Text('home.pro_action'.tr),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

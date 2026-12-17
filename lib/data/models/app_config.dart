@@ -26,7 +26,11 @@ final class LegalDisclosures {
 
 /// What the app uses from `GET /config`.
 final class AppConfig {
-  const AppConfig({required this.featureFlags, required this.disclosures});
+  const AppConfig({
+    required this.featureFlags,
+    required this.disclosures,
+    this.attributionText,
+  });
 
   factory AppConfig.fromJson(Object? json) {
     final reader = JsonReader.of(json, 'config');
@@ -34,11 +38,17 @@ final class AppConfig {
     return AppConfig(
       featureFlags: FeatureFlags(
         realMoneyTrading: flags.optional<bool>('realMoneyTrading') ?? false,
+        marketSort: flags.optional<bool>('marketSort') ?? false,
       ),
       disclosures: LegalDisclosures.fromJson(reader['disclosures']),
+      attributionText: reader.optional<String>('attributionText'),
     );
   }
 
   final FeatureFlags featureFlags;
   final LegalDisclosures disclosures;
+
+  /// The market data attribution, shown under market data when present.
+  /// The app never writes its own.
+  final String? attributionText;
 }

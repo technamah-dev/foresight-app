@@ -14,6 +14,7 @@ String _name(AppException exception) => switch (exception) {
   IntegrityException() => 'integrity',
   RateLimitedException() => 'rate limited',
   ValidationException() => 'validation',
+  NotFoundException() => 'not found',
   ServerException() => 'server',
   UnknownException() => 'unknown',
 };
@@ -22,7 +23,7 @@ void main() {
   group('AppException', () {
     test('every case constructs and is an Exception', () {
       final names = allAppExceptions.map(_name).toSet();
-      expect(names, hasLength(10));
+      expect(names, hasLength(11));
       expect(allAppExceptions, everyElement(isA<Exception>()));
     });
 

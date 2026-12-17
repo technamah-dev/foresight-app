@@ -13,6 +13,8 @@ import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/models/market_tick.dart';
+import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
@@ -22,6 +24,7 @@ import 'fake_app_startup.dart';
 import 'fake_biometric_service.dart';
 import 'fake_navigation_service.dart';
 import 'fake_rasp_service.dart';
+import 'fake_realtime_service.dart';
 import 'fake_screen_protection_service.dart';
 import 'fake_secure_storage_service.dart';
 import 'fake_session_manager.dart';
@@ -105,6 +108,7 @@ void main() {
         same(Get.find<AppLockService>().isLocked),
       );
       expect(Get.isRegistered<SessionExpiryListener>(), isTrue);
+      expect(Get.find<RealtimeService>(), isA<FakeRealtimeService>());
     });
 
     test('a plain SessionService fake leaves SessionManager to its own '
@@ -170,6 +174,31 @@ void main() {
     });
   });
 
+  group('FakeRealtimeService', () {
+    test('sends ticks to listeners of the ticker and reports status', () async {
+      final realtime = FakeRealtimeService();
+      final ticks = <MarketTick>[];
+      final statuses = <RealtimeStatus>[];
+      realtime.statusChanges.listen(statuses.add);
+      final subscription = realtime.ticker('A').listen(ticks.add);
+
+      realtime
+        ..ticker('B')
+        ..emit(const MarketTick(ticker: 'A'))
+        ..emit(const MarketTick(ticker: 'B'))
+        ..emit(const MarketTick(ticker: 'C'))
+        ..setStatus(RealtimeStatus.live);
+      await pumpEventQueue();
+
+      expect(ticks.single.ticker, 'A');
+      expect(realtime.listening, <String>{'A'});
+      expect(realtime.status, RealtimeStatus.live);
+      expect(statuses, <RealtimeStatus>[RealtimeStatus.live]);
+      await subscription.cancel();
+      expect(realtime.listening, isEmpty);
+    });
+  });
+
   group('FakeAppStartup', () {
     test('returns its services and records each env', () async {
       final startup = FakeAppStartup();
@@ -184,6 +213,7 @@ void main() {
 
       expect(fakeAppServices(session: session).session, same(session));
       expect(fakeAppServices().api, isA<UnusedApiClient>());
+      expect(fakeAppServices().realtime, isA<FakeRealtimeService>());
     });
   });
 }

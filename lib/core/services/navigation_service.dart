@@ -4,9 +4,17 @@ import 'package:get/get.dart';
 abstract interface class NavigationService {
   Future<Object?> toNamed(String route, {Object? arguments});
 
+  /// Replaces the whole stack with [route]. Never use it for a page that is
+  /// already in the stack: get 4.7.3 then closes the new page's view model
+  /// (the old route's cleanup deletes the new instance), so the new page
+  /// stops working. Go back to that page with [backToRoot] instead.
   Future<Object?> offAllNamed(String route, {Object? arguments});
 
   void back();
+
+  /// Pops every page above the one at the bottom of the stack, and returns
+  /// that page's route name.
+  String backToRoot();
 }
 
 final class GetNavigationService implements NavigationService {
@@ -27,4 +35,10 @@ final class GetNavigationService implements NavigationService {
 
   @override
   void back() => Get.back<Object?>();
+
+  @override
+  String backToRoot() {
+    Get.until((route) => route.isFirst);
+    return Get.currentRoute;
+  }
 }

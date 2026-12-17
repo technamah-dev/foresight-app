@@ -69,6 +69,19 @@ void main() {
       }
     });
 
+    test('market sort follows the server flag alone', () {
+      final service = FeatureFlagService(
+        flavor: Flavor.prod,
+        realMoneyAllowedByBuild: false,
+      );
+      expect(service.isEnabled(Feature.marketSort), isFalse);
+
+      service.remote = const FeatureFlags(marketSort: true);
+
+      expect(service.isEnabled(Feature.marketSort), isTrue);
+      expect(service.isEnabled(Feature.realMoneyTrading), isFalse);
+    });
+
     test('the remote flag alone never enables real-money trading', () {
       for (final flavor in Flavor.values) {
         final service = FeatureFlagService(flavor: flavor)..remote = remoteOn;

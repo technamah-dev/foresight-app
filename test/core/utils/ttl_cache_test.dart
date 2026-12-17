@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/core/utils/ttl_cache.dart';
 
@@ -107,6 +108,106 @@ void main() {
       now = now.add(const Duration(minutes: 1));
       cache.update(generation, (value) => 'changed');
       expect(cache.value, isNull);
+    });
+  });
+
+  group('KeyedTtlCache', () {
+    late KeyedTtlCache<String, String> keyed;
+    late int loads;
+
+    Future<String> load(String key) =>
+        keyed.getOrLoad(key, () async => '$key${++loads}');
+
+    setUp(() {
+      loads = 0;
+      keyed = KeyedTtlCache<String, String>(
+        ttl: const Duration(minutes: 1),
+        maxEntries: 2,
+        now: () => now,
+      );
+    });
+
+    test('keeps one value per key until its ttl', () async {
+      expect(await load('a'), 'a1');
+      expect(await load('b'), 'b2');
+      expect(await load('a'), 'a1');
+      expect(keyed['a'], 'a1');
+      expect(keyed['c'], isNull);
+
+      now = now.add(const Duration(minutes: 1));
+
+      expect(keyed['a'], isNull);
+      expect(await load('a'), 'a3');
+    });
+
+    test('forgets the least recently used key past the limit', () async {
+      await load('a');
+      await load('b');
+      await load('a');
+      await load('c');
+
+      expect(keyed.length, 2);
+      expect(keyed['b'], isNull, reason: 'b was used least recently');
+      expect(keyed['a'], 'a1');
+      expect(keyed['c'], 'c3');
+      expect(KeyedTtlCache<String, String>(ttl: Duration.zero).maxEntries, 32);
+    });
+
+    test('remove, removeWhere and clear', () async {
+      await load('a');
+      await load('b');
+
+      keyed.remove('a');
+      expect(keyed['a'], isNull);
+      expect(keyed.length, 1);
+      keyed.remove('missing');
+
+      await load('ax');
+      keyed.removeWhere((key) => key.startsWith('a'));
+      expect(keyed['ax'], isNull);
+      expect(keyed['b'], 'b2');
+
+      keyed.clear();
+      expect(keyed.length, 0);
+      expect(keyed['b'], isNull);
+    });
+
+    test('a load running across a clear or an eviction stores nothing', () {
+      fakeAsync((async) {
+        final cleared = Completer<String>();
+        final evicted = Completer<String>();
+        String? first;
+        String? second;
+
+        unawaited(
+          keyed.getOrLoad('a', () => cleared.future).then((v) => first = v),
+        );
+        keyed.clear();
+        cleared.complete('stale');
+        async.flushMicrotasks();
+        expect(first, 'stale');
+        expect(keyed['a'], isNull);
+
+        unawaited(
+          keyed.getOrLoad('a', () => evicted.future).then((v) => second = v),
+        );
+        unawaited(keyed.getOrLoad('b', () async => 'b'));
+        unawaited(keyed.getOrLoad('c', () async => 'c'));
+        evicted.complete('old');
+        async.flushMicrotasks();
+        expect(second, 'old');
+        expect(keyed['a'], isNull);
+        expect(keyed['c'], 'c');
+      });
+    });
+
+    test('a failed load stores nothing', () async {
+      await expectLater(
+        keyed.getOrLoad('a', () async => throw StateError('down')),
+        throwsStateError,
+      );
+      expect(keyed['a'], isNull);
+      expect(await load('a'), 'a1');
     });
   });
 }

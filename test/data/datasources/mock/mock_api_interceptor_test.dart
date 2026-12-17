@@ -201,11 +201,11 @@ void main() {
     final dio = build();
     final path = ApiEndpoints.candles(_tickers.first);
 
-    final week = await send(dio, 'GET', path, query: {'range': '1w'});
+    final week = await send(dio, 'GET', path, query: {'range': '1W'});
     final plain = await send(dio, 'GET', path);
 
-    expect((week.data! as Map<String, Object?>)['range'], '1w');
-    expect((plain.data! as Map<String, Object?>)['range'], '1d');
+    expect((week.data! as Map<String, Object?>)['range'], '1W');
+    expect((plain.data! as Map<String, Object?>)['range'], '1D');
   });
 
   test('the market list is paged by cursor', () async {
@@ -351,7 +351,7 @@ void main() {
     final me = await client.get(ApiEndpoints.me);
     expect((me! as Map<Object?, Object?>)['id'], 'usr_sample_1');
     expect(await client.post(ApiEndpoints.logout), isNull);
-    await expectLater(client.get('/nope'), throwsA(isA<UnknownException>()));
+    await expectLater(client.get('/nope'), throwsA(isA<NotFoundException>()));
 
     final tokens = await DioAuthTokenApi(
       dio,

@@ -1,6 +1,7 @@
 // The fixtures are the app's expectation of the backend (build spec 7 and
-// Sprint 1 spec 4.3.5). This test pins their shapes and keeps them obviously
-// sample data.
+// Sprint 1 spec 4.3.5). The market fixtures follow the staging BFF's
+// responses (Sprint 3 spec §2). This test pins their shapes and keeps them
+// obviously sample data.
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/core/security/redactor.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
+import 'package:foresight/data/models/candle.dart';
+import 'package:foresight/data/models/market.dart';
+import 'package:foresight/data/models/market_page.dart';
+import 'package:foresight/data/models/price.dart';
 
 typedef _Json = Map<String, Object?>;
 
@@ -18,29 +23,48 @@ const _tickers = <String>[
   'SAMPLE-NYC-SNOW-27JAN',
 ];
 
-const _marketFields = <String>{
+/// `MarketSummary` in the BFF (`src/markets/mapper.ts`).
+const _summaryFields = <String>{
   'ticker',
   'eventTicker',
   'seriesTicker',
-  'category',
   'title',
-  'subtitle',
+  'eventTitle',
+  'yesSubTitle',
+  'noSubTitle',
+  'category',
   'status',
+  'openTime',
+  'closeTime',
+  'expectedExpirationTime',
   'yesBid',
   'yesAsk',
   'noBid',
   'noAsk',
   'lastPrice',
+  'previousPrice',
   'volume',
+  'volume24h',
   'openInterest',
-  'openTime',
-  'closeTime',
-  'expirationTime',
+  'result',
+};
+
+/// What `MarketDetail` adds to the summary.
+const _detailFields = <String>{
+  'eventSubtitle',
   'rulesPrimary',
   'rulesSecondary',
-  'resolutionSource',
+  'settlementSources',
   'canCloseEarly',
+  'latestExpirationTime',
+  'source',
 };
+
+/// The BFF's market prices: Kalshi dollar strings with four places.
+final RegExp _dollars = RegExp(r'^[01]\.\d{4}$');
+
+/// The BFF's contract counts: Kalshi fixed-point strings with two places.
+final RegExp _fixedPoint = RegExp(r'^\d+\.\d{2}$');
 
 final RegExp _decimal = RegExp(r'^-?\d+\.\d{2}$');
 final RegExp _timestamp = RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$');
@@ -92,11 +116,32 @@ int _count(Object? value, String field, {int min = 0}) {
   return value as int;
 }
 
+/// A market price as the BFF sends it ("0.4100"), 0.0001 to 0.9999, in
+/// ten-thousandths.
+int _marketPrice(Object? value, String field) {
+  expect(value, isA<String>(), reason: field);
+  final text = value! as String;
+  expect(_dollars.hasMatch(text), isTrue, reason: '$field: $text');
+  final units = int.parse(text.replaceAll('.', ''));
+  expect(units, inInclusiveRange(1, 9999), reason: field);
+  return units;
+}
+
+/// A contract count as the BFF sends it ("18250.00"), in hundredths.
+int _fixedCount(Object? value, String field, {int min = 0}) {
+  expect(value, isA<String>(), reason: field);
+  final text = value! as String;
+  expect(_fixedPoint.hasMatch(text), isTrue, reason: '$field: $text');
+  final hundredths = int.parse(text.replaceAll('.', ''));
+  expect(hundredths, greaterThanOrEqualTo(min * 100), reason: field);
+  return hundredths;
+}
+
 void _checkMarket(_Json market, {required bool detail}) {
   final where = '${market['ticker']}';
   _hasKeys(market, <String>{
-    ..._marketFields,
-    if (detail) 'previousYesPrice',
+    ..._summaryFields,
+    if (detail) ..._detailFields,
   }, where);
   for (final key in <String>['ticker', 'eventTicker', 'seriesTicker']) {
     expect(market[key], isA<String>(), reason: '$where $key');
@@ -106,35 +151,63 @@ void _checkMarket(_Json market, {required bool detail}) {
     market['category'],
     isIn(<String>['economy', 'crypto', 'culture', 'weather']),
   );
-  expect(market['status'], isIn(<String>['open', 'closed', 'settled']));
-  expect(market['title'], isA<String>());
+  expect(
+    market['status'],
+    isIn(<String>['upcoming', 'open', 'closed', 'settled']),
+  );
   expect(market['title']! as String, startsWith('[Sample] '));
-  expect(market['subtitle'], isA<String>());
+  for (final key in <String>['eventTitle', 'yesSubTitle', 'noSubTitle']) {
+    final value = market[key];
+    if (value != null) {
+      expect(value as String, startsWith('[Sample] '), reason: '$where $key');
+    }
+  }
 
-  final yesBid = _price(market['yesBid'], '$where yesBid');
-  final yesAsk = _price(market['yesAsk'], '$where yesAsk');
-  final noBid = _price(market['noBid'], '$where noBid');
-  final noAsk = _price(market['noAsk'], '$where noAsk');
-  _price(market['lastPrice'], '$where lastPrice');
-  // The book has bids only: each ask is the other side's bid.
-  expect(yesAsk, 100 - noBid, reason: '$where yesAsk = 1 - noBid');
-  expect(noAsk, 100 - yesBid, reason: '$where noAsk = 1 - yesBid');
+  final yesBid = _marketPrice(market['yesBid'], '$where yesBid');
+  final yesAsk = _marketPrice(market['yesAsk'], '$where yesAsk');
+  final noBid = _marketPrice(market['noBid'], '$where noBid');
+  final noAsk = _marketPrice(market['noAsk'], '$where noAsk');
+  _marketPrice(market['lastPrice'], '$where lastPrice');
+  _marketPrice(market['previousPrice'], '$where previousPrice');
+  // The book has bids only: each ask is 1 minus the other side's bid.
+  expect(yesAsk, 10000 - noBid, reason: '$where yesAsk = 1 - noBid');
+  expect(noAsk, 10000 - yesBid, reason: '$where noAsk = 1 - yesBid');
   expect(yesBid, lessThanOrEqualTo(yesAsk), reason: where);
 
-  _count(market['volume'], '$where volume');
-  _count(market['openInterest'], '$where openInterest');
+  final volume = _fixedCount(market['volume'], '$where volume');
+  final volume24h = _fixedCount(market['volume24h'], '$where volume24h');
+  expect(volume24h, lessThanOrEqualTo(volume), reason: '$where volume24h');
+  _fixedCount(market['openInterest'], '$where openInterest');
 
   final open = _time(market['openTime'], '$where openTime');
   final close = _time(market['closeTime'], '$where closeTime');
-  final expiration = _time(market['expirationTime'], '$where expirationTime');
+  final expected = _time(
+    market['expectedExpirationTime'],
+    '$where expectedExpirationTime',
+  );
   expect(open.isBefore(close), isTrue, reason: '$where open < close');
-  expect(close.isAfter(expiration), isFalse, reason: '$where close <= exp');
+  expect(close.isAfter(expected), isFalse, reason: '$where close <= exp');
+  expect(market['result'], isNull, reason: '$where is not settled');
 
+  if (!detail) return;
+  expect(market['eventSubtitle']! as String, startsWith('[Sample] '));
   expect(market['rulesPrimary']! as String, startsWith('[Sample rules] '));
-  expect(market['rulesSecondary'], isA<String>());
-  expect(market['resolutionSource']! as String, startsWith('[Sample] '));
+  expect(market['rulesSecondary']! as String, startsWith('[Sample rules] '));
+  final sources = _list(market['settlementSources'], '$where sources');
+  expect(sources, isNotEmpty, reason: where);
+  for (final source in sources) {
+    _hasKeys(source, <String>{'name', 'url'}, '$where source');
+    expect(source['name']! as String, startsWith('[Sample] '));
+    final url = source['url'];
+    if (url != null) expect(url as String, startsWith('https://example.com/'));
+  }
   expect(market['canCloseEarly'], isA<bool>());
-  if (detail) _price(market['previousYesPrice'], '$where previousYesPrice');
+  final latest = _time(
+    market['latestExpirationTime'],
+    '$where latestExpirationTime',
+  );
+  expect(latest.isBefore(expected), isFalse, reason: '$where latest >= exp');
+  expect(market['source'], 'kalshi');
 }
 
 /// Every (key, value) pair at any depth. Scalars inside a list carry the
@@ -263,12 +336,12 @@ void main() {
     ];
 
     test('two pages: three markets, then the last one', () {
-      _hasKeys(page1, <String>{'markets', 'cursor'}, 'page 1');
-      _hasKeys(page2, <String>{'markets', 'cursor'}, 'page 2');
+      _hasKeys(page1, <String>{'markets', 'nextCursor'}, 'page 1');
+      _hasKeys(page2, <String>{'markets', 'nextCursor'}, 'page 2');
       expect(_list(page1['markets'], 'page 1'), hasLength(3));
-      expect(page1['cursor'], 'page_2');
+      expect(page1['nextCursor'], 'page_2');
       expect(_list(page2['markets'], 'page 2'), hasLength(1));
-      expect(page2['cursor'], isNull);
+      expect(page2['nextCursor'], isNull);
     });
 
     test('exactly the four sample tickers, one per category', () {
@@ -281,79 +354,128 @@ void main() {
       });
     });
 
-    test('every listed market has every field, type and invariant', () {
+    test('every listed market has every BFF field, type and invariant', () {
       for (final market in listed) {
         _checkMarket(market, detail: false);
       }
     });
 
-    test('each detail is its list entry plus previousYesPrice', () {
+    test('each detail is its list entry plus the detail fields', () {
       for (final market in listed) {
         final detail = _read('markets/detail/${market['ticker']}.json');
 
         _checkMarket(detail, detail: true);
         expect(
-          <String, Object?>{...detail}..remove('previousYesPrice'),
+          <String, Object?>{...detail}
+            ..removeWhere((key, _) => _detailFields.contains(key)),
           market,
           reason: '${market['ticker']}',
         );
       }
     });
 
-    test('orderbook: bids only, best first, matching its market', () {
-      final book = _read('markets/orderbook.json');
-      _hasKeys(book, <String>{'ticker', 'yes', 'no'}, 'orderbook');
-      final market = _read('markets/detail/${book['ticker']}.json');
-
-      for (final side in <String>['yes', 'no']) {
-        final levels = _list(book[side], side);
-        expect(levels, isNotEmpty);
-        var previous = 100;
-        for (final level in levels) {
-          _hasKeys(level, <String>{'price', 'quantity'}, side);
-          final price = _price(level['price'], '$side price');
-          _count(level['quantity'], '$side quantity', min: 1);
-          expect(price, lessThan(previous), reason: '$side sorted');
-          previous = price;
-        }
-        expect(
-          levels.first['price'],
-          market[side == 'yes' ? 'yesBid' : 'noBid'],
-          reason: '$side best bid',
+    test('the app reads every page and detail', () {
+      final first = MarketPage.fromJson(page1);
+      expect(first.markets, hasLength(3));
+      expect(first.nextCursor, 'page_2');
+      expect(MarketPage.fromJson(page2).hasMore, isFalse);
+      expect(first.markets.first.chance, Price.parse('0.42', 'chance'));
+      for (final market in listed) {
+        final detail = MarketDetail.fromJson(
+          _read('markets/detail/${market['ticker']}.json'),
         );
+        expect(detail.market.ticker, market['ticker']);
+        expect(detail.settlementSources, isNotEmpty);
       }
     });
 
-    test('candles: a day of them, in order, each within its range', () {
-      final chart = _read('markets/candles.json');
-      _hasKeys(chart, <String>{'ticker', 'range', 'candles'}, 'candles');
-      expect(chart['ticker']! as String, startsWith('SAMPLE-'));
-      expect(chart['range'], '1d');
-      final candles = _list(chart['candles'], 'candles');
-      expect(candles.length, greaterThanOrEqualTo(24));
+    test('orderbook: bids only, best first, implied asks match', () {
+      final book = _read('markets/orderbook.json');
+      _hasKeys(book, <String>{
+        'ticker',
+        'yesBids',
+        'noBids',
+        'impliedYesAsk',
+        'impliedNoAsk',
+      }, 'orderbook');
+      final market = _read('markets/detail/${book['ticker']}.json');
 
-      DateTime? previous;
+      final best = <String, int>{};
+      for (final side in <String>['yes', 'no']) {
+        final levels = _list(book['${side}Bids'], side);
+        expect(levels, isNotEmpty);
+        var previous = 10000;
+        for (final level in levels) {
+          _hasKeys(level, <String>{'price', 'quantity'}, side);
+          final price = _marketPrice(level['price'], '$side price');
+          _fixedCount(level['quantity'], '$side quantity', min: 1);
+          expect(price, lessThan(previous), reason: '$side sorted');
+          previous = price;
+        }
+        best[side] = _marketPrice(levels.first['price'], '$side best');
+        expect(
+          levels.first['price'],
+          market['${side}Bid'],
+          reason: '$side best bid',
+        );
+      }
+      final yesAsk = _marketPrice(book['impliedYesAsk'], 'impliedYesAsk');
+      final noAsk = _marketPrice(book['impliedNoAsk'], 'impliedNoAsk');
+      expect(yesAsk, 10000 - best['no']!);
+      expect(noAsk, 10000 - best['yes']!);
+      expect(book['impliedYesAsk'], market['yesAsk']);
+      expect(book['impliedNoAsk'], market['noAsk']);
+    });
+
+    test('candles: a day of hourly candles, ending at the market price', () {
+      final chart = _read('markets/candles.json');
+      _hasKeys(chart, <String>{
+        'ticker',
+        'range',
+        'periodMinutes',
+        'candles',
+      }, 'candles');
+      final market = _read('markets/detail/${chart['ticker']}.json');
+      expect(chart['range'], isIn(<String>['1D', '1W', '1M', 'ALL']));
+      expect(chart['periodMinutes'], 60);
+      final candles = _list(chart['candles'], 'candles');
+      expect(candles, hasLength(24));
+
+      int? previous;
       for (final (index, candle) in candles.indexed) {
         final where = 'candle $index';
         _hasKeys(candle, <String>{
-          'start',
-          'open',
-          'high',
-          'low',
-          'close',
+          'ts',
+          'priceClose',
+          'yesBidClose',
+          'yesAskClose',
           'volume',
+          'openInterest',
         }, where);
-        final start = _time(candle['start'], where);
-        if (previous != null) expect(start.isAfter(previous), isTrue);
-        previous = start;
-        final open = _price(candle['open'], '$where open');
-        final high = _price(candle['high'], '$where high');
-        final low = _price(candle['low'], '$where low');
-        final close = _price(candle['close'], '$where close');
-        expect(low, lessThanOrEqualTo(open < close ? open : close));
-        expect(high, greaterThanOrEqualTo(open > close ? open : close));
-        _count(candle['volume'], '$where volume');
+        final ts = _count(candle['ts'], '$where ts');
+        if (previous != null) expect(ts - previous, 3600, reason: where);
+        previous = ts;
+        final bid = _marketPrice(candle['yesBidClose'], '$where bid');
+        final ask = _marketPrice(candle['yesAskClose'], '$where ask');
+        expect(bid, lessThanOrEqualTo(ask), reason: where);
+        final volume = _fixedCount(candle['volume'], '$where volume');
+        if (candle['priceClose'] == null) {
+          expect(volume, 0, reason: '$where: no trade, no volume');
+        } else {
+          final close = _marketPrice(candle['priceClose'], '$where close');
+          expect(close, inInclusiveRange(bid, ask), reason: where);
+        }
+        _fixedCount(candle['openInterest'], '$where openInterest');
       }
+      expect(candles.first['priceClose'], market['previousPrice']);
+      expect(candles.last['priceClose'], market['lastPrice']);
+      expect(
+        candles.where((candle) => candle['priceClose'] == null),
+        hasLength(1),
+        reason: 'one hour without a trade',
+      );
+      // The hour without a trade is drawn from its bid and ask.
+      expect(CandleSeries.fromJson(chart).points, hasLength(24));
     });
   });
 
@@ -589,6 +711,10 @@ void main() {
         'seriesTicker': 'SAMPLE-',
         'title': '[Sample] ',
         'subtitle': '[Sample] ',
+        'eventTitle': '[Sample] ',
+        'eventSubtitle': '[Sample] ',
+        'yesSubTitle': '[Sample] ',
+        'noSubTitle': '[Sample] ',
         'rulesPrimary': '[Sample rules] ',
         'rulesSecondary': '[Sample rules] ',
         'resolutionSource': '[Sample] ',
@@ -598,9 +724,9 @@ void main() {
       for (final MapEntry(key: file, value: json) in fixtures.entries) {
         for (final (key, value) in _pairs(json)) {
           final prefix = prefixes[key];
-          if (prefix == null) continue;
+          if (prefix == null || value == null) continue;
           expect(value, isA<String>(), reason: '$file: $key');
-          expect(value! as String, startsWith(prefix), reason: '$file: $key');
+          expect(value as String, startsWith(prefix), reason: '$file: $key');
         }
       }
     });
@@ -609,6 +735,8 @@ void main() {
       for (final MapEntry(key: file, value: json) in fixtures.entries) {
         for (final (key, value) in _pairs(json)) {
           if (value is! String && value is! num) continue;
+          // Candle times are epoch seconds, not phone numbers.
+          if (key == 'ts') continue;
           final text = '$value';
           for (final email in _email.allMatches(text)) {
             expect(email[0], endsWith('@example.com'), reason: '$file: $key');

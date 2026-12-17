@@ -10,6 +10,10 @@ abstract final class Validators {
 
   static final RegExp _nonDigits = RegExp(r'\D');
 
+  /// The BFF's ticker pattern: upper-case letters, digits, dot, dash and
+  /// underscore, starting with a letter or digit, at most 100 characters.
+  static final RegExp _marketTicker = RegExp(r'^[A-Z0-9][A-Z0-9._-]{0,99}$');
+
   static const int _maxEmailLength = 254;
 
   static bool isEmail(String value) {
@@ -21,6 +25,10 @@ abstract final class Validators {
 
   /// The six-digit sign-in code.
   static bool isOtpCode(String value) => _code.hasMatch(value);
+
+  /// A market ticker as the server spells it, e.g. `KXCPI-27JAN-T0.3`. Checked
+  /// before a ticker from a route or a response goes into a request path.
+  static bool isMarketTicker(String value) => _marketTicker.hasMatch(value);
 
   /// Joins a country code such as `+91` and a local number, keeping digits.
   static String toE164(String countryCode, String number) =>

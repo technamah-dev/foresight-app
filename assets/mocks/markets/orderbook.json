@@ -1,31 +1,33 @@
 {
   "ticker": "SAMPLE-CPI-27JAN",
-  "yes": [
+  "yesBids": [
     {
-      "price": "0.41",
-      "quantity": 120
+      "price": "0.4100",
+      "quantity": "120.00"
     },
     {
-      "price": "0.40",
-      "quantity": 300
+      "price": "0.4000",
+      "quantity": "300.00"
     },
     {
-      "price": "0.38",
-      "quantity": 450
+      "price": "0.3800",
+      "quantity": "450.00"
     }
   ],
-  "no": [
+  "noBids": [
     {
-      "price": "0.57",
-      "quantity": 80
+      "price": "0.5700",
+      "quantity": "80.00"
     },
     {
-      "price": "0.56",
-      "quantity": 210
+      "price": "0.5600",
+      "quantity": "210.00"
     },
     {
-      "price": "0.54",
-      "quantity": 500
+      "price": "0.5400",
+      "quantity": "500.00"
     }
-  ]
+  ],
+  "impliedYesAsk": "0.4300",
+  "impliedNoAsk": "0.5900"
 }

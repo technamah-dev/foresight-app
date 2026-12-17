@@ -10,6 +10,7 @@ import 'package:foresight/app/translations/app_translations.dart';
 import 'package:foresight/app/translations/en_us.dart';
 import 'package:foresight/core/security/privacy_cover.dart';
 import 'package:foresight/modules/app_lock/app_lock_view.dart';
+import 'package:foresight/modules/home/home_view.dart';
 import 'package:get/get.dart';
 
 import '../helpers/fake_app_lock_service.dart';
@@ -73,7 +74,7 @@ void main() {
     expect(Get.currentRoute, Routes.home);
     expect(Get.key.currentState!.canPop(), isFalse);
     expect(appBarTitle('Home'), findsOneWidget);
-    expect(find.text('This screen arrives in Sprint 3.'), findsOneWidget);
+    expect(find.byType(HomeView), findsOneWidget);
   });
 
   testWidgets('an unknown route shows the not-found screen', (tester) async {

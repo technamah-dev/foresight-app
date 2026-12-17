@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 2 done and in review** (PR "Sprint 2: onboarding" from `sprint-2-onboarding`, base `sprint-1-core-security`), stacked on Sprint 1 (in review, PR #2). Next: Sprint 3 (markets), spec first. The staging backend is deployed.
+Last updated: 2026-12-12. **Status: Sprint 3 done and in review** as [PR #4](https://github.com/technamah-dev/foresight-app/pull/4) (`sprint-3-markets`, base `sprint-2-onboarding`). Next: Sprint 4 (practice trading), branched from `sprint-3-markets`. Sprint 2 is in review as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3) (base `sprint-1-core-security`), stacked on Sprint 1 (in review, PR #2). The staging backend is deployed.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -158,7 +158,8 @@ Repeat the second command with `--project foresight-tn-staging`.
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
 | Sprint 1, core and security | **In review**, [PR #2](https://github.com/technamah-dev/foresight-app/pull/2) | branch `sprint-1-core-security` |
-| Sprint 2, onboarding | **In review**: PR "Sprint 2: onboarding", base `sprint-1-core-security` (task list D) | branch `sprint-2-onboarding`, cut from `sprint-1-core-security` |
+| Sprint 2, onboarding | **In review**, [PR #3](https://github.com/technamah-dev/foresight-app/pull/3) (task list D) | branch `sprint-2-onboarding`, cut from `sprint-1-core-security` |
+| Sprint 3, markets | **In progress**: spec done (`docs/sprints/SPRINT3_SPEC.md`), build next (task list E) | branch `sprint-3-markets`, cut from `sprint-2-onboarding` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Deployed to Cloud Run staging**; market data works, the auth, account and practice endpoints are still 501 stubs | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -287,7 +288,23 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-**Resume here (2026-12-12):** Sprint 2 is finished. If `gh pr list --head sprint-2-onboarding` shows no open PR, open it: title "Sprint 2: onboarding", `--base sprint-1-core-security`, body summarising task list D, the last line of `tool/check.sh`, and the open questions S2-1 to S2-4. Then start Sprint 3 (markets and realtime) on branch `sprint-3-markets`, cut from `sprint-2-onboarding`: write `docs/sprints/SPRINT3_SPEC.md` first (build prompt sprint plan, wireframes, mock fixtures in `assets/mocks/markets`), add task list E here, then build.
+**Resume here (2026-12-12, after Sprint 3):** Sprint 3 is finished and in review as PR #4. The last full check before it passed: 1,241 tests, 99.64% of lines overall, every Sprint 3 file at 100%. The security review was done by hand (no subagents, to save the weekly budget) and found nothing. Continue with Sprint 4 (practice trading):
+1. Cut `sprint-4-trading` from `sprint-3-markets` and push it.
+2. Write `docs/sprints/SPRINT4_SPEC.md` from the build prompt (§13 Sprint 4, and the screens it names: trade sheet, order result, position, portfolio, activity, resolved payout, forecast score) and from the staging BFF's practice routes in `../foresight-backend/src`. List the files and packages first (build prompt §14). Fixtures already exist: `assets/mocks/practice/*` (portfolio, position, position_closed, order_filled, activity), `markets/orderbook.json`.
+3. Add a Sprint 4 task list (like Sprint 3's E0 to E8) to this file, then build task by task with full tests, the quick check before each commit and the full check before each push.
+4. Points are practice only: no money words, no real-money paths, and anything about fees, payouts or Kalshi rules that the spec does not settle is a `[TODO: ...]` and a question for the owner.
+
+Sprint 3 lessons for later sprints:
+- get 4.7.3 closes the new page's view model when a route replaces a stack that still holds its own page. Never `offAllNamed` to a page already in the stack (use `NavigationService.backToRoot`). Two pages of the same view model type on one stack also share one view model, so a Market detail on top of another needs per-route tags first (Sprint 5 alerts deep links).
+- Widget tests: finders skip off-stage widgets; in long lists scroll with `scrollUntilVisible` and pump after it (it jumps the item to the top without a layout); a list scrolled down no longer builds its top rows; a tick from the fake realtime needs two pumps; pump a pending debounce before a test ends.
+- `testWidgets` checks tap targets, labels and contrast with `meetsGuideline`; Market detail does, and new screens should too.
+
+E4 notes, decided before the context was compacted:
+- The wireframe frame (`https://8cdd454b-5d2b-4fe5-9ffb-6ac5502ca05a.frame.claudeusercontent.com/_f/current/`) now asks for a claude.ai sign-in, and `read_artifact` says "not found". Build from the tokens and type scale already measured from it (`lib/app/theme/`) and the screen list in the context file §6, and ask the owner to sign in to claude.ai in the browser pane so the screens can be compared later (open question 15).
+- Prices (S3-1, until answered): a pill reads "Yes 41" / "No 59", a whole number with no currency symbol, from one formatter (`Formatters.price`, = `Price.percent`), so the unit changes in one place. The chance reads "42%". The change is "▲ 3" / "▼ 3" with a semantics label in words ("Up 3 percentage points"), never colour alone.
+- Widgets in `lib/app/widgets/`: `PricePill` (display only, `MarketSide` yes/no, badge style on the side's container colours, "Yes –" when there is no price), `MarketCard` (category, title, chance and change, both pills, volume "18.3K traded", "Closes Jan 13, 2027", a status label when not open; `featured` variant for Home; one merged button semantics label; `Wrap` so 200% text never overflows), `CategoryChips` (All plus the four categories, `ChoiceChip`, no checkmark), `AppNavigationBar` (`AppTab` home, markets, portfolio, profile; Material `NavigationBar`; text scaling clamped to 1.3 so labels fit; reports only a change of tab), `ProbabilityChart` (CustomPainter, auto-scaled y with at least a 10-point span, top and bottom labels, semantics summary "Chance over the last week: 38% to 43%", empty state under two points) plus `ChartRangeTabs` (`SegmentedButton` 1D/1W/1M/All), `StaleDataBanner` (warning colours, live region, optional Retry), `EmptyView` in `state_views.dart`, and `AttributionNote` (shows the config's `attributionText`, nothing when absent). Goldens for `MarketCard`, `PricePill` and `ProbabilityChart`.
+- E5 notes: the BFF filters one upstream page at a time, so a filtered page can be empty with `nextCursor` set: load on by itself up to 5 pages, then a "Load more" row. Keep live tickers few (Home: featured and trending, 6; Market detail: 1); the BFF allows 50 per socket.
+- Gotchas met in E3: awaiting `StreamSubscription.cancel()` inside `fakeAsync` or `testWidgets` can stall (its future belongs to the root zone), so `dispose()` methods close streams first and never wait on a cancel. zsh does not split `$var` in `kill $pids`.
 
 Known: the Inter font files are not in the repo (see `assets/fonts/README.md`); downloading them needs the owner's go-ahead. The backend does not implement the Sprint 2 contract yet (spec §3): staging builds will fail onboarding until it does; dev uses the mock API.
 
@@ -303,11 +320,23 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **D7.** Wiring, translations, the whole-flow test (`test/flows/onboarding_flow_test.dart`), the translation-key test, the README (Onboarding section, folder structure, goldens) and the spec notes (deletion biometrics; step-up moved to Sprint 5; Launch also follows a verified code; replace-all navigation is not awaited).
 - [x] **D8.** Full `tool/check.sh`: All checks passed (927 tests). Coverage: view models, the onboarding flow, data sources and models 100%, repositories 100%, all of `lib/` 99.3%. Security review of the Sprint 2 diff: no findings (no logging of bodies or personal data, parse errors name fields only, sensitive fields without suggestions or autocorrect, no deep links, deletion behind tick, dialog and biometrics, caches cleared on every session change). PR "Sprint 2: onboarding" opened with base `sprint-1-core-security`.
 
+### E. Sprint 3, markets (branch `sprint-3-markets`; the spec is the contract)
+Work through these in order. Commit and push after each, with `tool/check.sh` passing. Update this list as you go. The same standing instruction applies: keep going; checkpoint here before a usage limit.
+- [x] **E0.** Spec: `docs/sprints/SPRINT3_SPEC.md` (2026-12-12). It follows the staging BFF's responses, which differ from the Sprint 1 market fixtures: E1 rewrites those fixtures.
+- [x] **E1.** Models and parsing: `Price` (exact ten-thousandths), `MarketSummary`, `MarketDetail`, `MarketStatus`, `SettlementSource`, `MarketQuery`, `MarketPage`, `Candle`, `CandleRange`, `CandleSeries`, `MarketTick`; `NotFoundFailure` (404, `failure.not_found`); `Validators.isMarketTicker`; formatters; the `marketSort` flag and the config's `attributionText`. Rewrite the markets fixtures in the BFF's shapes, with their contract test. Tests. Done: the fixtures follow the BFF, and the app's parsers are checked against them.
+- [x] **E2.** Data: `MarketsRemoteDataSource`, `MarketRepository` and its implementation (caches), `Discover.from`, the mock routes (filter by `category` and `q`, `nextCursor` paging, candles by `range`). Tests. Done: every new file is at 100% line coverage.
+- [x] **E3.** Realtime: add `web_socket_channel ^3.0.3`; throttle, backoff, messages, `WebSocketRealtimeService` (pinned client, headers, reference-counted subscriptions, reconnect, close in the background), `MockRealtimeService`; register by flavour. Tests with a fake channel and fake_async. Done: the services are in `data/realtime/` (they stream a data model); a real local socket server tests the connector; 100% line coverage.
+- [x] **E4.** Shared widgets: `MarketCard`, `PricePill`, `CategoryChips`, `AppNavigationBar`, `ProbabilityChart`, `StaleDataBanner`, `EmptyView`, with goldens. First look at the wireframe for Home, Markets and Market detail (the design canvas linked in section 6 of the context file; read it with the web-fetch agent or the browser pane), and settle the price display (S3-1).
+- [x] **E5.** Home and Markets: modules, view model tests, and every screen state at 100% and 200% text.
+- [x] **E6.** Market detail: module and tests (chart ranges, ticks, polling while realtime is not live, invalid ticker, Pro teaser).
+- [x] **E7.** Wiring: routes, bindings, translations, analytics events; the flow test; README.
+- [x] **E8.** Full `tool/check.sh`, coverage, security review, then the PR "Sprint 3: markets" with base `sprint-2-onboarding`. Update this file. Done: PR #4.
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
-- [ ] **Sprint 2, onboarding:** Welcome, Sign up, OTP, Region check, Age and risk, consent storage, account deletion. Account deletion needs **sign-in only**.
-- [ ] **Sprint 3, markets:** Home, Markets list, Market detail with chart, a realtime service with throttling.
+- [x] **Sprint 2, onboarding:** Welcome, Sign up, OTP, Region check, Age and risk, consent storage, account deletion. In review as PR #3.
+- [x] **Sprint 3, markets:** Home, Markets list, Market detail with chart, a realtime service with throttling. In review as PR #4.
 - [ ] **Sprint 4, practice trading:** trade sheet, order result, position, portfolio, activity, resolved payout, forecast score.
 - [ ] **Sprint 5, engagement:** alerts with push, AI brief (Pro), Pro paywall with RevenueCat, referral and leaderboard, limits, profile.
 - [ ] **Sprint 6, Phase 2 shells:** behind the flag only. Needs Kalshi TSV details from the owner first.
@@ -351,6 +380,9 @@ For each sprint:
 10. **Kalshi.** Real API keys and the production move are needed later for the live socket and Phase 2, along with TSV integration details.
 11. **Certificate pinning on Cloud Run.** Google replaces the `*.a.run.app` leaf key on its own schedule, so the planned leaf pins would break the app (the pins are in section 4). Proposal: in Sprint 7, pin the Google Trust Services certificate authorities as trust anchors. The alternative, a load balancer with our own key, costs money every month. Which one?
 12. **Prod API host.** Every flavour uses the staging backend for now. When does prod get its own host?
+13. **Sprint 2 (S2-1 to S2-4, in PR #3 and `docs/sprints/SPRINT2_SPEC.md` §7):** social sign-in clients; terms and privacy URLs; the two legal texts and their version; the minimum age per region. Also the analytics and crash-reporting providers.
+14. **Sprint 3 (S3-1 to S3-3, `docs/sprints/SPRINT3_SPEC.md` §7):** how prices read in practice mode (no currency symbol); how Home's featured and trending markets are chosen; the data attribution Kalshi requires.
+15. **Wireframe access:** the design canvas now needs a claude.ai sign-in. Please sign in to claude.ai in the app's browser pane (or share an export of the canvas) so Home, Markets and Market detail can be checked against it.
 
 ## 8. Useful facts and gotchas
 - **GetX routing:**

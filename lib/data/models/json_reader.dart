@@ -31,6 +31,24 @@ extension type const JsonReader(Map<String, Object?> _json) {
         (throw FormatException('$key is not a timestamp'));
   }
 
+  /// Epoch seconds, as the BFF sends candle and tick times, from 1970 to the
+  /// end of what DateTime holds; anything else is malformed.
+  DateTime? optionalEpochSeconds(String key) {
+    final seconds = optional<int>(key);
+    if (seconds == null) return null;
+    if (seconds < 0 || seconds > _maxEpochSeconds) {
+      throw FormatException('$key is not a time');
+    }
+    return DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
+  }
+
+  DateTime requiredEpochSeconds(String key) =>
+      optionalEpochSeconds(key) ??
+      (throw FormatException('$key is missing or has the wrong type'));
+
+  /// DateTime's limit: 100,000,000 days after 1970.
+  static const _maxEpochSeconds = 8640000000000;
+
   List<String> strings(String key) => switch (_json[key]) {
     null => const <String>[],
     final List<Object?> list when list.every((item) => item is String) =>

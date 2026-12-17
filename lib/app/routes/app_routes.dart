@@ -9,6 +9,19 @@ abstract final class Routes {
   static const home = '/home';
   static const markets = '/markets';
   static const marketDetail = '/markets/:ticker';
+
+  /// [marketDetail] for one market.
+  static String marketDetailOf(String ticker) => _of(marketDetail, ticker);
+
+  /// [tradeSheet] for one market.
+  static String tradeSheetOf(String ticker) => _of(tradeSheet, ticker);
+
+  /// [aiBrief] for one market.
+  static String aiBriefOf(String ticker) => _of(aiBrief, ticker);
+
+  static String _of(String route, String ticker) =>
+      route.replaceFirst(':ticker', Uri.encodeComponent(ticker));
+
   static const tradeSheet = '/markets/:ticker/trade';
   static const aiBrief = '/markets/:ticker/brief';
   static const orderResult = '/order-result';

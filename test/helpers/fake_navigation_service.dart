@@ -20,6 +20,16 @@ class FakeNavigationService implements NavigationService {
   @override
   void back() => calls.add((method: 'back', route: null, arguments: null));
 
+  /// What [backToRoot] returns: the route of the page at the bottom of the
+  /// stack.
+  String root = '/launch';
+
+  @override
+  String backToRoot() {
+    calls.add((method: 'backToRoot', route: null, arguments: null));
+    return root;
+  }
+
   Future<Object?> _record(String method, String route, Object? arguments) {
     calls.add((method: method, route: route, arguments: arguments));
     return Future<Object?>.value(result);

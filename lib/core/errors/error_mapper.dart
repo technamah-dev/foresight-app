@@ -51,6 +51,7 @@ abstract final class ErrorMapper {
       IntegrityException() => const IntegrityFailure(),
       RateLimitedException() => const RateLimitedFailure(),
       ValidationException() => const ValidationFailure(),
+      NotFoundException() => const NotFoundFailure(),
       ServerException() => const ServerFailure(),
       UnknownException() => const UnknownFailure(),
     };
@@ -85,6 +86,7 @@ abstract final class ErrorMapper {
         _ => const ServerException(statusCode: 403),
       };
     }
+    if (status == 404) return const NotFoundException();
     if (status == 400 || status == 422) {
       return ValidationException(fields: _errorFields(response?.data));
     }

@@ -15,6 +15,7 @@ void main() {
     when(
       () => navigation.offAllNamed(any(), arguments: any(named: 'arguments')),
     ).thenAnswer((_) async => null);
+    when(() => navigation.backToRoot()).thenReturn(Routes.markets);
     viewModel = NotFoundViewModel(navigation: navigation);
   });
 
@@ -27,8 +28,22 @@ void main() {
   test('goHome replaces the whole stack with Home', () {
     viewModel.goHome();
 
-    verify(() => navigation.offAllNamed(Routes.home)).called(1);
+    verifyInOrder(<void Function()>[
+      () => navigation.backToRoot(),
+      () => navigation.offAllNamed(Routes.home),
+    ]);
     verifyNoMoreInteractions(navigation);
+  });
+
+  test('goHome goes back to Home when Home is the bottom page', () {
+    when(() => navigation.backToRoot()).thenReturn(Routes.home);
+
+    viewModel.goHome();
+
+    verify(() => navigation.backToRoot()).called(1);
+    verifyNever(
+      () => navigation.offAllNamed(any(), arguments: any(named: 'arguments')),
+    );
   });
 
   test('goHome navigates once per call', () {
@@ -36,6 +51,7 @@ void main() {
       ..goHome()
       ..goHome();
 
+    verify(() => navigation.backToRoot()).called(2);
     verify(() => navigation.offAllNamed(Routes.home)).called(2);
     verifyNever(() => navigation.toNamed(any()));
     verifyNever(() => navigation.back());
