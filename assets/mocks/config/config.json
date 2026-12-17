@@ -4,10 +4,11 @@
   },
   "minAppVersion": "0.1.0",
   "attributionText": "[TODO: market data attribution copy]",
-  "proProductIds": [],
+  "proProductIds": ["sample_pro_monthly", "sample_pro_yearly"],
   "disclosures": {
     "version": "[TODO: legal version]",
     "howContractsWork": "[TODO: legal copy: how contracts work]",
-    "riskDisclosure": "[TODO: legal copy: risk disclosure]"
+    "riskDisclosure": "[TODO: legal copy: risk disclosure]",
+    "subscriptionTerms": "[TODO: legal copy: subscription terms]"
   }
 }

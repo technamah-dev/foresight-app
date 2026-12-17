@@ -11,6 +11,7 @@ import 'package:foresight/data/models/market_tick.dart';
 import 'package:foresight/data/models/price.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/modules/market_detail/market_detail_view_model.dart';
+import 'package:foresight/modules/pro/paywall_source.dart';
 
 import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
@@ -65,16 +66,19 @@ void main() {
   late FakeNavigationService navigation;
   late RecordingAnalyticsService analytics;
 
-  MarketDetailViewModel make({String? id = ticker, bool isPro = false}) =>
-      MarketDetailViewModel(
-        ticker: id,
-        markets: markets,
-        config: config,
-        session: FakeSessionService(isPro: isPro),
-        realtime: realtime,
-        navigation: navigation,
-        analytics: analytics,
-      );
+  MarketDetailViewModel make({
+    String? id = ticker,
+    bool isPro = false,
+    FakeSessionService? session,
+  }) => MarketDetailViewModel(
+    ticker: id,
+    markets: markets,
+    config: config,
+    session: session ?? FakeSessionService(isPro: isPro),
+    realtime: realtime,
+    navigation: navigation,
+    analytics: analytics,
+  );
 
   MarketDetail shown(MarketDetailViewModel viewModel) =>
       (viewModel.state.value as ViewData<MarketDetail>).data;
@@ -107,9 +111,8 @@ void main() {
     expect(config.loads, 0);
     expect(realtime.listening, isEmpty);
 
-    viewModel
-      ..buy(MarketSide.yes)
-      ..openBrief();
+    viewModel.buy(MarketSide.yes);
+    await viewModel.openBrief();
     await viewModel.load();
     await viewModel.refreshAll();
     expect(navigation.calls, isEmpty);
@@ -337,14 +340,52 @@ void main() {
       viewModel.onClose();
     });
 
-    test('the brief opens for Pro users, and Pro for the rest', () {
-      make(isPro: true).openBrief();
-      make().openBrief();
+    test("the bell opens this market's alerts; no market, no bell", () {
+      final viewModel = make()..openAlerts();
+      final missing = make(id: null)..openAlerts();
+
+      expect(viewModel.hasMarket, isTrue);
+      expect(missing.hasMarket, isFalse);
+      expect(navigation.calls.single.route, Routes.marketAlertsOf(ticker));
+    });
+
+    test('Pro bought on the paywall shows on the brief card', () async {
+      final session = FakeSessionService();
+      navigation = _PaywallSellsPro(session);
+      final viewModel = make(session: session);
+      expect(viewModel.pro.value, isFalse);
+
+      await viewModel.openBrief();
+
+      expect(viewModel.pro.value, isTrue);
+      expect(navigation.calls.single.route, Routes.pro);
+    });
+
+    test('closed while the paywall is open, it reads Pro no more', () async {
+      final session = FakeSessionService();
+      navigation = _PaywallSellsPro(session);
+      final viewModel = make(session: session);
+      expect(viewModel.pro.value, isFalse);
+
+      final opening = viewModel.openBrief();
+      viewModel.onClose();
+      await opening;
+
+      expect(viewModel.pro.value, isFalse);
+    });
+
+    test('the brief opens for Pro users, and Pro for the rest', () async {
+      await make(isPro: true).openBrief();
+      await make().openBrief();
       make().openMarkets();
 
       expect(navigation.calls, <NavigationCall>[
         (method: 'toNamed', route: Routes.aiBriefOf(ticker), arguments: null),
-        (method: 'toNamed', route: Routes.pro, arguments: null),
+        (
+          method: 'toNamed',
+          route: Routes.pro,
+          arguments: PaywallSource.briefTeaser,
+        ),
         (method: 'backTo', route: Routes.markets, arguments: null),
         (method: 'offAllNamed', route: Routes.markets, arguments: null),
       ]);
@@ -359,4 +400,17 @@ void main() {
       ]);
     });
   });
+}
+
+/// A paywall where the user buys Pro before it closes.
+class _PaywallSellsPro extends FakeNavigationService {
+  _PaywallSellsPro(this._session);
+
+  final FakeSessionService _session;
+
+  @override
+  Future<Object?> toNamed(String route, {Object? arguments}) {
+    if (route == Routes.pro) _session.isPro = true;
+    return super.toNamed(route, arguments: arguments);
+  }
 }

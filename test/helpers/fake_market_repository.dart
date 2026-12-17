@@ -126,11 +126,15 @@ class FakeConfigRepository implements ConfigRepository {
     this.attributionText,
     this.marketSort = false,
     this.failure,
+    this.proProductIds = const <String>[],
+    this.subscriptionTerms,
   });
 
   final String? attributionText;
   final bool marketSort;
-  final AppFailure? failure;
+  AppFailure? failure;
+  List<String> proProductIds;
+  String? subscriptionTerms;
   int loads = 0;
 
   /// Set by the test to mirror what the real repository does: loading the
@@ -144,12 +148,14 @@ class FakeConfigRepository implements ConfigRepository {
     if (failure != null) return Err<AppConfig>(failure);
     final config = AppConfig(
       featureFlags: FeatureFlags(marketSort: marketSort),
-      disclosures: const LegalDisclosures(
+      disclosures: LegalDisclosures(
         version: 'v1',
         howContractsWork: 'Sample text',
         riskDisclosure: 'Sample text',
+        subscriptionTerms: subscriptionTerms,
       ),
       attributionText: attributionText,
+      proProductIds: proProductIds,
     );
     flags?.remote = config.featureFlags;
     return Ok<AppConfig>(config);

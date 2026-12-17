@@ -16,6 +16,8 @@ String _name(AppException exception) => switch (exception) {
   ValidationException() => 'validation',
   NotFoundException() => 'not found',
   TradeRejectedException() => 'trade rejected',
+  ProRequiredException() => 'pro required',
+  RefusedException() => 'refused',
   ServerException() => 'server',
   UnknownException() => 'unknown',
 };
@@ -24,7 +26,7 @@ void main() {
   group('AppException', () {
     test('every case constructs and is an Exception', () {
       final names = allAppExceptions.map(_name).toSet();
-      expect(names, hasLength(12));
+      expect(names, hasLength(14));
       expect(allAppExceptions, everyElement(isA<Exception>()));
     });
 

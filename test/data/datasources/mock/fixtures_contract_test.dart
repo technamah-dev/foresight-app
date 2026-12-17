@@ -9,13 +9,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/core/security/redactor.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
+import 'package:foresight/data/models/account.dart';
+import 'package:foresight/data/models/ai_brief.dart';
+import 'package:foresight/data/models/alert.dart';
+import 'package:foresight/data/models/app_config.dart';
 import 'package:foresight/data/models/candle.dart';
+import 'package:foresight/data/models/limits.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/market_page.dart';
 import 'package:foresight/data/models/orderbook.dart';
 import 'package:foresight/data/models/points.dart';
 import 'package:foresight/data/models/practice.dart';
 import 'package:foresight/data/models/price.dart';
+import 'package:foresight/data/models/referrals.dart';
 
 typedef _Json = Map<String, Object?>;
 
@@ -353,18 +359,30 @@ void main() {
     });
   });
 
-  test('config keeps real money off and has no Pro products', () {
+  test('config keeps real money off; Pro products are samples whose terms '
+      'wait for counsel', () {
     expect(_read('config/config.json'), <String, Object?>{
       'featureFlags': <String, Object?>{'realMoneyTrading': false},
       'minAppVersion': '0.1.0',
       'attributionText': '[TODO: market data attribution copy]',
-      'proProductIds': <Object?>[],
+      'proProductIds': <Object?>['sample_pro_monthly', 'sample_pro_yearly'],
       'disclosures': <String, Object?>{
         'version': '[TODO: legal version]',
         'howContractsWork': '[TODO: legal copy: how contracts work]',
         'riskDisclosure': '[TODO: legal copy: risk disclosure]',
+        'subscriptionTerms': '[TODO: legal copy: subscription terms]',
       },
     });
+    final config = AppConfig.fromJson(_read('config/config.json'));
+    expect(config.proProductIds, <String>[
+      'sample_pro_monthly',
+      'sample_pro_yearly',
+    ]);
+    expect(config.disclosures.subscriptionTerms, startsWith('[TODO: '));
+    final me = Account.fromJson(_read('account/me.json'));
+    expect(me.id, 'usr_sample_1');
+    expect(me.displayName, 'Sample Trader');
+    expect(me.isPro, isFalse);
   });
 
   test('the config disclosures are the version the account must accept', () {
@@ -796,11 +814,66 @@ void main() {
     });
   });
 
+  group('engagement', () {
+    test('alerts: standard ones on listed markets, so titles show', () {
+      final alerts = Alert.listFromJson(_read('alerts/list.json'));
+      expect(alerts, hasLength(2));
+      for (final alert in alerts) {
+        expect(alert.type.isCustom, isFalse);
+        expect(_tickers, contains(alert.ticker));
+      }
+      expect(alerts.map((alert) => alert.id).toSet(), hasLength(2));
+      final created = Alert.fromJson(_read('alerts/created.json'));
+      expect(created.type, AlertType.result);
+      expect(alerts.map((alert) => alert.id), isNot(contains(created.id)));
+    });
+
+    test('AI brief: https sample sources and the disclaimer to come', () {
+      final brief = AiBrief.fromJson(_read('ai_brief/brief.json'));
+      expect(_tickers, contains(brief.ticker));
+      expect(brief.summary, startsWith('[Sample] '));
+      expect(brief.disclaimer, startsWith('[TODO: legal copy: '));
+      expect(brief.keyDates, hasLength(2));
+      expect(brief.sources.map((source) => source.host), <String>[
+        'example.com',
+        'example.org',
+      ]);
+    });
+
+    test('referrals: the friends who joined are on the board', () {
+      final summary = ReferralSummary.fromJson(_read('referrals/summary.json'));
+      final board = Leaderboard.fromJson(_read('referrals/leaderboard.json'));
+      expect(summary.code, 'SAMPLE7');
+      expect(summary.rewardNote, isNull);
+      final friends = board.entries.where((entry) => !entry.isYou);
+      expect(friends, hasLength(summary.joinedCount));
+      expect(board.isAlone, isFalse);
+    });
+
+    test("the user's row is their name and portfolio score", () {
+      final board = Leaderboard.fromJson(_read('referrals/leaderboard.json'));
+      final you = board.entries.singleWhere((entry) => entry.isYou);
+      final me = Account.fromJson(_read('account/me.json'));
+      final score = Portfolio.fromJson(_read('practice/portfolio.json'))
+          .forecastScore;
+      expect(you.displayName, me.displayName);
+      expect(you.brier, score.brier);
+      expect(you.resolvedCount, score.resolvedCount);
+      expect(board.entries.last.rank, isNull);
+    });
+
+    test('limits: reminders off, three options', () {
+      final limits = Limits.fromJson(_read('limits/limits.json'));
+      expect(limits.sessionReminderMinutes, isNull);
+      expect(limits.reminderOptions, <int>[15, 30, 60]);
+    });
+  });
+
   group('every fixture', () {
     final fixtures = _allFixtures();
 
-    test('there are twenty-two', () {
-      expect(fixtures, hasLength(22));
+    test('there are twenty-eight', () {
+      expect(fixtures, hasLength(28));
     });
 
     test('keys are camelCase', () {

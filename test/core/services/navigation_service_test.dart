@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:get/get.dart';
 
@@ -117,6 +118,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('page:$_first'), findsOneWidget);
+    });
+
+    testWidgets('back closes the page while a message shows', (tester) async {
+      await tester.pumpWidget(_app());
+      unawaited(navigation.toNamed(_second));
+      await tester.pumpAndSettle();
+
+      const GetDialogService().showMessage('saved');
+      navigation.back();
+      await tester.pumpAndSettle();
+
+      expect(find.text('page:$_first'), findsOneWidget);
+      expect(Get.currentRoute, _first);
+      expect(find.text('saved'), findsOneWidget);
+      await tester.pump(GetDialogService.messageDuration);
+      await tester.pumpAndSettle();
+      expect(find.text('saved'), findsNothing);
     });
 
     testWidgets('back on the root route keeps it', (tester) async {

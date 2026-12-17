@@ -103,6 +103,13 @@ class _Portfolio extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: controller.openActivity,
           ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.group_add_outlined),
+            title: Text('referral.title'.tr),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: controller.openInvite,
+          ),
           const SizedBox(height: AppSpacing.s8),
           SegmentedButton<PositionsTab>(
             segments: <ButtonSegment<PositionsTab>>[

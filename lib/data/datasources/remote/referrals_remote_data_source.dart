@@ -1,0 +1,28 @@
+import 'package:foresight/core/errors/app_exception.dart';
+import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/network/api_endpoints.dart';
+import 'package:foresight/data/models/referrals.dart';
+
+/// `/referrals` and `/leaderboard/friends` (Sprint 5 spec §3).
+final class ReferralsRemoteDataSource {
+  const ReferralsRemoteDataSource(this._api);
+
+  final ApiClient _api;
+
+  Future<ReferralSummary> summary() async =>
+      ReferralSummary.fromJson(await _api.get(ApiEndpoints.referrals));
+
+  Future<Leaderboard> leaderboard() async =>
+      Leaderboard.fromJson(await _api.get(ApiEndpoints.friendsLeaderboard));
+
+  /// [code] is a friend's code, already normalized.
+  Future<void> redeem(String code) async {
+    if (!ReferralCode.isValid(code)) {
+      throw const ValidationException(fields: <String>{'code'});
+    }
+    await _api.post(
+      ApiEndpoints.redeemReferral,
+      body: <String, Object?>{'code': code},
+    );
+  }
+}

@@ -76,6 +76,11 @@ void main() {
     expect(Formatters.date(time), isNot(contains(':')));
   });
 
+  test('a calendar day is never moved by the time zone', () {
+    expect(Formatters.day(DateTime.utc(2027, 1, 15)), 'Jan 15, 2027');
+    expect(Formatters.day(DateTime(2027, 1, 15)), 'Jan 15, 2027');
+  });
+
   test('points: separators, two places only when needed, a minus for loss', () {
     expect(Formatters.points(Points.whole(10000)), '10,000');
     expect(Formatters.points(Points(997960)), '9,979.60');

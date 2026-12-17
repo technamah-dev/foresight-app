@@ -49,6 +49,12 @@ extension type const Price._(int tenThousandths) implements Object {
     _ => throw FormatException('$field has the wrong type'),
   };
 
+  /// The API's decimal string, with four places: 0.6 is "0.6000".
+  String toJson() {
+    final fraction = (tenThousandths % _scale).toString().padLeft(4, '0');
+    return '${tenThousandths ~/ _scale}.$fraction';
+  }
+
   /// 1 − this: the other side of the same contract. The No ask mirrors the
   /// Yes bid, because the order book holds bids only.
   Price get complement => Price._(_scale - tenThousandths);

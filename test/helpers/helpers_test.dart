@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/app/startup/push_notifications.dart';
 import 'package:foresight/app/startup/session_expiry_listener.dart';
+import 'package:foresight/app/startup/session_reminder_service.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/core/config/flavor.dart';
@@ -11,6 +13,8 @@ import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/purchases_service.dart';
+import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/models/market_tick.dart';
@@ -28,6 +32,7 @@ import 'fake_realtime_service.dart';
 import 'fake_screen_protection_service.dart';
 import 'fake_secure_storage_service.dart';
 import 'fake_session_manager.dart';
+import 'fake_session_reminder_service.dart';
 import 'fake_session_service.dart';
 import 'test_initial_binding.dart';
 import 'unused_api_client.dart';
@@ -109,6 +114,14 @@ void main() {
       );
       expect(Get.isRegistered<SessionExpiryListener>(), isTrue);
       expect(Get.find<RealtimeService>(), isA<FakeRealtimeService>());
+      expect(Get.find<PushService>(), isA<UnavailablePushService>());
+      expect(Get.find<PurchasesService>(), isA<UnavailablePurchasesService>());
+      expect(
+        Get.find<SessionReminderService>(),
+        isA<FakeSessionReminderService>(),
+      );
+      expect(Get.isRegistered<DeviceRegistration>(), isTrue);
+      expect(Get.isRegistered<PushOpener>(), isTrue);
     });
 
     test('a plain SessionService fake leaves SessionManager to its own '

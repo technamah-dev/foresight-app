@@ -15,6 +15,8 @@ class _Eligibility extends Mock implements EligibilityRepository;
 class _Account extends Mock implements AccountRepository;
 
 Account _accountWith({required bool accepted, bool isPro = false}) => Account(
+  id: 'usr_test',
+  region: 'IN',
   isPro: isPro,
   disclosures: Disclosures(
     currentVersion: 'v2',

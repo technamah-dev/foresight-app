@@ -209,11 +209,13 @@ void main() {
     final viewModel = await ready();
     viewModel
       ..openActivity()
+      ..openInvite()
       ..selectTab(AppTab.home)
       ..browseMarkets();
 
     expect(navigation.calls, <NavigationCall>[
       (method: 'toNamed', route: Routes.activity, arguments: null),
+      (method: 'toNamed', route: Routes.referral, arguments: null),
       (method: 'offAllNamed', route: Routes.home, arguments: null),
       (method: 'offAllNamed', route: Routes.markets, arguments: null),
     ]);

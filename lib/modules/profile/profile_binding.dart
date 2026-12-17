@@ -1,0 +1,24 @@
+import 'package:foresight/core/security/app_lock_service.dart';
+import 'package:foresight/core/security/biometric_service.dart';
+import 'package:foresight/core/services/dialog_service.dart';
+import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/data/repositories/account_repository.dart';
+import 'package:foresight/modules/profile/profile_view_model.dart';
+import 'package:get/get.dart';
+
+class ProfileBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut<ProfileViewModel>(
+      () => ProfileViewModel(
+        account: Get.find<AccountRepository>(),
+        session: Get.find<SessionManager>(),
+        appLock: Get.find<AppLockService>(),
+        biometrics: Get.find<BiometricService>(),
+        navigation: Get.find<NavigationService>(),
+        dialog: Get.find<DialogService>(),
+      ),
+    );
+  }
+}

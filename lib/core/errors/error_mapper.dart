@@ -14,6 +14,7 @@ abstract final class ErrorMapper {
   // (`{"error": {"code": "...", "fields": ["..."]}}`).
   static const regionNotAllowedCode = 'region_not_allowed';
   static const integrityCheckFailedCode = 'integrity_check_failed';
+  static const proRequiredCode = 'pro_required';
 
   /// Never returns a type that carries server text.
   static AppException fromDio(DioException error) {
@@ -59,6 +60,8 @@ abstract final class ErrorMapper {
           const TradeRejectedFailure.marketClosed(),
         TradeRejection.noLiquidity => const TradeRejectedFailure.noLiquidity(),
       },
+      ProRequiredException() => const ProRequiredFailure(),
+      RefusedException(:final refusal) => RefusedFailure(refusal),
       ServerException() => const ServerFailure(),
       UnknownException() => const UnknownFailure(),
     };
@@ -90,17 +93,23 @@ abstract final class ErrorMapper {
       return switch (_errorCode(response?.data)) {
         regionNotAllowedCode => const ForbiddenRegionException(),
         integrityCheckFailedCode => const IntegrityException(),
+        proRequiredCode => const ProRequiredException(),
         _ => const ServerException(statusCode: 403),
       };
     }
     if (status == 404) return const NotFoundException();
     if (status == 409) {
-      final rejection = TradeRejection.fromCode(_errorCode(response?.data));
-      return rejection == null
+      final code = _errorCode(response?.data);
+      final rejection = TradeRejection.fromCode(code);
+      if (rejection != null) return TradeRejectedException(rejection);
+      final refusal = Refusal.fromCode(code);
+      return refusal == null
           ? const UnknownException()
-          : TradeRejectedException(rejection);
+          : RefusedException(refusal);
     }
     if (status == 400 || status == 422) {
+      final refusal = Refusal.fromCode(_errorCode(response?.data));
+      if (refusal != null) return RefusedException(refusal);
       return ValidationException(fields: _errorFields(response?.data));
     }
     if (status == 429) {

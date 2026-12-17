@@ -43,6 +43,10 @@ abstract final class Formatters {
   static String date(DateTime time) =>
       DateFormat.yMMMd(_locale).format(time.toLocal());
 
+  /// A calendar day as given, with no time zone, such as a brief's key
+  /// date: "Jan 15, 2027". Converting it would move it a day west of UTC.
+  static String day(DateTime day) => DateFormat.yMMMd(_locale).format(day);
+
   /// A time of day in the device's time zone: "7:55 PM".
   static String time(DateTime time) =>
       DateFormat.jm(_locale).format(time.toLocal());

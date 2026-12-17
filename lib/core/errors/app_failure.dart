@@ -54,6 +54,18 @@ final class TradeRejectedFailure extends AppFailure {
   final TradeRejection reason;
 }
 
+/// The request needs Pro: the screen offers the paywall.
+final class ProRequiredFailure extends AppFailure {
+  const ProRequiredFailure({super.messageKey = 'failure.pro_required'});
+}
+
+/// The server refused an engagement request, with its own message each.
+final class RefusedFailure extends AppFailure {
+  RefusedFailure(this.refusal) : super(messageKey: 'failure.${refusal.code}');
+
+  final Refusal refusal;
+}
+
 final class ServerFailure extends AppFailure {
   const ServerFailure({super.messageKey = 'failure.server'});
 }

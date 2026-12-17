@@ -53,6 +53,8 @@ Type _expectedFailure(AppException exception) => switch (exception) {
   ValidationException() => ValidationFailure,
   NotFoundException() => NotFoundFailure,
   TradeRejectedException() => TradeRejectedFailure,
+  ProRequiredException() => ProRequiredFailure,
+  RefusedException() => RefusedFailure,
   ServerException() => ServerFailure,
   UnknownException() => UnknownFailure,
 };
@@ -211,6 +213,43 @@ void main() {
         );
         expect(failure.messageKey, 'failure.${rejection.code}');
       }
+    });
+
+    test('403 pro_required → ProRequiredException', () {
+      final mapped = ErrorMapper.fromDio(
+        _status(403, body: _envelope('pro_required')),
+      );
+
+      expect(mapped, isA<ProRequiredException>());
+      expect(ErrorMapper.toFailure(mapped), isA<ProRequiredFailure>());
+    });
+
+    test('a refusal code on 409 or 400 → RefusedException', () {
+      for (final refusal in Refusal.values) {
+        for (final status in <int>[409, 400]) {
+          final mapped = ErrorMapper.fromDio(
+            _status(status, body: _envelope(refusal.code)),
+          );
+          expect(
+            mapped,
+            isA<RefusedException>().having(
+              (e) => e.refusal,
+              'refusal',
+              refusal,
+            ),
+            reason: '$status ${refusal.code}',
+          );
+          final failure = ErrorMapper.toFailure(mapped);
+          expect(failure.messageKey, 'failure.${refusal.code}');
+        }
+      }
+    });
+
+    test('400 with another code is still a validation error', () {
+      expect(
+        ErrorMapper.fromDio(_status(400, body: _envelope('invalid_alert'))),
+        isA<ValidationException>(),
+      );
     });
 
     test('409 with another code or none → UnknownException', () {

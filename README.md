@@ -6,7 +6,7 @@ only phase being built, is practice mode: users trade with free practice points 
 value and cannot be bought, sold, transferred or cashed out. Real-money trading is a later phase,
 hidden behind a server feature flag and a compile-time guard, and it is never offered in India.
 
-Status: Sprint 4 (practice trading). Sprint 0 built the project structure, flavours, theme, routing
+Status: Sprint 5 (engagement). Sprint 0 built the project structure, flavours, theme, routing
 stubs, translations and the local check script. Sprint 1 added the API client (interceptors,
 certificate pinning, token refresh), secure storage, the session, App Check, RASP, screen
 protection, the biometric app lock, the redacting logger and the mock API with its fixtures.
@@ -14,8 +14,9 @@ Sprint 2 added the first screens: launch, welcome, sign-in with a one-time code,
 age and risk disclosures, and account deletion. Sprint 3 added Home, the Markets list and Market
 detail, with live prices and the probability chart. Sprint 4 added practice trading: the trade
 sheet, the order result, positions (sell early, buy more), the resolved payout, the portfolio with
-its forecast score, and the activity list. Alerts, Pro, the profile and the rest of the app follow
-in Sprints 5 to 7.
+its forecast score, and the activity list. Sprint 5 added the profile and settings, limits with
+session reminders, invite friends with the friends leaderboard, the AI brief, alerts with push,
+and the Pro paywall. The rest of the app follows in Sprints 6 and 7.
 
 ## Requirements
 
@@ -55,7 +56,14 @@ flutter build apk --debug --flavor dev -t lib/main_dev.dart
 flutter build ios --simulator --debug --flavor dev -t lib/main_dev.dart
 ```
 
-For staging and prod builds, replace `dev` in both places.
+For staging and prod builds, replace `dev` in both places. Staging and prod sell Pro only when
+the build is given the flavour's public Android SDK key from RevenueCat. It is not a secret, but
+it stays out of the repository:
+
+```sh
+flutter build apk --flavor staging -t lib/main_staging.dart \
+  --dart-define=REVENUECAT_ANDROID_KEY=<the staging app's key from RevenueCat>
+```
 
 There is deliberately no `lib/main.dart` and no `default-flavor` in `pubspec.yaml`. A command
 without `-t` or without `--flavor` fails instead of building the wrong configuration. If the two
@@ -70,6 +78,8 @@ Not decided or not set up yet:
   from mock data.
 - Enforced certificate pinning (see "Certificate pinning" below).
 - RASP settings: the watcher e-mail and signing-certificate hashes.
+- Pro in staging and prod: the RevenueCat project, the Play subscriptions, their prices and the
+  SDK keys (open question S5-2 in `docs/sprints/SPRINT5_SPEC.md`).
 - Firebase on iOS (iOS work is postponed).
 - Release signing. No signed or store build is configured.
 - The bundle ids above are placeholders until the app name is final.
@@ -166,8 +176,10 @@ There is one Firebase project per flavour: `foresight-tn-dev`, `foresight-tn-sta
 Each flavour's `android/app/src/<flavour>/google-services.json` is client configuration, not a
 secret, and is committed. Never commit a service-account key or any other server credential.
 
-iOS has no Firebase app yet (no `GoogleService-Info.plist`), so on iOS Firebase does not start and
-App Check is off. If Firebase fails to start on Android, the app still starts, without App Check.
+Firebase Cloud Messaging carries alert pushes in staging and prod (free; the backend sends them,
+open question S5-1). iOS has no Firebase app yet (no `GoogleService-Info.plist`), so on iOS
+Firebase does not start, App Check is off and there is no push. If Firebase fails to start on
+Android, the app still starts, without App Check or push.
 
 ## App Check
 
@@ -292,6 +304,33 @@ The contract with the BFF is in `docs/sprints/SPRINT3_SPEC.md`.
 The contract with the BFF is section 3 of `docs/sprints/SPRINT4_SPEC.md`. The staging BFF only
 stubs `/practice/*`, so practice trading works in the dev flavour until the backend's practice
 engine exists (open question S4-1).
+
+## Engagement
+
+- Profile shows the name friends see (editable), the email or phone, the region, Pro, links to
+  Alerts, Invite friends, Limits and Pro, the app lock switch, sign out (here or on every
+  device) and Delete account.
+- Limits sets a session reminder (off, or every so many minutes from the server's options). The
+  reminder counts time in the foreground and restarts after 30 minutes away.
+- Invite friends shows the user's code with Copy, how many friends joined, a field for a
+  friend's code, and the friends leaderboard by forecast score. Portfolio and Profile link to it.
+- The AI brief (Pro) shows why the odds moved, key dates, sources (shown, never opened) and the
+  disclaimer, as the server's plain text. Without Pro it opens the paywall.
+- Alerts lists the user's alerts. The bell on Market detail opens that market's alerts: big
+  price moves, result and closing soon, and, with Pro, alerts at a price from 1 to 99. The
+  first alert asks for the notification permission; refused, alerts are still saved.
+- The Pro paywall lists the plans with the store's price, Subscribe, Restore purchases and the
+  terms from `/config`, and reads `/me` again after a purchase: the server decides Pro.
+- Push comes through Firebase Cloud Messaging in staging and prod: the app sends its token to
+  the BFF after sign-in and opens the market of an alert the user taps. The dev flavour has no
+  push, since its mock API sends none.
+- Pro is sold through RevenueCat over Google Play Billing, in an Android build given RevenueCat's
+  key (see "Flavours"); without it, staging and prod say "Pro isn't available yet." The dev
+  flavour has a mock store: buying is free, turns Pro on in the mock `/me`, and its prices read
+  `[TODO: price]`.
+
+The contract with the BFF is section 3 of `docs/sprints/SPRINT5_SPEC.md`; its open questions
+(S5-1 to S5-7) list what the backend and the owner still decide.
 
 ## App lock and screen protection
 

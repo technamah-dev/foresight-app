@@ -11,6 +11,23 @@ Matcher _formatError(String field) => throwsA(
 
 void main() {
   group('JsonReader', () {
+    test('list reads each item, and only from a list', () {
+      const reader = JsonReader(<String, Object?>{
+        'items': <Object?>[1, 2],
+        'text': 'x',
+      });
+
+      expect(reader.list('items', (item) => (item! as int) * 10), <int>[
+        10,
+        20,
+      ]);
+      expect(() => reader.list('text', (item) => item), throwsFormatException);
+      expect(
+        () => reader.list('missing', (item) => item),
+        throwsFormatException,
+      );
+    });
+
     final reader = JsonReader.of(<String, Object?>{
       'name': 'a',
       'count': 2,
@@ -144,7 +161,10 @@ void main() {
       Object? isPro = true,
     }) => <String, Object?>{
       'id': 'usr_1',
+      'displayName': null,
       'email': 'someone@example.com',
+      'phone': null,
+      'region': 'IN',
       'isPro': isPro,
       'disclosures': <String, Object?>{
         'currentVersion': 'v1',
@@ -173,19 +193,56 @@ void main() {
       expect(none.acceptedAt, isNull);
     });
 
-    test('copyWith replaces the disclosures only', () {
+    test('reads who the user is, for Profile', () {
+      final account = Account.fromJson(
+        json()
+          ..['displayName'] = 'Sample Trader'
+          ..['phone'] = '[sample phone]',
+      );
+
+      expect(account.id, 'usr_1');
+      expect(account.displayName, 'Sample Trader');
+      expect(account.email, 'someone@example.com');
+      expect(account.phone, '[sample phone]');
+      expect(account.region, 'IN');
+      expect(Account.fromJson(json()).displayName, isNull);
+    });
+
+    test('copyWith replaces the disclosures or the name, nothing else', () {
       final account = Account.fromJson(json(accepted: null));
       const accepted = Disclosures(currentVersion: 'v1', acceptedVersion: 'v1');
 
       final copy = account.copyWith(disclosures: accepted);
+      final named = account.copyWith(displayName: 'Sample Name');
 
       expect(copy.isPro, isTrue);
       expect(copy.disclosures, same(accepted));
+      expect(copy.id, account.id);
+      expect(copy.email, account.email);
+      expect(copy.region, account.region);
       expect(account.copyWith().disclosures, same(account.disclosures));
+      expect(named.displayName, 'Sample Name');
+      expect(named.disclosures, same(account.disclosures));
+      expect(named.copyWith().displayName, 'Sample Name');
     });
 
     test('rejects a malformed account', () {
       expect(() => Account.fromJson(json(isPro: 'yes')), throwsFormatException);
+      for (final id in <Object?>[null, 7, '', 'usr/1', 'usr 1', 'x' * 65]) {
+        expect(
+          () => Account.fromJson(json()..['id'] = id),
+          throwsFormatException,
+          reason: '$id',
+        );
+      }
+      expect(
+        () => Account.fromJson(json()..remove('region')),
+        throwsFormatException,
+      );
+      expect(
+        () => Account.fromJson(json()..['email'] = 3),
+        throwsFormatException,
+      );
       expect(
         () => Account.fromJson(<String, Object?>{'isPro': false}),
         throwsFormatException,
@@ -197,6 +254,33 @@ void main() {
         }),
         throwsFormatException,
       );
+    });
+  });
+
+  group('DisplayName', () {
+    test('trims, and keeps a name of 2 to 30 characters', () {
+      expect(DisplayName.normalize('  Sample Trader '), 'Sample Trader');
+      expect(DisplayName.normalize('Al'), 'Al');
+      expect(DisplayName.normalize('x' * 30), 'x' * 30);
+      // Characters, not UTF-16 units: an emoji counts once.
+      expect(DisplayName.normalize('🦊' * 30), '🦊' * 30);
+    });
+
+    test('refuses too short, too long and hidden characters', () {
+      for (final input in <String>[
+        '',
+        '   ',
+        'A',
+        'x' * 31,
+        'Sample\nTrader',
+        'Sample\u0000',
+        'Sam\u0085ple',
+        'Sample\u202ETrader',
+        'Sample\u2066Trader',
+        'Sample\u200FTrader',
+      ]) {
+        expect(DisplayName.normalize(input), isNull, reason: input);
+      }
     });
   });
 
@@ -278,6 +362,29 @@ void main() {
       expect(AppConfig.fromJson(json()).attributionText, isNull);
       expect(
         () => AppConfig.fromJson(json()..['attributionText'] = 1),
+        throwsFormatException,
+      );
+    });
+
+    test('reads the Pro products and the subscription terms', () {
+      final config = AppConfig.fromJson(
+        json()
+          ..['proProductIds'] = <Object?>['pro_monthly', 'pro_yearly']
+          ..['disclosures'] = <String, Object?>{
+            'version': 'v1',
+            'howContractsWork': 'How',
+            'riskDisclosure': 'Risk',
+            'subscriptionTerms': 'Terms',
+          },
+      );
+
+      expect(config.proProductIds, <String>['pro_monthly', 'pro_yearly']);
+      expect(config.disclosures.subscriptionTerms, 'Terms');
+      final none = AppConfig.fromJson(json());
+      expect(none.proProductIds, isEmpty);
+      expect(none.disclosures.subscriptionTerms, isNull);
+      expect(
+        () => AppConfig.fromJson(json()..['proProductIds'] = <Object?>[1]),
         throwsFormatException,
       );
     });

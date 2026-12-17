@@ -111,4 +111,82 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('message.key'), findsNothing);
   });
+
+  group('prompt', () {
+    Future<String?> prompt({String initial = 'Sample'}) => service.prompt(
+      titleKey: 'title.key',
+      labelKey: 'label.key',
+      confirmKey: 'confirm.key',
+      initial: initial,
+      maxLength: 30,
+    );
+
+    testWidgets('starts from the initial text and answers what was typed', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final answer = prompt();
+      await tester.pumpAndSettle();
+
+      expect(find.text('title.key'), findsOneWidget);
+      expect(find.text('label.key'), findsOneWidget);
+      expect(find.text('Sample'), findsOneWidget);
+      expect(find.text('6/30'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Sample Renamed');
+      await tester.tap(find.text('confirm.key'));
+      await tester.pumpAndSettle();
+
+      expect(await answer, 'Sample Renamed');
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('the keyboard done key confirms too', (tester) async {
+      await pumpApp(tester);
+      final answer = prompt(initial: '');
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Typed');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(await answer, 'Typed');
+    });
+
+    testWidgets('cancel and dismissing answer null', (tester) async {
+      await pumpApp(tester);
+      var answer = prompt();
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Not kept');
+      await tester.tap(find.text('common.cancel'));
+      await tester.pumpAndSettle();
+      expect(await answer, isNull);
+
+      answer = prompt();
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(await answer, isNull);
+    });
+  });
+
+  testWidgets('a message with an action runs it and closes', (tester) async {
+    await pumpApp(tester);
+    var acted = 0;
+
+    service.showMessageWithAction(
+      'message.key',
+      actionKey: 'action.key',
+      onAction: () => acted++,
+    );
+    // The snackbar slides in from below; tap once it is on screen.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('message.key'), findsOneWidget);
+    await tester.tap(find.text('action.key'));
+    await tester.pumpAndSettle();
+
+    expect(acted, 1);
+    expect(find.text('message.key'), findsNothing);
+  });
 }

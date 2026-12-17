@@ -41,6 +41,7 @@ abstract final class ApiEndpoints {
 
   // Alerts and push
   static const alerts = '/alerts';
+  static String alert(String id) => '$alerts/${Uri.encodeComponent(id)}';
   static const devices = '/devices';
 
   // AI brief (Pro-gated on the server)
@@ -49,6 +50,7 @@ abstract final class ApiEndpoints {
 
   // Referrals and limits
   static const referrals = '/referrals';
+  static const redeemReferral = '/referrals/redeem';
   static const friendsLeaderboard = '/leaderboard/friends';
   static const limits = '/limits';
 }

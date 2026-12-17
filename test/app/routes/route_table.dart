@@ -21,6 +21,7 @@ const Map<String, List<Type>> expectedGuards = <String, List<Type>>{
   Routes.marketDetail: [AuthMiddleware, OnboardingMiddleware],
   Routes.tradeSheet: [AuthMiddleware, OnboardingMiddleware],
   Routes.aiBrief: [AuthMiddleware, OnboardingMiddleware, ProMiddleware],
+  Routes.marketAlerts: [AuthMiddleware, OnboardingMiddleware],
   Routes.orderResult: [AuthMiddleware, OnboardingMiddleware],
   Routes.portfolio: [AuthMiddleware, OnboardingMiddleware],
   Routes.position: [AuthMiddleware, OnboardingMiddleware],

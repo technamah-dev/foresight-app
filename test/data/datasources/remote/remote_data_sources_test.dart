@@ -127,6 +127,8 @@ void main() {
 
     test('reads the account with the access token', () async {
       api.respond = (_) => <String, Object?>{
+        'id': 'usr_test',
+        'region': 'IN',
         'isPro': true,
         'disclosures': <String, Object?>{'currentVersion': 'v1'},
       };

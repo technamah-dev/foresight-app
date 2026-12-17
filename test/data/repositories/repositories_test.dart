@@ -14,6 +14,7 @@ import 'package:foresight/data/datasources/remote/account_remote_data_source.dar
 import 'package:foresight/data/datasources/remote/auth_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/config_remote_data_source.dart';
 import 'package:foresight/data/datasources/remote/eligibility_remote_data_source.dart';
+import 'package:foresight/data/models/account.dart';
 import 'package:foresight/data/models/otp_challenge.dart';
 import 'package:foresight/data/repositories/impl/account_repository_impl.dart';
 import 'package:foresight/data/repositories/impl/auth_repository_impl.dart';
@@ -28,6 +29,8 @@ import '../../helpers/recording_logger.dart';
 const _phone = OtpDestination.phone('+919876543210');
 
 Map<String, Object?> _account({String? accepted}) => <String, Object?>{
+  'id': 'usr_test',
+  'region': 'IN',
   'isPro': false,
   'disclosures': <String, Object?>{
     'currentVersion': 'v1',
@@ -182,6 +185,16 @@ void main() {
       expect(calls('GET'), 2);
     });
 
+    test('a refresh reads the account again, and keeps the new one', () async {
+      api.respond = (_) => _account();
+
+      await repository.me();
+      await repository.me(refresh: true);
+      await repository.me();
+
+      expect(calls('GET'), 2);
+    });
+
     test('every session change clears the account', () async {
       api.respond = (_) => _account();
 
@@ -231,6 +244,35 @@ void main() {
       expect(accepted.acceptedCurrent, isTrue);
       expect(_ok(await repository.me()).disclosures.acceptedCurrent, isTrue);
       expect(calls('GET'), 1);
+    });
+
+    test('a new display name updates the kept account', () async {
+      api.respond = (call) => call.method == 'GET'
+          ? _account()
+          : (_account()..['displayName'] = 'Sample Renamed');
+
+      expect(_ok(await repository.me()).displayName, isNull);
+      final renamed = _ok(await repository.updateDisplayName('Sample Renamed'));
+
+      expect(renamed.displayName, 'Sample Renamed');
+      expect(_ok(await repository.me()).displayName, 'Sample Renamed');
+      expect(calls('GET'), 1);
+    });
+
+    test('a refused display name is its own failure', () async {
+      api.respond = (_) =>
+          throw const RefusedException(Refusal.invalidDisplayName);
+
+      final result = await repository.updateDisplayName('Sample Renamed');
+
+      expect(
+        (result as Err<Account>).failure,
+        isA<RefusedFailure>().having(
+          (failure) => failure.refusal,
+          'refusal',
+          Refusal.invalidDisplayName,
+        ),
+      );
     });
 
     test('accepting with nothing kept stores nothing', () async {

@@ -1,5 +1,7 @@
 import 'package:foresight/app/bindings/data_layer.dart';
+import 'package:foresight/app/startup/push_notifications.dart';
 import 'package:foresight/app/startup/session_expiry_listener.dart';
+import 'package:foresight/app/startup/session_reminder_service.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/core/config/flavor.dart';
@@ -13,9 +15,13 @@ import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/purchases_service.dart';
+import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
+import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
+import 'package:foresight/data/repositories/alerts_repository.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
@@ -28,6 +34,7 @@ import 'fake_realtime_service.dart';
 import 'fake_screen_protection_service.dart';
 import 'fake_secure_storage_service.dart';
 import 'fake_session_manager.dart';
+import 'fake_session_reminder_service.dart';
 import 'recording_analytics_service.dart';
 import 'unused_api_client.dart';
 
@@ -56,6 +63,9 @@ class TestInitialBinding extends Bindings {
     DialogService? dialog,
     AnalyticsService? analytics,
     RealtimeService? realtime,
+    PushService? push,
+    PurchasesService? purchases,
+    SessionReminderService? reminders,
   }) : env = env ?? Env.forFlavor(Flavor.dev),
        session = session ?? FakeSessionManager(),
        navigation = navigation ?? const GetNavigationService(),
@@ -70,7 +80,10 @@ class TestInitialBinding extends Bindings {
        appLock = appLock ?? FakeAppLockService(),
        dialog = dialog ?? FakeDialogService(),
        analytics = analytics ?? RecordingAnalyticsService(),
-       realtime = realtime ?? FakeRealtimeService();
+       realtime = realtime ?? FakeRealtimeService(),
+       push = push ?? const UnavailablePushService(),
+       purchases = purchases ?? const UnavailablePurchasesService(),
+       reminders = reminders ?? FakeSessionReminderService();
 
   final Env env;
   final SessionService session;
@@ -87,6 +100,9 @@ class TestInitialBinding extends Bindings {
   final DialogService dialog;
   final AnalyticsService analytics;
   final RealtimeService realtime;
+  final PushService push;
+  final PurchasesService purchases;
+  final SessionReminderService reminders;
 
   /// [session] when it is a `SessionManager`, otherwise its own fake.
   late final SessionManager sessionManager = switch (session) {
@@ -114,6 +130,9 @@ class TestInitialBinding extends Bindings {
       ..put<DialogService>(dialog)
       ..put<AnalyticsService>(analytics)
       ..put<RealtimeService>(realtime)
+      ..put<PushService>(push)
+      ..put<PurchasesService>(purchases)
+      ..put<SessionReminderService>(reminders)
       ..put<SessionExpiryListener>(
         SessionExpiryListener(session: sessionManager, navigation: navigation)
           ..start(),
@@ -125,5 +144,22 @@ class TestInitialBinding extends Bindings {
       featureFlags: featureFlags,
       logger: logger,
     );
+    Get
+      ..put<DeviceRegistration>(
+        DeviceRegistration(
+          session: sessionManager,
+          push: push,
+          alerts: Get.find<AlertsRepository>(),
+          platform: DevicePlatform.android,
+        ),
+      )
+      ..put<PushOpener>(
+        PushOpener(
+          push: push,
+          session: sessionManager,
+          navigation: navigation,
+          dialog: dialog,
+        ),
+      );
   }
 }

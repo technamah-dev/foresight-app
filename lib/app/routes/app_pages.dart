@@ -9,10 +9,18 @@ import 'package:foresight/modules/activity/activity_binding.dart';
 import 'package:foresight/modules/activity/activity_view.dart';
 import 'package:foresight/modules/age_risk/age_risk_binding.dart';
 import 'package:foresight/modules/age_risk/age_risk_view.dart';
+import 'package:foresight/modules/ai_brief/ai_brief_binding.dart';
+import 'package:foresight/modules/ai_brief/ai_brief_view.dart';
+import 'package:foresight/modules/alerts/alerts_binding.dart';
+import 'package:foresight/modules/alerts/alerts_view.dart';
 import 'package:foresight/modules/home/home_binding.dart';
 import 'package:foresight/modules/home/home_view.dart';
 import 'package:foresight/modules/launch/launch_binding.dart';
 import 'package:foresight/modules/launch/launch_view.dart';
+import 'package:foresight/modules/limits/limits_binding.dart';
+import 'package:foresight/modules/limits/limits_view.dart';
+import 'package:foresight/modules/market_alerts/market_alerts_binding.dart';
+import 'package:foresight/modules/market_alerts/market_alerts_view.dart';
 import 'package:foresight/modules/market_detail/market_detail_binding.dart';
 import 'package:foresight/modules/market_detail/market_detail_view.dart';
 import 'package:foresight/modules/markets/markets_binding.dart';
@@ -25,11 +33,16 @@ import 'package:foresight/modules/otp/otp_binding.dart';
 import 'package:foresight/modules/otp/otp_view.dart';
 import 'package:foresight/modules/payout/payout_binding.dart';
 import 'package:foresight/modules/payout/payout_view.dart';
-import 'package:foresight/modules/placeholder/sprint_placeholder_view.dart';
 import 'package:foresight/modules/portfolio/portfolio_binding.dart';
 import 'package:foresight/modules/portfolio/portfolio_view.dart';
 import 'package:foresight/modules/position/position_binding.dart';
 import 'package:foresight/modules/position/position_view.dart';
+import 'package:foresight/modules/pro/pro_binding.dart';
+import 'package:foresight/modules/pro/pro_view.dart';
+import 'package:foresight/modules/profile/profile_binding.dart';
+import 'package:foresight/modules/profile/profile_view.dart';
+import 'package:foresight/modules/referral/referral_binding.dart';
+import 'package:foresight/modules/referral/referral_view.dart';
 import 'package:foresight/modules/region_check/region_check_binding.dart';
 import 'package:foresight/modules/region_check/region_check_view.dart';
 import 'package:foresight/modules/sign_up/sign_up_binding.dart';
@@ -108,7 +121,18 @@ abstract final class AppPages {
       binding: TradeSheetBinding(),
       middlewares: _noScreenshots(_onboarded()),
     ),
-    _page(Routes.aiBrief, 'ai_brief.title', 5, _pro()),
+    GetPage<dynamic>(
+      name: Routes.aiBrief,
+      page: () => const AiBriefView(),
+      binding: AiBriefBinding(),
+      middlewares: _pro(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.marketAlerts,
+      page: () => const MarketAlertsView(),
+      binding: MarketAlertsBinding(),
+      middlewares: _onboarded(),
+    ),
     GetPage<dynamic>(
       name: Routes.orderResult,
       page: () => const OrderResultView(),
@@ -139,11 +163,36 @@ abstract final class AppPages {
       binding: ActivityBinding(),
       middlewares: _onboarded(),
     ),
-    _page(Routes.alerts, 'alerts.title', 5, _onboarded()),
-    _page(Routes.pro, 'pro.title', 5, _onboarded()),
-    _page(Routes.referral, 'referral.title', 5, _onboarded()),
-    _page(Routes.profile, 'profile.title', 5, _noScreenshots(_onboarded())),
-    _page(Routes.limits, 'limits.title', 5, _onboarded()),
+    GetPage<dynamic>(
+      name: Routes.alerts,
+      page: () => const AlertsView(),
+      binding: AlertsBinding(),
+      middlewares: _onboarded(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.pro,
+      page: () => const ProView(),
+      binding: ProBinding(),
+      middlewares: _onboarded(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.referral,
+      page: () => const ReferralView(),
+      binding: ReferralBinding(),
+      middlewares: _onboarded(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.profile,
+      page: () => const ProfileView(),
+      binding: ProfileBinding(),
+      middlewares: _noScreenshots(_onboarded()),
+    ),
+    GetPage<dynamic>(
+      name: Routes.limits,
+      page: () => const LimitsView(),
+      binding: LimitsBinding(),
+      middlewares: _onboarded(),
+    ),
     GetPage<dynamic>(
       name: Routes.accountDeletion,
       page: () => const AccountDeletionView(),
@@ -181,18 +230,4 @@ abstract final class AppPages {
     OnboardingMiddleware(),
     ProMiddleware(),
   ];
-
-  // Arguments: route, title key, the sprint that builds the real screen, and
-  // the guards. `middlewares` stays null for an unguarded page: GetX accepts
-  // that, but not a const list.
-  static GetPage<dynamic> _page(
-    String name,
-    String titleKey,
-    int sprint, [
-    List<GetMiddleware>? middlewares,
-  ]) => GetPage<dynamic>(
-    name: name,
-    page: () => SprintPlaceholderView(titleKey: titleKey, sprint: sprint),
-    middlewares: middlewares,
-  );
 }

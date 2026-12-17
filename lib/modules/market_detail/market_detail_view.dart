@@ -24,7 +24,17 @@ class MarketDetailView extends GetView<MarketDetailViewModel> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('market_detail.title'.tr)),
+    appBar: AppBar(
+      title: Text('market_detail.title'.tr),
+      actions: <Widget>[
+        if (controller.hasMarket)
+          IconButton(
+            tooltip: 'market_detail.alerts'.tr,
+            icon: const Icon(Icons.notifications_none_outlined),
+            onPressed: controller.openAlerts,
+          ),
+      ],
+    ),
     bottomNavigationBar: Obx(
       () => switch (controller.state.value) {
         ViewData(data: final detail) => _BuyBar(
@@ -43,7 +53,7 @@ class MarketDetailView extends GetView<MarketDetailViewModel> {
             attribution: controller.attribution.value,
             range: controller.range.value,
             chart: controller.chart.value,
-            isPro: controller.isPro,
+            isPro: controller.pro.value,
             controller: controller,
           ),
           ViewFailure(failure: NotFoundFailure()) => EmptyView(
@@ -178,7 +188,10 @@ class _Detail extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
           const SizedBox(height: AppSpacing.sectionGap),
-          _BriefTeaser(isPro: isPro, onOpen: controller.openBrief),
+          _BriefTeaser(
+            isPro: isPro,
+            onOpen: () => unawaited(controller.openBrief()),
+          ),
           if (rules.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.sectionGap),
             const _SectionTitle('market_detail.rules'),

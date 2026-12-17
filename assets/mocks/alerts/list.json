@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "alr_sample_1",
+      "ticker": "SAMPLE-BTC-27JAN-100K",
+      "type": "price_move",
+      "threshold": null,
+      "createdAt": "2026-12-05T10:00:00Z"
+    },
+    {
+      "id": "alr_sample_2",
+      "ticker": "SAMPLE-CPI-27JAN",
+      "type": "closing_soon",
+      "threshold": null,
+      "createdAt": "2026-12-06T10:00:00Z"
+    }
+  ]
+}

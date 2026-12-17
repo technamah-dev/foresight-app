@@ -148,6 +148,80 @@ final class PortfolioViewed extends AnalyticsEvent {
   const PortfolioViewed() : super('portfolio_viewed');
 }
 
+final class AlertCreated extends AnalyticsEvent {
+  const AlertCreated({required this.ticker, required this.type})
+    : super('alert_created');
+
+  final String ticker;
+
+  /// The alert type's wire name, such as `price_move`.
+  final String type;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{
+    'ticker': ticker,
+    'type': type,
+  };
+}
+
+final class AlertDeleted extends AnalyticsEvent {
+  const AlertDeleted({required this.type}) : super('alert_deleted');
+
+  final String type;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{'type': type};
+}
+
+final class AiBriefViewed extends AnalyticsEvent {
+  const AiBriefViewed({required this.ticker}) : super('ai_brief_viewed');
+
+  final String ticker;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{'ticker': ticker};
+}
+
+final class PaywallViewed extends AnalyticsEvent {
+  const PaywallViewed({required this.source}) : super('paywall_viewed');
+
+  /// Where the paywall was opened from, such as `profile`.
+  final String source;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{'source': source};
+}
+
+final class ProPurchased extends AnalyticsEvent {
+  const ProPurchased({required this.plan}) : super('pro_purchased');
+
+  /// `monthly` or `yearly`; never a price.
+  final String plan;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{'plan': plan};
+}
+
+/// Never carries the code: it identifies the user.
+final class InviteCodeCopied extends AnalyticsEvent {
+  const InviteCodeCopied() : super('invite_code_copied');
+}
+
+final class ReferralRedeemed extends AnalyticsEvent {
+  const ReferralRedeemed() : super('referral_redeemed');
+}
+
+final class SessionReminderShown extends AnalyticsEvent {
+  const SessionReminderShown({required this.minutes})
+    : super('session_reminder_shown');
+
+  /// How long the session had lasted.
+  final int minutes;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{'minutes': minutes};
+}
+
 abstract interface class AnalyticsService {
   void track(AnalyticsEvent event);
 }
