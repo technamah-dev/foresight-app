@@ -26,6 +26,8 @@ import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
 import 'package:foresight/data/datasources/mock/mock_account_state.dart';
 import 'package:foresight/data/datasources/mock/mock_api_interceptor.dart';
+import 'package:foresight/data/datasources/mock/mock_market_prices.dart';
+import 'package:foresight/data/datasources/mock/mock_practice_state.dart';
 import 'package:foresight/data/datasources/mock/mock_purchases_service.dart';
 import 'package:foresight/data/datasources/mock/mock_routes.dart';
 import 'package:foresight/data/realtime/mock_realtime_service.dart';
@@ -104,8 +106,16 @@ final class DefaultAppStartup implements AppStartup {
       env.pinning,
       allowedOrigin: env.apiBaseUrl,
     );
-    // Dev only: a mock purchase turns Pro on in the mock API's /me.
+    // Dev only: a mock purchase turns Pro on in the mock API's /me, and the
+    // mock API and live prices share each market's price and the practice
+    // account (Sprint 21 spec).
     final mockAccount = env.useMockData ? MockAccountState() : null;
+    final mockPrices = env.useMockData
+        ? MockMarketPrices(FixtureLoader())
+        : null;
+    final mockPractice = mockPrices == null
+        ? null
+        : MockPracticeState(fixtures: FixtureLoader(), prices: mockPrices);
     final factory = DioFactory(
       env: env,
       pinner: pinner,
@@ -116,7 +126,11 @@ final class DefaultAppStartup implements AppStartup {
         if (mockAccount != null)
           MockApiInterceptor(
             fixtures: FixtureLoader(),
-            routes: MockRoutes.build(account: mockAccount),
+            routes: MockRoutes.build(
+              account: mockAccount,
+              prices: mockPrices,
+              practice: mockPractice,
+            ),
           ),
       ],
     );
@@ -127,6 +141,12 @@ final class DefaultAppStartup implements AppStartup {
       logger: logger,
     );
     await session.restore();
+    if (mockPractice != null) {
+      // A new account starts from the fixtures again (spec M4).
+      session.events
+          .where((event) => event != SessionEvent.signedIn)
+          .listen((_) => mockPractice.reset());
+    }
 
     final connection = ConnectionMonitor();
     final api = DioApiClient(
@@ -157,7 +177,7 @@ final class DefaultAppStartup implements AppStartup {
     await appLock.init();
 
     final realtime = env.useMockData
-        ? MockRealtimeService(fixtures: FixtureLoader())
+        ? MockRealtimeService(fixtures: FixtureLoader(), prices: mockPrices)
         : (WebSocketRealtimeService(
             url: env.wsUrl,
             connect: ioRealtimeConnector(pinner.createHttpClient),

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:foresight/core/utils/foreground_timer.dart';
 import 'package:foresight/core/utils/validators.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
+import 'package:foresight/data/datasources/mock/mock_market_prices.dart';
 import 'package:foresight/data/datasources/mock/mock_routes.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/market_tick.dart';
@@ -13,15 +14,21 @@ import 'package:foresight/data/realtime/realtime_service.dart';
 /// The dev flavour's live prices, with no server: each market walks from its
 /// fixture price, one tick every 2 seconds by default. The walk is seeded by
 /// the ticker, so every run shows the same movement.
+///
+/// With [MockMarketPrices], a walk starts from the market's recorded price
+/// and writes every tick back, so the mock API's prices, history and order
+/// book match the live price (Sprint 21 spec M0).
 final class MockRealtimeService implements RealtimeService {
   MockRealtimeService({
     required this._fixtures,
     this._interval = const Duration(seconds: 2),
     this._seed = 7,
+    this._prices,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
   final FixtureLoader _fixtures;
+  final MockMarketPrices? _prices;
   final Duration _interval;
   final int _seed;
   final DateTime Function() _now;
@@ -73,11 +80,16 @@ final class MockRealtimeService implements RealtimeService {
         _timers.containsKey(ticker)) {
       return;
     }
-    final walk = _Walk(market, Random(_seed ^ _stableHash(ticker)));
-    _timers[ticker] = ForegroundTimer(
-      _interval,
-      () => controller.add(walk.next(_now().toUtc())),
+    final walk = _Walk(
+      market,
+      Random(_seed ^ MockMarketPrices.stableHash(ticker)),
+      start: _prices?.recorded(ticker),
     );
+    _timers[ticker] = ForegroundTimer(_interval, () {
+      final tick = walk.next(_now().toUtc());
+      _prices?.record(ticker, walk.cents);
+      controller.add(tick);
+    });
     _setStatus(RealtimeStatus.live);
   }
 
@@ -108,40 +120,36 @@ final class MockRealtimeService implements RealtimeService {
     _status = status;
     _statusChanges.add(status);
   }
-
-  /// FNV-1a: the same seed for a ticker on every run and platform.
-  static int _stableHash(String value) {
-    var hash = 0x811c9dc5;
-    for (final unit in value.codeUnits) {
-      hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
-    }
-    return hash;
-  }
 }
 
 /// A random walk of the Yes price in whole cents, between 2 and 98 cents,
 /// with a one-cent spread each side.
 final class _Walk {
-  _Walk(MarketSummary market, this._random)
+  _Walk(MarketSummary market, this._random, {int? start})
     : _ticker = market.ticker,
-      _cents = ((market.chance?.tenThousandths ?? 5000) ~/ 100).clamp(2, 98),
+      cents = (start ?? (market.chance?.tenThousandths ?? 5000) ~/ 100).clamp(
+        MockMarketPrices.lowest,
+        MockMarketPrices.highest,
+      ),
       _volume = market.volume?.whole ?? 0,
       _openInterest = market.openInterest?.whole ?? 0;
 
   final String _ticker;
   final Random _random;
-  int _cents;
+
+  /// The Yes price of the last tick, in cents.
+  int cents;
   int _volume;
   final int _openInterest;
 
   MarketTick next(DateTime time) {
-    _cents = (_cents + _random.nextInt(5) - 2).clamp(2, 98);
+    cents = (cents + _random.nextInt(5) - 2).clamp(2, 98);
     _volume += _random.nextInt(50);
     return MarketTick(
       ticker: _ticker,
-      yesBid: Price((_cents - 1) * 100),
-      yesAsk: Price((_cents + 1) * 100),
-      lastPrice: Price(_cents * 100),
+      yesBid: Price((cents - 1) * 100),
+      yesAsk: Price((cents + 1) * 100),
+      lastPrice: Price(cents * 100),
       volume: Quantity.whole(_volume),
       openInterest: Quantity.whole(_openInterest),
       time: time,
