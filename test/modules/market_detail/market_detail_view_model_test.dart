@@ -10,6 +10,7 @@ import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/market_tick.dart';
 import 'package:foresight/data/models/price.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/market_detail/market_detail_view_model.dart';
 import 'package:foresight/modules/pro/paywall_source.dart';
 
@@ -17,6 +18,7 @@ import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_realtime_service.dart';
 import '../../helpers/fake_session_service.dart';
+import '../../helpers/real_money_gate.dart';
 import '../../helpers/recording_analytics_service.dart';
 
 const ticker = 'SAMPLE-IDX-27JAN13';
@@ -70,6 +72,7 @@ void main() {
     String? id = ticker,
     bool isPro = false,
     FakeSessionService? session,
+    RealMoneyGate? gate,
   }) => MarketDetailViewModel(
     ticker: id,
     markets: markets,
@@ -78,6 +81,7 @@ void main() {
     realtime: realtime,
     navigation: navigation,
     analytics: analytics,
+    gate: gate ?? realMoneyGate(flag: false),
   );
 
   MarketDetail shown(MarketDetailViewModel viewModel) =>
@@ -338,6 +342,46 @@ void main() {
       viewModel.buy(MarketSide.yes);
       expect(navigation.calls, isEmpty);
       viewModel.onClose();
+    });
+
+    test('Trade with real money shows only while real money is open, and '
+        'opens the real-money order while the market is open', () async {
+      expect(make().showsRealMoney, isFalse);
+      final viewModel = make(gate: realMoneyGate())..tradeWithRealMoney();
+      expect(viewModel.showsRealMoney, isTrue);
+      expect(navigation.calls, isEmpty);
+
+      viewModel.onReady();
+      await pumpEventQueue();
+      viewModel.tradeWithRealMoney();
+
+      expect(navigation.calls, <NavigationCall>[
+        (
+          method: 'toNamed',
+          route: Routes.realMoneyOrderOf(ticker),
+          arguments: null,
+        ),
+      ]);
+      viewModel.onClose();
+    });
+
+    test('no real-money order with real money closed, for a closed market or '
+        'without a market', () async {
+      final closedGate = make()..onReady();
+      markets.onDetail = (_) =>
+          Ok<MarketDetail>(detail(status: MarketStatus.closed));
+      final closedMarket = make(gate: realMoneyGate())..onReady();
+      final missing = make(id: null, gate: realMoneyGate())..onReady();
+      await pumpEventQueue();
+
+      closedGate.tradeWithRealMoney();
+      closedMarket.tradeWithRealMoney();
+      missing.tradeWithRealMoney();
+
+      expect(navigation.calls, isEmpty);
+      for (final viewModel in [closedGate, closedMarket, missing]) {
+        viewModel.onClose();
+      }
     });
 
     test("the bell opens this market's alerts; no market, no bell", () {

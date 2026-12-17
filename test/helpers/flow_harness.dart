@@ -25,15 +25,24 @@ Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
 /// Starts the whole app over [binding] on a 400×900 screen and walks a
 /// restored session through onboarding to Home. The binding's session must
 /// be signed in: the dev mock still reports the disclosures as not accepted,
-/// so Launch sends the user through the region check and Age and risk.
-Future<void> bootToHome(WidgetTester tester, TestInitialBinding binding) async {
+/// so Launch sends the user through the region check and Age and risk. A
+/// region check that allows real money skips the region check screen, which
+/// explains practice mode: pass [realMoneyAllowed] then.
+Future<void> bootToHome(
+  WidgetTester tester,
+  TestInitialBinding binding, {
+  bool realMoneyAllowed = false,
+}) async {
   await tester.binding.setSurfaceSize(const Size(400, 900));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(ForesightApp(initialBinding: binding));
   await tester.pumpAndSettle();
-  expect(Get.currentRoute, Routes.regionCheck);
-
-  await tapAndSettle(tester, find.text('Continue'));
+  if (realMoneyAllowed) {
+    expect(Get.currentRoute, Routes.ageRisk);
+  } else {
+    expect(Get.currentRoute, Routes.regionCheck);
+    await tapAndSettle(tester, find.text('Continue'));
+  }
   await tapAndSettle(
     tester,
     find.ancestor(

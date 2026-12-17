@@ -11,6 +11,7 @@ import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/market_tick.dart';
 import 'package:foresight/data/models/price.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/market_detail/market_detail_view.dart';
 import 'package:foresight/modules/market_detail/market_detail_view_model.dart';
 import 'package:foresight/modules/pro/paywall_source.dart';
@@ -20,6 +21,7 @@ import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_realtime_service.dart';
 import '../../helpers/fake_session_service.dart';
+import '../../helpers/real_money_gate.dart';
 import '../../helpers/recording_analytics_service.dart';
 import '../../helpers/screen_harness.dart';
 import 'market_detail_view_model_test.dart' show detail, series, ticker;
@@ -45,6 +47,7 @@ void main() {
     double textScale = 1,
     String? id = ticker,
     bool isPro = false,
+    RealMoneyGate? gate,
   }) async {
     final viewModel = Get.put<MarketDetailViewModel>(
       MarketDetailViewModel(
@@ -55,6 +58,7 @@ void main() {
         realtime: realtime,
         navigation: navigation,
         analytics: RecordingAnalyticsService(),
+        gate: gate ?? realMoneyGate(flag: false),
       ),
     );
     await pumpScreen(tester, const MarketDetailView(), textScale: textScale);
@@ -260,6 +264,24 @@ void main() {
       find.bySemanticsLabel('Chance over the last month: 38% to 43%'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('with real money closed, no Trade with real money', (
+    tester,
+  ) async {
+    await open(tester);
+
+    expect(find.text('Buy Yes'), findsOneWidget);
+    expect(find.text('Trade with real money'), findsNothing);
+  });
+
+  testWidgets('with real money open, Trade with real money opens the '
+      'real-money order', (tester) async {
+    await open(tester, gate: realMoneyGate());
+
+    await tester.tap(find.text('Trade with real money'));
+
+    expect(navigation.calls.single.route, Routes.realMoneyOrderOf(ticker));
   });
 
   testWidgets('Buy Yes and Buy No open the trade sheet', (tester) async {

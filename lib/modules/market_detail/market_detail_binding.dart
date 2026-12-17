@@ -5,6 +5,7 @@ import 'package:foresight/core/utils/validators.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/repositories/config_repository.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/market_detail/market_detail_view_model.dart';
 import 'package:get/get.dart';
 
@@ -25,6 +26,7 @@ class MarketDetailBinding extends Bindings {
         realtime: Get.find<RealtimeService>(),
         navigation: Get.find<NavigationService>(),
         analytics: Get.find<AnalyticsService>(),
+        gate: Get.find<RealMoneyGate>(),
       ),
     );
   }

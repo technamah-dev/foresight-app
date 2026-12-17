@@ -1,4 +1,6 @@
 import 'package:foresight/app/middlewares/auth_middleware.dart';
+import 'package:foresight/app/middlewares/eligibility_middleware.dart';
+import 'package:foresight/app/middlewares/feature_flag_middleware.dart';
 import 'package:foresight/app/middlewares/onboarding_middleware.dart';
 import 'package:foresight/app/middlewares/pro_middleware.dart';
 import 'package:foresight/app/routes/app_routes.dart';
@@ -33,19 +35,70 @@ const Map<String, List<Type>> expectedGuards = <String, List<Type>>{
   Routes.profile: [AuthMiddleware, OnboardingMiddleware],
   Routes.limits: [AuthMiddleware, OnboardingMiddleware],
   Routes.accountDeletion: [AuthMiddleware],
+  Routes.realMoney: [
+    FeatureFlagMiddleware,
+    AuthMiddleware,
+    OnboardingMiddleware,
+    EligibilityMiddleware,
+  ],
+  Routes.realMoneyVerify: [
+    FeatureFlagMiddleware,
+    AuthMiddleware,
+    OnboardingMiddleware,
+    EligibilityMiddleware,
+  ],
+  Routes.realMoneyDeposit: [
+    FeatureFlagMiddleware,
+    AuthMiddleware,
+    OnboardingMiddleware,
+    EligibilityMiddleware,
+  ],
+  Routes.realMoneyWithdraw: [
+    FeatureFlagMiddleware,
+    AuthMiddleware,
+    OnboardingMiddleware,
+    EligibilityMiddleware,
+  ],
+  Routes.realMoneyOrder: [
+    FeatureFlagMiddleware,
+    AuthMiddleware,
+    OnboardingMiddleware,
+    EligibilityMiddleware,
+  ],
   Routes.notFound: [],
 };
 
+/// The Phase 2 routes: behind the realMoneyTrading flag and the eligibility
+/// check.
+const List<String> phase2Routes = <String>[
+  Routes.realMoney,
+  Routes.realMoneyVerify,
+  Routes.realMoneyDeposit,
+  Routes.realMoneyWithdraw,
+  Routes.realMoneyOrder,
+];
+
 /// Where a user in [session] must end up when opening [route], according to
-/// the middleware rules in the build spec.
-String expectedLanding(String route, FakeSessionService session) {
+/// the middleware rules in the build spec, with the realMoneyTrading flag
+/// [realMoneyOn] or off.
+String expectedLanding(
+  String route,
+  FakeSessionService session, {
+  bool realMoneyOn = false,
+}) {
   final guards = expectedGuards[route]!;
+  if (guards.contains(FeatureFlagMiddleware) && !realMoneyOn) {
+    return Routes.notFound;
+  }
   if (guards.contains(AuthMiddleware) && !session.isAuthenticated) {
     return Routes.welcome;
   }
   if (guards.contains(OnboardingMiddleware) &&
       !session.hasAcceptedCurrentDisclosures) {
     return Routes.ageRisk;
+  }
+  if (guards.contains(EligibilityMiddleware) && !session.isRealMoneyEligible) {
+    return Routes.home;
   }
   if (guards.contains(ProMiddleware) && !session.isPro) return Routes.pro;
   return route;

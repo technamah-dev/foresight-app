@@ -29,15 +29,21 @@ GetPage<dynamic> _page(String name, [String? redirectTo]) => GetPage<dynamic>(
 
 void main() {
   late FakeSessionService session;
+  late FeatureFlagService flags;
   late List<GetPage<dynamic>> pages;
 
   setUp(() {
     // The real page table and the real middlewares, which find their
     // services the way they do in the app.
     session = FakeSessionService();
+    // A build that allows real money, so the server's flag decides.
+    flags = FeatureFlagService(
+      flavor: Flavor.dev,
+      realMoneyAllowedByBuild: true,
+    );
     Get
       ..put<SessionService>(session)
-      ..put<FeatureFlagService>(FeatureFlagService(flavor: Flavor.dev));
+      ..put<FeatureFlagService>(flags);
     pages = AppPages.buildPages();
   });
 
@@ -118,6 +124,21 @@ void main() {
           expect(
             walkRedirects(pages, page.name).last,
             expectedLanding(page.name, state),
+            reason: '${page.name} with ${describeSession(state)}',
+          );
+        }
+      }
+    });
+
+    test('with the realMoneyTrading flag on, every route lands where the '
+        'rules say, for all 16 session states', () {
+      flags.remote = const FeatureFlags(realMoneyTrading: true);
+      for (final state in allSessionStates()) {
+        useSession(session, state);
+        for (final page in pages) {
+          expect(
+            walkRedirects(pages, page.name).last,
+            expectedLanding(page.name, state, realMoneyOn: true),
             reason: '${page.name} with ${describeSession(state)}',
           );
         }

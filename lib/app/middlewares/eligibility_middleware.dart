@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 
 /// Not eligible for real-money trading: go to Home, a practice-only route.
 /// The server decides eligibility; this only mirrors its last answer.
-// TODO(sprint-6): attach to the Phase 2 routes, after FeatureFlagMiddleware.
 class EligibilityMiddleware extends GetMiddleware {
   EligibilityMiddleware({this._session, super.priority = 40});
 

@@ -9,6 +9,7 @@ import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/data/models/limits.dart';
 import 'package:foresight/data/repositories/limits_repository.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/limits/limits_binding.dart';
 import 'package:foresight/modules/limits/limits_view.dart';
 import 'package:foresight/modules/limits/limits_view_model.dart';
@@ -17,6 +18,7 @@ import 'package:get/get.dart';
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_engagement_repositories.dart';
 import '../../helpers/fake_session_reminder_service.dart';
+import '../../helpers/real_money_gate.dart';
 import '../../helpers/screen_harness.dart';
 
 /// Reads only when [answer] completes.
@@ -44,9 +46,18 @@ void main() {
 
   tearDown(Get.reset);
 
-  Future<void> open(WidgetTester tester, {double textScale = 1}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    RealMoneyGate? gate,
+    double textScale = 1,
+  }) async {
     Get.put<LimitsViewModel>(
-      LimitsViewModel(limits: limits, reminders: reminders, dialog: dialog),
+      LimitsViewModel(
+        limits: limits,
+        reminders: reminders,
+        dialog: dialog,
+        gate: gate ?? realMoneyGate(flag: false),
+      ),
     );
     await pumpScreen(tester, const LimitsView(), textScale: textScale);
     await tester.pump();
@@ -128,11 +139,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('with real money closed, no real-money limits', (tester) async {
+    await open(tester);
+
+    expect(find.text('Real-money limits'), findsNothing);
+  });
+
+  group('with real money open', () {
+    testWidgets('the real-money limits and support, as placeholders that '
+        "can't be changed yet", (tester) async {
+      await open(tester, gate: realMoneyGate());
+
+      for (final text in <String>[
+        'Real-money limits',
+        "Real-money limits can't be changed yet.",
+        'Deposit limit',
+        '[TODO: deposit limits from Kalshi and counsel (S6-3)]',
+        'Maximum per trade',
+        'Take a break',
+        'Self-exclusion',
+        'Support',
+      ]) {
+        await tester.scrollUntilVisible(find.text(text), 120);
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.textContaining('1-800-GAMBLER'), findsOneWidget);
+      final tile = tester.widget<ListTile>(
+        find.widgetWithText(ListTile, 'Deposit limit'),
+      );
+      expect(tile.onTap, isNull);
+    });
+
+    testWidgets('fits at 200% text', (tester) async {
+      await open(tester, gate: realMoneyGate(), textScale: 2);
+
+      await tester.scrollUntilVisible(find.text('Support'), 120);
+
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('LimitsBinding registers the view model', (tester) async {
     Get
       ..put<LimitsRepository>(limits)
       ..put<SessionReminderService>(reminders)
-      ..put<DialogService>(dialog);
+      ..put<DialogService>(dialog)
+      ..put<RealMoneyGate>(realMoneyGate(flag: false));
     LimitsBinding().dependencies();
 
     expect(Get.find<LimitsViewModel>().saving.value, isFalse);

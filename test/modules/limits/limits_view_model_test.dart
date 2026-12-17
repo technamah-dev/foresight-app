@@ -5,11 +5,13 @@ import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/limits.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/limits/limits_view_model.dart';
 
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_engagement_repositories.dart';
 import '../../helpers/fake_session_reminder_service.dart';
+import '../../helpers/real_money_gate.dart';
 
 /// Saves only when [answer] completes.
 class _SlowSave extends FakeLimitsRepository {
@@ -38,8 +40,18 @@ void main() {
     dialog = FakeDialogService();
   });
 
-  LimitsViewModel make() =>
-      LimitsViewModel(limits: limits, reminders: reminders, dialog: dialog);
+  LimitsViewModel make({RealMoneyGate? gate}) => LimitsViewModel(
+    limits: limits,
+    reminders: reminders,
+    dialog: dialog,
+    gate: gate ?? realMoneyGate(flag: false),
+  );
+
+  test('the real-money limits show only while real money is open', () {
+    expect(make().showsRealMoney, isFalse);
+    expect(make(gate: realMoneyGate(eligible: false)).showsRealMoney, isFalse);
+    expect(make(gate: realMoneyGate()).showsRealMoney, isTrue);
+  });
 
   Future<LimitsViewModel> ready() async {
     final viewModel = make()..onReady();

@@ -26,6 +26,7 @@ import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/repositories/alerts_repository.dart';
 import 'package:foresight/data/repositories/limits_repository.dart';
+import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
 import 'package:get/get.dart';
 
@@ -54,6 +55,14 @@ class InitialBinding extends Bindings {
       ..put<ApiClient>(services.api, permanent: true)
       ..put<AppCheckService>(services.appCheck, permanent: true)
       ..put<RaspService>(services.rasp, permanent: true)
+      ..put<RealMoneyGate>(
+        RealMoneyGate(
+          flags: featureFlags,
+          session: services.session,
+          rasp: services.rasp,
+        ),
+        permanent: true,
+      )
       ..put<ScreenProtectionService>(services.screenProtection, permanent: true)
       ..put<BiometricService>(services.biometrics, permanent: true)
       ..put<AppLockService>(services.appLock, permanent: true)

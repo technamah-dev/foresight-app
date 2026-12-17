@@ -178,6 +178,7 @@ const Map<String, String> enUs = {
   'market_detail.not_found':
       "We couldn't find that market. It may have closed or been removed.",
   'market_detail.not_found_title': 'Market not found',
+  'market_detail.real_money': 'Trade with real money',
   'market_detail.rules': 'Rules',
   'market_detail.sources': 'Settlement sources',
   'market_detail.title': 'Market',
@@ -224,7 +225,6 @@ const Map<String, String> enUs = {
   'payout.right': 'Your @side forecast was right.',
   'payout.title': 'Payout',
   'payout.wrong': 'Your @side forecast was not right this time.',
-  'placeholder.coming_in_sprint': 'This screen arrives in Sprint @sprint.',
   'points.down': '▼ @amount',
   'points.down_label': 'Down @amount',
   'points.many': '@amount points',
@@ -300,6 +300,7 @@ const Map<String, String> enUs = {
   'profile.name_title': 'Your name',
   'profile.no_name': 'Add your name',
   'profile.pro_on': 'Pro is on',
+  'profile.real_money': 'Real-money account',
   'profile.region': 'Region: @region',
   'profile.reminders': 'Session reminders',
   'profile.sign_out_all': 'Sign out of all devices',
@@ -311,6 +312,61 @@ const Map<String, String> enUs = {
   'profile.title': 'Profile and settings',
   'push.alert_received': 'One of your alerts just went off.',
   'push.view': 'View',
+  'real_money.blocked':
+      'For your security, real-money actions are blocked on this device.',
+  'real_money.deposit.body':
+      '[TODO: how deposits work through Kalshi: methods, limits and timing '
+      '(S6-2)]',
+  'real_money.deposit.limit': 'Deposit limit',
+  'real_money.deposit.title': 'Add funds',
+  'real_money.disclaimer':
+      '[TODO: real-money disclosures from Kalshi and counsel]',
+  'real_money.intro':
+      '[TODO: Kalshi TSV details: what trading with real money through '
+      'Kalshi means, and who holds the account]',
+  'real_money.limits': 'Real-money limits',
+  'real_money.limits.cool_off': 'Take a break',
+  'real_money.limits.cool_off_todo': '[TODO: cool-off periods (S6-3)]',
+  'real_money.limits.deposit': 'Deposit limit',
+  'real_money.limits.deposit_todo':
+      '[TODO: deposit limits from Kalshi and counsel (S6-3)]',
+  'real_money.limits.note': "Real-money limits can't be changed yet.",
+  'real_money.limits.per_trade': 'Maximum per trade',
+  'real_money.limits.per_trade_todo': '[TODO: the most per trade (S6-3)]',
+  'real_money.limits.self_exclusion': 'Self-exclusion',
+  'real_money.limits.self_exclusion_todo':
+      '[TODO: self-exclusion with Kalshi (S6-3, S6-4)]',
+  'real_money.not_available': "Real-money trading isn't available yet.",
+  'real_money.not_in_region_title': "Real money isn't available in your region",
+  'real_money.off_title': "Real money isn't available right now",
+  'real_money.order.add_contract': 'Add a contract',
+  'real_money.order.contracts': 'Contracts',
+  'real_money.order.fee': 'Fee',
+  'real_money.order.fee_todo': "[TODO: Kalshi's fee and ours (S6-5)]",
+  'real_money.order.needs_lock':
+      'Set a passcode or biometrics on this device to place real-money '
+      'orders.',
+  'real_money.order.place': 'Place order',
+  'real_money.order.price': 'Price',
+  'real_money.order.price_todo': '[TODO: the price from Kalshi (S6-2)]',
+  'real_money.order.remove_contract': 'Remove a contract',
+  'real_money.order.title': 'Real-money order',
+  'real_money.order.total': 'Total',
+  'real_money.order.total_todo': '[TODO: the total with fees (S6-2, S6-5)]',
+  'real_money.practice_body': 'You can keep forecasting with practice points.',
+  'real_money.support': 'Support',
+  'real_money.support_note':
+      '[TODO: support resources from counsel, e.g. 1-800-GAMBLER for US '
+      'users]',
+  'real_money.title': 'Real money',
+  'real_money.verify.body':
+      '[TODO: what Kalshi needs to verify your identity (S6-1)]',
+  'real_money.verify.start': 'Start verification',
+  'real_money.verify.title': 'Verify identity',
+  'real_money.withdraw.body':
+      '[TODO: how withdrawals work through Kalshi: methods, limits and '
+      'timing (S6-2)]',
+  'real_money.withdraw.title': 'Withdraw',
   'referral.alone': 'Invite friends to compare forecasts.',
   'referral.code_invalid': 'Codes are 6 to 12 letters and numbers.',
   'referral.copied': 'Code copied.',

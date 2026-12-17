@@ -7,7 +7,8 @@ import 'package:foresight/data/models/limits.dart';
 import 'package:foresight/modules/limits/limits_view_model.dart';
 import 'package:get/get.dart';
 
-/// Limits: in Phase 1, session reminders only.
+/// Limits: session reminders and, while real money is open (Phase 2), the
+/// real-money limits as placeholders.
 class LimitsView extends GetView<LimitsViewModel> {
   const LimitsView({super.key});
 
@@ -70,6 +71,41 @@ class _Reminders extends StatelessWidget {
           ),
         ),
       ),
+      if (controller.showsRealMoney) const _RealMoneyLimits(),
+    ],
+  );
+}
+
+/// Phase 2: every limit waits on Kalshi and counsel (S6-3), and nothing can
+/// be changed yet. Raising one will need the step-up (build prompt §9).
+class _RealMoneyLimits extends StatelessWidget {
+  const _RealMoneyLimits();
+
+  static const List<(String, String)> _rows = <(String, String)>[
+    ('real_money.limits.deposit', 'real_money.limits.deposit_todo'),
+    ('real_money.limits.per_trade', 'real_money.limits.per_trade_todo'),
+    ('real_money.limits.cool_off', 'real_money.limits.cool_off_todo'),
+    (
+      'real_money.limits.self_exclusion',
+      'real_money.limits.self_exclusion_todo',
+    ),
+    ('real_money.support', 'real_money.support_note'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      const Divider(),
+      ListTile(
+        title: Text(
+          'real_money.limits'.tr,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        subtitle: Text('real_money.limits.note'.tr),
+      ),
+      for (final (title, value) in _rows)
+        ListTile(title: Text(title.tr), subtitle: Text(value.tr)),
     ],
   );
 }

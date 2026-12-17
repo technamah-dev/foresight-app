@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:foresight/app/middlewares/eligibility_middleware.dart';
-import 'package:foresight/app/middlewares/feature_flag_middleware.dart';
 import 'package:foresight/app/routes/app_pages.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/theme/app_theme.dart';
@@ -21,8 +19,6 @@ import '../../helpers/test_initial_binding.dart';
 import 'route_table.dart';
 
 const _ticker = 'TEST-TICKER';
-const _hidden = '/test-hidden';
-const _realMoneyOnly = '/test-real-money-only';
 
 String _concrete(String route) => route.replaceAll(':ticker', _ticker);
 
@@ -72,22 +68,7 @@ void main() {
           featureFlags: featureFlags,
         ),
         initialRoute: initialRoute,
-        getPages: [
-          ...AppPages.buildPages(),
-          // Stand-ins for the Phase 2 routes that arrive in Sprint 6.
-          GetPage<dynamic>(
-            name: _hidden,
-            page: () => const Text('hidden screen'),
-            middlewares: <GetMiddleware>[
-              FeatureFlagMiddleware(Feature.realMoneyTrading),
-            ],
-          ),
-          GetPage<dynamic>(
-            name: _realMoneyOnly,
-            page: () => const Text('real-money screen'),
-            middlewares: <GetMiddleware>[EligibilityMiddleware()],
-          ),
-        ],
+        getPages: AppPages.buildPages(),
         unknownRoute: AppPages.notFound(),
         defaultTransition: Transition.noTransition,
         transitionDuration: Duration.zero,
@@ -293,50 +274,71 @@ void main() {
     });
   });
 
-  group('a route behind FeatureFlagMiddleware', () {
-    testWidgets('shows not-found while the flag is off, never a crash', (
-      tester,
-    ) async {
+  group('a Phase 2 route', () {
+    testWidgets('shows not-found while the flag is off, never a crash, for '
+        'an eligible user too', (tester) async {
       onboard();
+      session.isRealMoneyEligible = true;
       await boot(tester);
 
-      await open(tester, _hidden);
+      await open(tester, Routes.realMoneyDeposit);
 
       expect(tester.takeException(), isNull);
       expect(find.text('Page not found'), findsOneWidget);
-      expect(find.text('hidden screen'), findsNothing);
+      expect(title('Add funds'), findsNothing);
       expect(Get.currentRoute, Routes.notFound);
     });
 
-    testWidgets('opens once the flag is on', (tester) async {
+    testWidgets('sends an ineligible user to Home with the flag on', (
+      tester,
+    ) async {
       onboard();
       featureFlags.remote = const FeatureFlags(realMoneyTrading: true);
-      await boot(tester);
+      await boot(tester, initialRoute: Routes.realMoneyDeposit);
 
-      await open(tester, _hidden);
-
-      expect(find.text('hidden screen'), findsOneWidget);
-      expect(Get.currentRoute, _hidden);
-    });
-  });
-
-  group('a route behind EligibilityMiddleware', () {
-    testWidgets('sends an ineligible user to Home', (tester) async {
-      onboard();
-      await boot(tester, initialRoute: _realMoneyOnly);
-
-      expect(find.text('real-money screen'), findsNothing);
+      expect(title('Add funds'), findsNothing);
       expect(title('Home'), findsOneWidget);
       expect(Get.currentRoute, Routes.home);
     });
 
-    testWidgets('opens for an eligible user', (tester) async {
+    testWidgets('opens for an eligible user with the flag on', (tester) async {
       onboard();
       session.isRealMoneyEligible = true;
-      await boot(tester, initialRoute: _realMoneyOnly);
+      featureFlags.remote = const FeatureFlags(realMoneyTrading: true);
+      await boot(tester);
 
-      expect(find.text('real-money screen'), findsOneWidget);
+      await open(tester, Routes.realMoneyDeposit);
+
+      expect(title('Add funds'), findsOneWidget);
+      expect(Get.currentRoute, Routes.realMoneyDeposit);
     });
+  });
+
+  testWidgets('with the flag on, GetX lands the Phase 2 routes where the '
+      'redirect walk says, for all 16 session states', (tester) async {
+    featureFlags.remote = const FeatureFlags(realMoneyTrading: true);
+    await boot(tester);
+
+    for (final state in allSessionStates()) {
+      useSession(session, state);
+      for (final route in phase2Routes) {
+        final landing = expectedLanding(route, state, realMoneyOn: true);
+        if (Get.currentRoute == _concrete(landing) &&
+            landing != Routes.notFound) {
+          unawaited(Get.offAllNamed<Object?>(Routes.notFound));
+          await tester.pumpAndSettle();
+        }
+        unawaited(Get.offAllNamed<Object?>(_concrete(route)));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(
+          Get.currentRoute,
+          _concrete(landing),
+          reason: '$route with ${describeSession(state)}',
+        );
+      }
+    }
   });
 
   testWidgets('GetX lands every route where the redirect walk says, for all '
