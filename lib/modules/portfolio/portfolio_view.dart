@@ -89,7 +89,7 @@ class _Portfolio extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.account_balance_wallet_outlined,
-                        color: theme.colorScheme.secondaryContainer,
+                        color: Spotlight.colors.secondaryContainer,
                         size: 20,
                       ),
                       const SizedBox(width: AppSpacing.s8),
@@ -97,7 +97,7 @@ class _Portfolio extends StatelessWidget {
                         child: Text(
                           'portfolio.balance'.tr,
                           style: theme.textTheme.titleSmall?.copyWith(
-                            color: theme.colorScheme.secondaryContainer,
+                            color: Spotlight.colors.secondaryContainer,
                           ),
                         ),
                       ),
@@ -107,7 +107,7 @@ class _Portfolio extends StatelessWidget {
                   PointsText(
                     portfolio.balance,
                     style: theme.textTheme.displaySmall?.copyWith(
-                      color: theme.colorScheme.onPrimary,
+                      color: Spotlight.colors.onPrimary,
                       letterSpacing: -1.2,
                     ),
                   ),

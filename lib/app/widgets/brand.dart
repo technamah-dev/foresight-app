@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/theme/app_theme.dart';
 
-/// A rising sun between two tilted horizons. Shared with the launcher.
+/// A rising sun between two tilted horizons. Shared with the launcher. It
+/// keeps its light colours in dark mode too (Sprint 22 spec D2).
 class ForesightMark extends StatelessWidget {
   const ForesightMark({this.size = 36, super.key});
 
@@ -14,7 +16,7 @@ class ForesightMark extends StatelessWidget {
     borderRadius: BorderRadius.circular(size * .29),
     child: CustomPaint(
       size: Size.square(size),
-      painter: ForesightPainter(Theme.of(context).colorScheme),
+      painter: const ForesightPainter(AppTheme.lightColorScheme),
     ),
   );
 }
@@ -91,9 +93,13 @@ class Spotlight extends StatelessWidget {
     Color.lerp(colors.tertiary, colors.secondary, .50)!,
   ];
 
+  /// The brand panel looks the same in dark mode (Sprint 22 spec D2): it
+  /// paints with these colours and gives its content the light theme. Content
+  /// styled from a context outside the panel takes its colours from here.
+  static const ColorScheme colors = AppTheme.lightColorScheme;
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final content = Padding(padding: padding, child: child);
     return ClipRRect(
       borderRadius: BorderRadius.circular(22),
@@ -107,14 +113,17 @@ class Spotlight extends StatelessWidget {
         ),
         child: CustomPaint(
           painter: _Contours(colors.onPrimary),
-          child: Material(
-            type: MaterialType.transparency,
-            child: onTap == null
-                ? content
-                : Semantics(
-                    button: true,
-                    child: InkWell(onTap: onTap, child: content),
-                  ),
+          child: Theme(
+            data: AppTheme.light,
+            child: Material(
+              type: MaterialType.transparency,
+              child: onTap == null
+                  ? content
+                  : Semantics(
+                      button: true,
+                      child: InkWell(onTap: onTap, child: content),
+                    ),
+            ),
           ),
         ),
       ),

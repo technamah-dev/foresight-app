@@ -86,14 +86,14 @@ class _Invite extends StatelessWidget {
                 Text(
                   'referral.your_code'.tr,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.secondaryContainer,
+                    color: Spotlight.colors.secondaryContainer,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   summary.code,
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    color: theme.colorScheme.onPrimary,
+                    color: Spotlight.colors.onPrimary,
                     letterSpacing: 1.2,
                   ),
                 ),
@@ -104,7 +104,7 @@ class _Invite extends StatelessWidget {
                     children: [
                       TextButton.icon(
                         style: TextButton.styleFrom(
-                          foregroundColor: theme.colorScheme.onPrimary,
+                          foregroundColor: Spotlight.colors.onPrimary,
                         ),
                         onPressed: controller.replacing.value
                             ? null
@@ -114,7 +114,7 @@ class _Invite extends StatelessWidget {
                       ),
                       TextButton.icon(
                         style: TextButton.styleFrom(
-                          foregroundColor: theme.colorScheme.onPrimary,
+                          foregroundColor: Spotlight.colors.onPrimary,
                         ),
                         onPressed: controller.busy
                             ? null

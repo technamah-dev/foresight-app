@@ -164,6 +164,23 @@ void main() {
     );
   });
 
+  testWidgets('it follows the phone into dark mode and back', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await boot(tester);
+
+    var theme = Theme.of(screenContext(tester));
+    expect(theme.brightness, Brightness.dark);
+    expect(theme.colorScheme, AppTheme.dark.colorScheme);
+    expect(SemanticColors.of(screenContext(tester)), SemanticColors.dark);
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpAndSettle();
+    theme = Theme.of(screenContext(tester));
+    expect(theme.brightness, Brightness.light);
+    expect(theme.colorScheme, AppTheme.light.colorScheme);
+  });
+
   testWidgets('it shows translated text, never raw keys', (tester) async {
     await boot(tester);
 

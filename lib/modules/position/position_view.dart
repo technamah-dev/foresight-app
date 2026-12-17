@@ -117,7 +117,7 @@ class _Position extends StatelessWidget {
               child: Text(
                 controller.title.value ?? position.ticker,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  color: theme.colorScheme.onPrimary,
+                  color: Spotlight.colors.onPrimary,
                   letterSpacing: -.5,
                 ),
               ),

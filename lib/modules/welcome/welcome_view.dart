@@ -12,7 +12,6 @@ class WelcomeView extends GetView<WelcomeViewModel> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
@@ -49,7 +48,7 @@ class WelcomeView extends GetView<WelcomeViewModel> {
                               child: Text(
                                 'app.name'.tr,
                                 style: theme.textTheme.displayMedium?.copyWith(
-                                  color: colors.onPrimary,
+                                  color: Spotlight.colors.onPrimary,
                                   letterSpacing: -1.5,
                                 ),
                                 maxLines: 1,
@@ -62,7 +61,7 @@ class WelcomeView extends GetView<WelcomeViewModel> {
                           Text(
                             'welcome.tagline'.tr,
                             style: theme.textTheme.bodyLarge?.copyWith(
-                              color: colors.onPrimary,
+                              color: Spotlight.colors.onPrimary,
                             ),
                             textAlign: TextAlign.center,
                           ),

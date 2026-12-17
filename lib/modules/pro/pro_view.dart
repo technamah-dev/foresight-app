@@ -71,16 +71,15 @@ class _Page extends StatelessWidget {
             children: [
               Icon(
                 Icons.workspace_premium_rounded,
-                color: Theme.of(context).colorScheme.onPrimary,
+                color: Spotlight.colors.onPrimary,
                 size: 36,
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   'pro.adds'.tr,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onPrimary,
-                  ),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(color: Spotlight.colors.onPrimary),
                 ),
               ),
             ],

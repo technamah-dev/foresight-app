@@ -12,6 +12,13 @@ abstract final class AppTheme {
     semanticColors: SemanticColors.light,
   );
 
+  /// The owner-approved dark palette (Sprint 22 spec D0), for when the phone
+  /// is in dark mode.
+  static final ThemeData dark = _build(
+    colorScheme: darkColorScheme,
+    semanticColors: SemanticColors.dark,
+  );
+
   /// The unnamed [ColorScheme] constructor is used on purpose: it is `const`,
   /// takes every role explicitly and generates nothing. Roles left out would
   /// collapse onto a base role instead of getting Material defaults, so every
@@ -53,6 +60,45 @@ abstract final class AppTheme {
     onInverseSurface: AppColors.white,
     inversePrimary: AppColors.yesContainer,
     surfaceTint: AppColors.ink,
+  );
+
+  /// The same roles as [lightColorScheme], from [AppDarkColors]. Cards and
+  /// sheets ([ColorScheme.surface]) sit one step lighter than the scaffold
+  /// ([ColorScheme.surfaceContainer]), as white cards sit on the light grey.
+  static const ColorScheme darkColorScheme = ColorScheme(
+    brightness: Brightness.dark,
+    primary: AppDarkColors.selected,
+    onPrimary: AppDarkColors.background,
+    primaryContainer: AppDarkColors.surfaceMuted,
+    onPrimaryContainer: AppDarkColors.ink,
+    secondary: AppDarkColors.yes,
+    onSecondary: AppDarkColors.onFill,
+    secondaryContainer: AppDarkColors.yesContainer,
+    onSecondaryContainer: AppDarkColors.yes,
+    tertiary: AppDarkColors.pro,
+    onTertiary: AppDarkColors.onFill,
+    tertiaryContainer: AppDarkColors.proContainer,
+    onTertiaryContainer: AppDarkColors.pro,
+    error: AppDarkColors.warning,
+    onError: AppDarkColors.onFill,
+    errorContainer: AppDarkColors.warningContainer,
+    onErrorContainer: AppDarkColors.warning,
+    surface: AppDarkColors.surface,
+    onSurface: AppDarkColors.ink,
+    onSurfaceVariant: AppDarkColors.textSecondary,
+    surfaceDim: AppDarkColors.background,
+    surfaceBright: AppDarkColors.surfaceMuted,
+    surfaceContainerLowest: AppDarkColors.surface,
+    surfaceContainerLow: AppDarkColors.surface,
+    surfaceContainer: AppDarkColors.background,
+    surfaceContainerHigh: AppDarkColors.surfaceMuted,
+    surfaceContainerHighest: AppDarkColors.surfaceMuted,
+    outline: AppDarkColors.borderStrong,
+    outlineVariant: AppDarkColors.border,
+    inverseSurface: AppDarkColors.ink,
+    onInverseSurface: AppDarkColors.background,
+    inversePrimary: AppColors.yes,
+    surfaceTint: AppDarkColors.selected,
   );
 
   static ThemeData _build({
