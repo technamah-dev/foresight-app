@@ -11,6 +11,7 @@ import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/utils/result.dart';
+import 'package:foresight/data/datasources/mock/mock_library.dart';
 import 'package:foresight/data/models/alert.dart';
 import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/models/market.dart';
@@ -19,6 +20,7 @@ import 'package:foresight/data/repositories/market_repository.dart';
 import 'package:foresight/modules/alerts/alerts_binding.dart';
 import 'package:foresight/modules/alerts/alerts_view.dart';
 import 'package:foresight/modules/alerts/alerts_view_model.dart';
+import 'package:foresight/modules/library/library_page.dart';
 import 'package:get/get.dart';
 
 import '../../helpers/fake_dialog_service.dart';
@@ -160,6 +162,35 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  for (final page in [LibraryPage.inbox, LibraryPage.saved]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('$page remains accessible at $scale text', (tester) async {
+        final session = FakeSessionManager();
+        addTearDown(session.close);
+        final library = MockLibrary(session);
+        await library.setSaved(ticker, saved: true);
+        Get.put<AlertsViewModel>(
+          AlertsViewModel(
+            alerts: alerts,
+            markets: FakeMarketRepository()
+              ..onDetail = ((_) => Ok<MarketDetail>(detail())),
+            push: push,
+            registerDevice: () async {},
+            navigation: navigation,
+            dialog: dialog,
+            analytics: RecordingAnalyticsService(),
+            library: library,
+            initial: page,
+          ),
+        );
+        await pumpScreen(tester, const AlertsView(), textScale: scale);
+        await tester.pumpAndSettle();
+        expect(find.text(detail().market.title), findsWidgets);
+        await expectAccessibleScreen(tester);
+      });
+    }
+  }
 
   testWidgets('AlertsBinding builds the view model', (tester) async {
     final session = FakeSessionManager();

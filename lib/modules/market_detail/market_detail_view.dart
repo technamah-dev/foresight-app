@@ -28,6 +28,27 @@ class MarketDetailView extends GetView<MarketDetailViewModel> {
     appBar: AppBar(
       title: Text('market_detail.title'.tr),
       actions: <Widget>[
+        if (controller.supportsSaving)
+          Obx(
+            () => IconButton(
+              tooltip:
+                  (controller.saved.value == true
+                          ? 'library.remove'
+                          : 'library.save')
+                      .tr,
+              onPressed: controller.saving.value
+                  ? null
+                  : () => unawaited(controller.toggleSaved()),
+              icon: Icon(
+                controller.saved.value == true
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                color: controller.saved.value == true
+                    ? Theme.of(context).colorScheme.primary
+                    : null,
+              ),
+            ),
+          ),
         if (controller.hasMarket)
           IconButton(
             tooltip: 'market_detail.alerts'.tr,

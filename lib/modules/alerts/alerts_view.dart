@@ -8,6 +8,8 @@ import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/alert.dart';
 import 'package:foresight/modules/alerts/alert_label.dart';
 import 'package:foresight/modules/alerts/alerts_view_model.dart';
+import 'package:foresight/modules/library/library_page.dart';
+import 'package:foresight/modules/library/library_view.dart';
 import 'package:get/get.dart';
 
 /// The user's alerts.
@@ -15,30 +17,46 @@ class AlertsView extends GetView<AlertsViewModel> {
   const AlertsView({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('alerts.title'.tr)),
-    body: SafeArea(
-      child: Obx(
-        () => switch (controller.state.value) {
-          ViewData(data: final alerts) => _Alerts(
-            alerts: alerts,
-            controller: controller,
-          ),
-          ViewEmpty() => EmptyView(
-            messageKey: 'alerts.empty',
-            icon: Icons.notifications_none_outlined,
-            actionLabelKey: 'alerts.browse',
-            onAction: controller.browseMarkets,
-          ),
-          ViewFailure(:final failure) => ErrorView(
-            failure: failure,
-            onRetry: () => unawaited(controller.load()),
-          ),
-          _ => const LoadingView(),
-        },
+  Widget build(BuildContext context) => Obx(() {
+    final page = controller.page.value;
+    if (page != LibraryPage.rules) {
+      return LibraryView(controller: controller, page: page);
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('alerts.title'.tr),
+        actions: [
+          if (controller.hasLibrary)
+            IconButton(
+              tooltip: 'library.inbox'.tr,
+              icon: const Icon(Icons.inbox_outlined),
+              onPressed: () => unawaited(controller.show(LibraryPage.inbox)),
+            ),
+        ],
       ),
-    ),
-  );
+      body: SafeArea(
+        child: Obx(
+          () => switch (controller.state.value) {
+            ViewData(data: final alerts) => _Alerts(
+              alerts: alerts,
+              controller: controller,
+            ),
+            ViewEmpty() => EmptyView(
+              messageKey: 'alerts.empty',
+              icon: Icons.notifications_none_outlined,
+              actionLabelKey: 'alerts.browse',
+              onAction: controller.browseMarkets,
+            ),
+            ViewFailure(:final failure) => ErrorView(
+              failure: failure,
+              onRetry: () => unawaited(controller.load()),
+            ),
+            _ => const LoadingView(),
+          },
+        ),
+      ),
+    );
+  });
 }
 
 class _Alerts extends StatelessWidget {

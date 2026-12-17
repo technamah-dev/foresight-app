@@ -15,6 +15,7 @@ import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/repositories/config_repository.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
 import 'package:foresight/domain/discover.dart';
+import 'package:foresight/modules/library/library_page.dart';
 import 'package:get/get.dart';
 
 /// Home: the featured market and the trending list, kept live.
@@ -125,6 +126,9 @@ class HomeViewModel extends GetxController {
     _analytics.track(MarketsFiltered(category: category?.apiValue ?? 'all'));
     unawaited(_navigation.offAllNamed(Routes.markets, arguments: category));
   }
+
+  void openLibrary(LibraryPage page) =>
+      unawaited(_navigation.toNamed(Routes.alerts, arguments: page));
 
   void openPro() => unawaited(_navigation.toNamed(Routes.pro));
 

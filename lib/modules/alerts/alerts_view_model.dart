@@ -9,8 +9,11 @@ import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/alert.dart';
+import 'package:foresight/data/models/market_notice.dart';
 import 'package:foresight/data/repositories/alerts_repository.dart';
+import 'package:foresight/data/repositories/library_repository.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
+import 'package:foresight/modules/library/library_page.dart';
 import 'package:get/get.dart';
 
 /// The user's alerts (Sprint 5 spec §4): each market's title and what it
@@ -25,9 +28,107 @@ class AlertsViewModel extends GetxController {
     required this._navigation,
     required this._dialog,
     required this._analytics,
-  }) : titles = MarketTitles(markets);
+    this._library,
+    LibraryPage initial = LibraryPage.rules,
+  }) : page = initial.obs,
+       titles = MarketTitles(markets);
 
   final AlertsRepository _alerts;
+  final LibraryRepository? _library;
+  final Rx<LibraryPage> page;
+  final Rx<ViewState<List<String>>> saved = Rx<ViewState<List<String>>>(
+    const ViewLoading<List<String>>(),
+  );
+  final Rx<ViewState<List<MarketNotice>>> inbox =
+      Rx<ViewState<List<MarketNotice>>>(
+        const ViewLoading<List<MarketNotice>>(),
+      );
+  final RxSet<String> pending = <String>{}.obs;
+  bool get hasLibrary => _library != null;
+  Future<void> show(LibraryPage next) async {
+    page.value = next;
+    final repo = _library;
+    if (next == LibraryPage.rules || repo == null) {
+      await load();
+      return;
+    }
+    final generation = ++_generation;
+    if (next == LibraryPage.saved) {
+      saved.value = const ViewLoading<List<String>>();
+      final result = await repo.saved();
+      if (_closed || generation != _generation) return;
+      switch (result) {
+        case Ok(:final value):
+          saved.value = value.isEmpty
+              ? const ViewEmpty<List<String>>()
+              : ViewData(value);
+          titles.load(value);
+        case Err(:final failure):
+          saved.value = ViewFailure(failure);
+      }
+    } else {
+      inbox.value = const ViewLoading<List<MarketNotice>>();
+      final result = await repo.notices();
+      if (_closed || generation != _generation) return;
+      switch (result) {
+        case Ok(:final value):
+          inbox.value = value.isEmpty
+              ? const ViewEmpty<List<MarketNotice>>()
+              : ViewData(value);
+          titles.load(value.map((n) => n.event.ticker));
+        case Err(:final failure):
+          inbox.value = ViewFailure(failure);
+      }
+    }
+  }
+
+  Future<void> removeSaved(String ticker) async {
+    final repo = _library;
+    if (repo == null || !pending.add(ticker)) return;
+    final result = await repo.setSaved(ticker, saved: false);
+    if (_closed) return;
+    pending.remove(ticker);
+    switch (result) {
+      case Ok():
+        if (saved.value case ViewData(:final data)) {
+          final remaining = data.where((t) => t != ticker).toList();
+          saved.value = remaining.isEmpty
+              ? const ViewEmpty<List<String>>()
+              : ViewData(remaining);
+        }
+      case Err(:final failure):
+        _dialog.showMessage(failure.messageKey);
+    }
+  }
+
+  Future<void> visit(String ticker, {MarketNotice? notice}) async {
+    if (_closed || !pending.add(ticker)) return;
+    final repo = _library;
+    final generation = _generation;
+    if (notice != null && !notice.read && repo != null) {
+      final result = await repo.markRead(notice.event.id);
+      if (_closed) return;
+      if (generation != _generation) {
+        pending.remove(ticker);
+        return;
+      }
+      if (result case Err(:final failure)) {
+        _dialog.showMessage(failure.messageKey);
+      } else if (inbox.value case ViewData(:final data)) {
+        inbox.value = ViewData([
+          for (final item in data)
+            if (item.event.id == notice.event.id) item.asRead() else item,
+        ]);
+      }
+    }
+    pending.remove(ticker);
+    if (_closed) return;
+    await _navigation.toNamed(Routes.marketDetailOf(ticker));
+    if (!_closed && page.value == LibraryPage.saved) {
+      await show(LibraryPage.saved);
+    }
+  }
+
   final PushService _push;
 
   /// Sends the push token once notifications are allowed.
@@ -56,7 +157,7 @@ class AlertsViewModel extends GetxController {
   void onReady() {
     super.onReady();
     if (_closed) return;
-    unawaited(load());
+    unawaited(show(page.value));
     unawaited(_readPermission());
   }
 
