@@ -17,7 +17,7 @@ Last updated 2026-12-17. **All planned work is done. The owner lifted the review
 
 - **The Phase 1 app is built, in practice mode with points.** It covers onboarding, markets with live prices, practice trading, portfolio and results, alerts and push, the AI brief, Pro, invite friends, limits, profile and account deletion. The Phase 2 real-money screens are shells behind a flag and do nothing until Kalshi's TSV details arrive.
 - **Every task in section 5 is ticked.** Sprints 0 to 22 are built. Sprint 0 is merged ([#1](https://github.com/technamah-dev/foresight-app/pull/1)). Sprints 1 to 22 are open or draft PRs [#2](https://github.com/technamah-dev/foresight-app/pull/2) to [#23](https://github.com/technamah-dev/foresight-app/pull/23), each stacked on the one before. The [review queue](#4-current-state) lists them all.
-- **Backend.** `technamah-dev/foresight-backend` `main` is deployed to Cloud Run staging and serves Kalshi demo market data. Its auth, account and practice endpoints are still 501 stubs there. Sprints 8 to 16 built those features on the backend too, as stacked draft PRs [#1](https://github.com/technamah-dev/foresight-backend/pull/1) to [#9](https://github.com/technamah-dev/foresight-backend/pull/9). They were tested locally against the app and never deployed. Sprints 17 to 22 changed only the app.
+- **Backend.** On 2026-12-17 the owner asked for backend PRs [#1](https://github.com/technamah-dev/foresight-backend/pull/1) to [#9](https://github.com/technamah-dev/foresight-backend/pull/9) (Sprints 8 to 16) to be merged and deployed. They were merged into `main` in order with merge commits, after `tool/check.sh` passed on the Sprint 16 branch (137 tests, 96.6% line coverage), and `main` [8bad3f8](https://github.com/technamah-dev/foresight-backend/commit/8bad3f8) is deployed to Cloud Run staging. Market list, detail, order book and candles answer 200 from Kalshi demo data. **Auth, account, config, eligibility, practice, alerts and referral routes still answer 501 by design.** Those sprints run on test-only SQLite, and the default entry point keeps them closed until the owner approves durable storage, key lifecycle, delivery and retention (backend `ACCOUNTS.md`, `PRACTICE.md`; questions 16 and 19 to 21). Sprints 17 to 22 changed only the app.
 - **Checks.** The last full `tool/check.sh` on `sprint-22-dark-theme` ended with `All checks passed.`: 2,199 tests (and the screen tests again in dark), view models at 99.4% and repositories at 100% line coverage, the Android dev debug build, the iOS simulator build, the privacy manifest and the OSV scan. The only warning is the known `freerasp` Kotlin migration warning.
 - **Nothing costs money yet** beyond the staging Cloud Run project, which has a ₹100 monthly budget alert and at most 2 instances. Firebase is on the free Spark plan. There are no GitHub Actions.
 
@@ -56,7 +56,7 @@ The owner paused new sprints on 2026-12-17, then the same day asked for Sprint 2
 | Verified App Links | A real domain to host the verification file | Build prompt §9 |
 | Analytics consent | A provider choice and consent text | Question 13 |
 | iOS | Postponed by the owner; needs TechNamah's Apple team ID | Question 1 |
-| Production deployment of the backend sprints | Owner approval after review | Questions 19 to 22 |
+| Turning on the backend's account, practice and engagement routes (merged and deployed to staging, still closed) | Owner decision on durable storage and delivery, which may cost money | Questions 16, 19 to 22 |
 
 ### Resuming
 
@@ -221,15 +221,15 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | [5 · Engagement](docs/sprints/SPRINT5_SPEC.md) | Open | [#6](https://github.com/technamah-dev/foresight-app/pull/6) | — |
 | [6 · Phase 2 shells](docs/sprints/SPRINT6_SPEC.md) | Open | [#7](https://github.com/technamah-dev/foresight-app/pull/7) | — |
 | [7 · Hardening and store preparation](docs/sprints/SPRINT7_SPEC.md) | Draft | [#8](https://github.com/technamah-dev/foresight-app/pull/8) | — |
-| [8 · Authentication and accounts](docs/sprints/SPRINT8_SPEC.md) | Draft | [#9](https://github.com/technamah-dev/foresight-app/pull/9) | [#1](https://github.com/technamah-dev/foresight-backend/pull/1) |
-| [9 · Practice trading backend](docs/sprints/SPRINT9_SPEC.md) | Draft | [#10](https://github.com/technamah-dev/foresight-app/pull/10) | [#2](https://github.com/technamah-dev/foresight-backend/pull/2) |
-| [10 · Engagement backend](docs/sprints/SPRINT10_SPEC.md) | Draft | [#11](https://github.com/technamah-dev/foresight-app/pull/11) | [#3](https://github.com/technamah-dev/foresight-backend/pull/3) |
-| [11 · Saved markets, notifications and Pro](docs/sprints/SPRINT11_SPEC.md) | Draft | [#12](https://github.com/technamah-dev/foresight-app/pull/12) | [#4](https://github.com/technamah-dev/foresight-backend/pull/4) |
-| [12 · Notification controls](docs/sprints/SPRINT12_SPEC.md) | Draft | [#13](https://github.com/technamah-dev/foresight-app/pull/13) | [#5](https://github.com/technamah-dev/foresight-backend/pull/5) |
-| [13 · Leaderboard privacy](docs/sprints/SPRINT13_SPEC.md) | Draft | [#14](https://github.com/technamah-dev/foresight-app/pull/14) | [#6](https://github.com/technamah-dev/foresight-backend/pull/6) |
-| [14 · Invite controls](docs/sprints/SPRINT14_SPEC.md) | Draft | [#15](https://github.com/technamah-dev/foresight-app/pull/15) | [#7](https://github.com/technamah-dev/foresight-backend/pull/7) |
-| [15 · Session controls](docs/sprints/SPRINT15_SPEC.md) | Draft | [#16](https://github.com/technamah-dev/foresight-app/pull/16) | [#8](https://github.com/technamah-dev/foresight-backend/pull/8) |
-| [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [#17](https://github.com/technamah-dev/foresight-app/pull/17) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) |
+| [8 · Authentication and accounts](docs/sprints/SPRINT8_SPEC.md) | Draft | [#9](https://github.com/technamah-dev/foresight-app/pull/9) | [#1](https://github.com/technamah-dev/foresight-backend/pull/1) (merged) |
+| [9 · Practice trading backend](docs/sprints/SPRINT9_SPEC.md) | Draft | [#10](https://github.com/technamah-dev/foresight-app/pull/10) | [#2](https://github.com/technamah-dev/foresight-backend/pull/2) (merged) |
+| [10 · Engagement backend](docs/sprints/SPRINT10_SPEC.md) | Draft | [#11](https://github.com/technamah-dev/foresight-app/pull/11) | [#3](https://github.com/technamah-dev/foresight-backend/pull/3) (merged) |
+| [11 · Saved markets, notifications and Pro](docs/sprints/SPRINT11_SPEC.md) | Draft | [#12](https://github.com/technamah-dev/foresight-app/pull/12) | [#4](https://github.com/technamah-dev/foresight-backend/pull/4) (merged) |
+| [12 · Notification controls](docs/sprints/SPRINT12_SPEC.md) | Draft | [#13](https://github.com/technamah-dev/foresight-app/pull/13) | [#5](https://github.com/technamah-dev/foresight-backend/pull/5) (merged) |
+| [13 · Leaderboard privacy](docs/sprints/SPRINT13_SPEC.md) | Draft | [#14](https://github.com/technamah-dev/foresight-app/pull/14) | [#6](https://github.com/technamah-dev/foresight-backend/pull/6) (merged) |
+| [14 · Invite controls](docs/sprints/SPRINT14_SPEC.md) | Draft | [#15](https://github.com/technamah-dev/foresight-app/pull/15) | [#7](https://github.com/technamah-dev/foresight-backend/pull/7) (merged) |
+| [15 · Session controls](docs/sprints/SPRINT15_SPEC.md) | Draft | [#16](https://github.com/technamah-dev/foresight-app/pull/16) | [#8](https://github.com/technamah-dev/foresight-backend/pull/8) (merged) |
+| [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [#17](https://github.com/technamah-dev/foresight-app/pull/17) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) (merged) |
 | [17 · Watchlist search and sorting](docs/sprints/SPRINT17_SPEC.md) | Draft | [#18](https://github.com/technamah-dev/foresight-app/pull/18) | — |
 | [18 · Offline banner and kept data](docs/sprints/SPRINT18_SPEC.md) | Draft | [#19](https://github.com/technamah-dev/foresight-app/pull/19) | — |
 | [19 · Pause updates on covered screens](docs/sprints/SPRINT19_SPEC.md) | Draft | [#20](https://github.com/technamah-dev/foresight-app/pull/20) | — |
@@ -297,7 +297,7 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | Piece | State | Where |
 | --- | --- | --- |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
-| Backend (BFF) | **Deployed to Cloud Run staging**; market data works, the auth, account and practice endpoints are still 501 stubs | `technamah-dev/foresight-backend`, `main` |
+| Backend (BFF) | **Deployed to Cloud Run staging** (`main` 8bad3f8, Sprints 8 to 16 merged 2026-12-17); market data works, the account, practice and engagement routes stay closed (501) until storage is approved | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
 
 ### Earlier sprint context
