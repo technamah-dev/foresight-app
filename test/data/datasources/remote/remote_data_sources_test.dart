@@ -125,6 +125,28 @@ void main() {
 
     setUp(() => source = AccountRemoteDataSource(api));
 
+    test(
+      'session controls send no identifiers and validate confirmation',
+      () async {
+        api.respond = (call) => {'otherSessions': call.method == 'GET' ? 2 : 0};
+        expect(await source.otherSessions(), 2);
+        await source.endOtherSessions();
+        expect(api.calls.map((c) => c.method), ['GET', 'DELETE']);
+        for (final call in api.calls) {
+          expect(call.authenticated, isTrue);
+          expect(call.path, '/me/sessions/others');
+          expect(call.body, isNull);
+          expect(call.query, isEmpty);
+        }
+        for (final invalid in [null, '1', -1]) {
+          api.respond = (_) => {'otherSessions': invalid};
+          await expectLater(source.otherSessions(), throwsFormatException);
+        }
+        api.respond = (_) => {'otherSessions': 1};
+        await expectLater(source.endOtherSessions(), throwsFormatException);
+      },
+    );
+
     test('reads the account with the access token', () async {
       api.respond = (_) => <String, Object?>{
         'id': 'usr_test',

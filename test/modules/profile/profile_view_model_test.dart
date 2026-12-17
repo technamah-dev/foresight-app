@@ -357,6 +357,58 @@ void main() {
     expect(navigation.calls.single.route, Routes.realMoney);
   });
 
+  group('other sessions', () {
+    test('none and cancellation keep the session intact', () async {
+      final model = await ready();
+      when(account.otherSessions).thenAnswer((_) async => const Ok(0));
+      await model.reviewSessions();
+      expect(dialog.messages, ['profile.sessions_none']);
+      expect(dialog.confirms, isEmpty);
+      when(account.otherSessions).thenAnswer((_) async => const Ok(1));
+      dialog.confirmAnswer = false;
+      await model.reviewSessions();
+      expect(dialog.confirms.single.messageKey, 'profile.sessions_one');
+      verifyNever(account.endOtherSessions);
+      expect(session.signOuts, isEmpty);
+    });
+    test(
+      'checks fresh counts and allows retry after a failed revoke',
+      () async {
+        final model = await ready();
+        when(account.otherSessions).thenAnswer((_) async => const Ok(3));
+        when(account.endOtherSessions)
+            .thenAnswer((_) async => const Err<void>(NetworkFailure()));
+        await model.reviewSessions();
+        expect(dialog.messages, [const NetworkFailure().messageKey]);
+        expect(model.busy.value, isFalse);
+        when(account.endOtherSessions)
+            .thenAnswer((_) async => const Ok<void>(null));
+        await Future.wait([model.reviewSessions(), model.reviewSessions()]);
+        verify(account.otherSessions).called(2);
+        verify(account.endOtherSessions).called(2);
+        expect(dialog.messages.last, 'profile.sessions_ended');
+        expect(session.signOuts, isEmpty);
+        expect(navigation.calls, isEmpty);
+      },
+    );
+    test('a failed count or session change never starts revocation', () async {
+      final model = await ready();
+      when(account.otherSessions)
+          .thenAnswer((_) async => const Err<int>(NetworkFailure()));
+      await model.reviewSessions();
+      expect(dialog.messages, [const NetworkFailure().messageKey]);
+      final pending = Completer<Result<int>>();
+      when(account.otherSessions).thenAnswer((_) => pending.future);
+      final work = model.reviewSessions();
+      session.sessionGeneration++;
+      pending.complete(const Ok(2));
+      await work;
+      expect(dialog.confirms, isEmpty);
+      verifyNever(account.endOtherSessions);
+      expect(model.busy.value, isFalse);
+    });
+  });
+
   group('signOut', () {
     test('confirmed: signs out here, then Welcome', () async {
       final viewModel = await ready();

@@ -1,6 +1,8 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-16. **Sprint 14 (invite controls) is in review** on `sprint-14-invite-controls`. See the [Sprint 14 plan](docs/sprints/SPRINT14_SPEC.md) and list P. Sprint 13 (leaderboard privacy) is in review as [app PR #14](https://github.com/technamah-dev/foresight-app/pull/14) on `sprint-13-leaderboard-privacy`. See the [Sprint 13 plan](docs/sprints/SPRINT13_SPEC.md) and list O. Sprint 12 (notification controls) is in review as [app PR #13](https://github.com/technamah-dev/foresight-app/pull/13) on `sprint-12-notification-controls`. See the [Sprint 12 plan](docs/sprints/SPRINT12_SPEC.md) and list N. Sprint 11 (saved markets, notifications and Pro) is in review as [app PR #12](https://github.com/technamah-dev/foresight-app/pull/12) on `sprint-11-saved-pro`. See the [Sprint 11 plan](docs/sprints/SPRINT11_SPEC.md) and list M. Sprint 10 (local engagement) is in review as [app PR #11](https://github.com/technamah-dev/foresight-app/pull/11) on `sprint-10-engagement`. See the [Sprint 10 plan](docs/sprints/SPRINT10_SPEC.md) and list L. Sprint 9 (local practice trading) is in review as [app PR #10](https://github.com/technamah-dev/foresight-app/pull/10) on `sprint-9-practice`. See the [Sprint 9 plan](docs/sprints/SPRINT9_SPEC.md) and list K. Sprint 8 (authentication and accounts) is in review as [app PR #9](https://github.com/technamah-dev/foresight-app/pull/9) on `sprint-8-auth-accounts`. See the [Sprint 8 plan](docs/sprints/SPRINT8_SPEC.md) and list J. Sprint 7 (hardening and store prep) is in review as [draft PR #8](https://github.com/technamah-dev/foresight-app/pull/8) on `sprint-7-hardening` (cut from `sprint-6-phase2-shells`; spec `docs/sprints/SPRINT7_SPEC.md`, tasks in list I). Sprint 6 (Phase 2 shells) is done and in review as [PR #7](https://github.com/technamah-dev/foresight-app/pull/7) (`sprint-6-phase2-shells`, base `sprint-5-engagement`; spec `docs/sprints/SPRINT6_SPEC.md`, tasks in list H): non-working real-money screens behind the flag, built before Kalshi's TSV details at the owner's request. Sprint 5 (engagement) is done and in review as [PR #6](https://github.com/technamah-dev/foresight-app/pull/6) (`sprint-5-engagement`, base `sprint-4-trading`): Profile and settings, limits and session reminders, invite friends, the AI brief, alerts and push, and the Pro paywall. With the owner's OK, `firebase_messaging` and `purchases_flutter` are in the PR too (G11): push through FCM in staging and prod, and the Pro store through RevenueCat in an Android build given its key (S5-2). Kalshi's 10 Dec answers settle part of the TSV questions (S6-1 to S6-5); the reply drafted on 13 Dec for the owner to send asks about location checks and Kalshi's TSV integration docs (`docs/Foresight_Project_Context.md` §8 and §9.5). Sprint 4 is in review as [PR #5](https://github.com/technamah-dev/foresight-app/pull/5) (base `sprint-3-markets`). Sprint 3 is in review as [PR #4](https://github.com/technamah-dev/foresight-app/pull/4) (base `sprint-2-onboarding`), Sprint 2 as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3), Sprint 1 as PR #2. The staging backend is deployed (markets and realtime; auth and practice are stubs).
+Last updated 2026-12-16. **Sprint 15 implementation is complete and in draft review.** Both repositories are on `sprint-15-session-controls`. [App PR #16](https://github.com/technamah-dev/foresight-app/pull/16) and [backend PR #8](https://github.com/technamah-dev/foresight-backend/pull/8) target Sprint 14. See [the review queue](#4-current-state) and [the Sprint 15 plan](docs/sprints/SPRINT15_SPEC.md).
+
+**Next checkpoint.** Review the stacked branches in order. Sprint 16 has no agreed scope yet. The local account features use synthetic sessions and temporary SQLite. No Sprint 15 deployment, release or merge took place.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -154,15 +156,47 @@ Repeat the second command with `--project foresight-tn-staging`.
 
 ## 4. Current state
 
+### Review queue
+
+Checked against GitHub on 2026-12-16. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
+
+| Sprint and plan | Review status | App PR | Backend PR |
+| --- | --- | --- | --- |
+| [0 · Scaffold](docs/sprints/SPRINT0_SPEC.md) | Merged | [#1](https://github.com/technamah-dev/foresight-app/pull/1) | — |
+| [1 · Core and security](docs/sprints/SPRINT1_SPEC.md) | Open | [#2](https://github.com/technamah-dev/foresight-app/pull/2) | — |
+| [2 · Onboarding](docs/sprints/SPRINT2_SPEC.md) | Open | [#3](https://github.com/technamah-dev/foresight-app/pull/3) | — |
+| [3 · Markets](docs/sprints/SPRINT3_SPEC.md) | Open | [#4](https://github.com/technamah-dev/foresight-app/pull/4) | — |
+| [4 · Practice trading](docs/sprints/SPRINT4_SPEC.md) | Open | [#5](https://github.com/technamah-dev/foresight-app/pull/5) | — |
+| [5 · Engagement](docs/sprints/SPRINT5_SPEC.md) | Open | [#6](https://github.com/technamah-dev/foresight-app/pull/6) | — |
+| [6 · Phase 2 shells](docs/sprints/SPRINT6_SPEC.md) | Open | [#7](https://github.com/technamah-dev/foresight-app/pull/7) | — |
+| [7 · Hardening and store preparation](docs/sprints/SPRINT7_SPEC.md) | Draft | [#8](https://github.com/technamah-dev/foresight-app/pull/8) | — |
+| [8 · Authentication and accounts](docs/sprints/SPRINT8_SPEC.md) | Draft | [#9](https://github.com/technamah-dev/foresight-app/pull/9) | [#1](https://github.com/technamah-dev/foresight-backend/pull/1) |
+| [9 · Practice trading backend](docs/sprints/SPRINT9_SPEC.md) | Draft | [#10](https://github.com/technamah-dev/foresight-app/pull/10) | [#2](https://github.com/technamah-dev/foresight-backend/pull/2) |
+| [10 · Engagement backend](docs/sprints/SPRINT10_SPEC.md) | Draft | [#11](https://github.com/technamah-dev/foresight-app/pull/11) | [#3](https://github.com/technamah-dev/foresight-backend/pull/3) |
+| [11 · Saved markets, notifications and Pro](docs/sprints/SPRINT11_SPEC.md) | Draft | [#12](https://github.com/technamah-dev/foresight-app/pull/12) | [#4](https://github.com/technamah-dev/foresight-backend/pull/4) |
+| [12 · Notification controls](docs/sprints/SPRINT12_SPEC.md) | Draft | [#13](https://github.com/technamah-dev/foresight-app/pull/13) | [#5](https://github.com/technamah-dev/foresight-backend/pull/5) |
+| [13 · Leaderboard privacy](docs/sprints/SPRINT13_SPEC.md) | Draft | [#14](https://github.com/technamah-dev/foresight-app/pull/14) | [#6](https://github.com/technamah-dev/foresight-backend/pull/6) |
+| [14 · Invite controls](docs/sprints/SPRINT14_SPEC.md) | Draft | [#15](https://github.com/technamah-dev/foresight-app/pull/15) | [#7](https://github.com/technamah-dev/foresight-backend/pull/7) |
+| [15 · Session controls](docs/sprints/SPRINT15_SPEC.md) | Draft | [#16](https://github.com/technamah-dev/foresight-app/pull/16) | [#8](https://github.com/technamah-dev/foresight-backend/pull/8) |
+
+### Sprint 15 handover
+
+- The tested implementation commits are [app 4a45c9f](https://github.com/technamah-dev/foresight-app/commit/4a45c9f52b642e8c9c9396855f2adb6be9c3b8ad) and [backend e3fc471](https://github.com/technamah-dev/foresight-backend/commit/e3fc4712c1148b07822d47c307d3872cf78a42ff). This handover is a separate documentation change on the same app branch.
+- Profile → Other sessions requests a fresh count. Confirmation ends every other sign-in while preserving this one. The count can include multiple sessions on one device. The server returns no device names, locations or session IDs.
+- Both full checks passed. Flutter passed 2,086 tests plus two email and phone loopback journeys. The backend passed 127 tests with 96.54% line coverage. Android debug, iOS simulator, privacy manifest and dependency checks passed. Recheck the existing `freerasp` Kotlin warning before upgrading Flutter.
+- To reproduce, use the matching branches in sibling checkouts. Run `tool/check.sh` in each repository and `flutter test --no-pub tool/accounts_loopback_test.dart` in the app. See [the backend session contract](https://github.com/technamah-dev/foresight-backend/blob/sprint-15-session-controls/ACCOUNTS.md#other-sessions-sprint-15) and [the privacy worksheet](docs/store/DATA_SAFETY.md).
+
+### Infrastructure and release status
+
 | Piece | State | Where |
 | --- | --- | --- |
-| Sprint 0, scaffold | Done, merged | `main`, PR #1 |
-| Sprint 1, core and security | **In review**, [PR #2](https://github.com/technamah-dev/foresight-app/pull/2) | branch `sprint-1-core-security` |
-| Sprint 2, onboarding | **In review**, [PR #3](https://github.com/technamah-dev/foresight-app/pull/3) (task list D) | branch `sprint-2-onboarding`, cut from `sprint-1-core-security` |
-| Sprint 3, markets | **In progress**: spec done (`docs/sprints/SPRINT3_SPEC.md`), build next (task list E) | branch `sprint-3-markets`, cut from `sprint-2-onboarding` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Deployed to Cloud Run staging**; market data works, the auth, account and practice endpoints are still 501 stubs | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
+
+### Earlier sprint context
+
+Sprint 7 (hardening and store prep) is in review as [draft PR #8](https://github.com/technamah-dev/foresight-app/pull/8) on `sprint-7-hardening` (cut from `sprint-6-phase2-shells`; spec `docs/sprints/SPRINT7_SPEC.md`, tasks in list I). Sprint 6 (Phase 2 shells) is done and in review as [PR #7](https://github.com/technamah-dev/foresight-app/pull/7) (`sprint-6-phase2-shells`, base `sprint-5-engagement`; spec `docs/sprints/SPRINT6_SPEC.md`, tasks in list H): non-working real-money screens behind the flag, built before Kalshi's TSV details at the owner's request. Sprint 5 (engagement) is done and in review as [PR #6](https://github.com/technamah-dev/foresight-app/pull/6) (`sprint-5-engagement`, base `sprint-4-trading`): Profile and settings, limits and session reminders, invite friends, the AI brief, alerts and push, and the Pro paywall. With the owner's OK, `firebase_messaging` and `purchases_flutter` are in the PR too (G11): push through FCM in staging and prod, and the Pro store through RevenueCat in an Android build given its key (S5-2). Kalshi's 10 Dec answers settle part of the TSV questions (S6-1 to S6-5); the reply drafted on 13 Dec for the owner to send asks about location checks and Kalshi's TSV integration docs (`docs/Foresight_Project_Context.md` §8 and §9.5). Sprint 4 is in review as [PR #5](https://github.com/technamah-dev/foresight-app/pull/5) (base `sprint-3-markets`). Sprint 3 is in review as [PR #4](https://github.com/technamah-dev/foresight-app/pull/4) (base `sprint-2-onboarding`), Sprint 2 as [PR #3](https://github.com/technamah-dev/foresight-app/pull/3), Sprint 1 as PR #2. The staging backend is deployed (markets and realtime; auth and practice are stubs).
 
 ### Sprint 0 (done)
 - **Flavours** dev, staging and prod:
@@ -288,7 +322,9 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-**Resume here (2026-12-16).** Review [Sprint 14 app changes](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-14-invite-controls) and [backend PR #7](https://github.com/technamah-dev/foresight-backend/pull/7) after Sprint 13. Both target `sprint-13-leaderboard-privacy`. Portfolio → Invite friends → Replace code invalidates the old code after confirmation. Existing links and score sharing stay unchanged. See list P. Only synthetic local accounts were tested.
+**Resume here (2026-12-16).** Review [app PR #16](https://github.com/technamah-dev/foresight-app/pull/16) and [backend PR #8](https://github.com/technamah-dev/foresight-backend/pull/8) after Sprint 14. Both target `sprint-14-invite-controls`. Profile → Other sessions checks the count and offers to end all other sign-ins. See list Q. Synthetic sessions only. Production authorization and session policy remain open.
+
+Review [Sprint 14 app changes](https://github.com/technamah-dev/foresight-app/pull/15) and [backend PR #7](https://github.com/technamah-dev/foresight-backend/pull/7) after Sprint 13. Both target `sprint-13-leaderboard-privacy`. Portfolio → Invite friends → Replace code invalidates the old code after confirmation. Existing links and score sharing stay unchanged. See list P. Only synthetic local accounts were tested.
 
 Review [Sprint 13 app changes](https://github.com/technamah-dev/foresight-app/pull/14) and [backend PR #6](https://github.com/technamah-dev/foresight-backend/pull/6) after Sprint 12. Both target `sprint-12-notification-controls`. In Portfolio → Invite friends, sharing starts off. Both friends must enable it to compare scores. Refresh to see changes from another account. See list O. Local synthetic accounts only.
 
@@ -461,6 +497,15 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **P4.** Verified stale requests, rollback, account isolation, migration, restart, expiry, deletion, cancellation, repeated taps, accessibility, double text size and both Flutter to Fastify journeys.
 - [x] **P5.** Both full gates ended with `All checks passed.` Flutter passed 2,078 tests, Android debug and iOS simulator builds, privacy manifest and OSV checks. The existing `freerasp` Kotlin migration warning remains. Backend passed 124 tests with 96.51% line coverage. Both draft reviews target Sprint 13.
 
+### Q. Sprint 15 tasks (session controls)
+
+- [x] **Q0.** [Scope and checks](docs/sprints/SPRINT15_SPEC.md). Extended the J4 sign-out controls without new packages, schema changes or live sessions.
+- [x] **Q1.** Backend `e3fc471` counts unexpired refresh sessions other than the caller. The response contains only a count. Multiple sessions can belong to one device.
+- [x] **Q2.** Confirmed revocation removes other sessions, refresh tokens, pending deletion challenges, registrations and queued pushes in one transaction. The current login, unrelated accounts and notification history survive.
+- [x] **Q3.** Profile requests a fresh count on tap. Users can cancel, confirm or retry. Dev examples start at two other sessions and reset on account change.
+- [x] **Q4.** Verified expiry, rollback, restart, isolation, cancellation, failed requests, session changes, accessibility, double text size and both Flutter to Fastify journeys.
+- [x] **Q5.** Both full gates ended with `All checks passed.` Flutter passed 2,086 tests, Android debug and iOS simulator builds, privacy manifest and OSV checks. The existing `freerasp` Kotlin migration warning remains. Backend passed 127 tests with 96.54% line coverage. Both draft reviews target Sprint 14.
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -477,6 +522,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 12, notification controls.** Local integration in review (list N).
 - [x] **Sprint 13, leaderboard privacy.** Local integration in review (list O).
 - [x] **Sprint 14, invite controls.** Local integration in review (list P).
+- [x] **Sprint 15, session controls.** Local integration in review (list Q).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.

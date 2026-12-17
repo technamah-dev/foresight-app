@@ -171,6 +171,14 @@ class _Profile extends StatelessWidget {
                 () => Column(
                   children: <Widget>[
                     ListTile(
+                      leading: const IconTile(Icons.manage_accounts_outlined),
+                      title: Text('profile.sessions'.tr),
+                      subtitle: Text('profile.sessions_hint'.tr),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      enabled: !controller.busy.value,
+                      onTap: () => unawaited(controller.reviewSessions()),
+                    ),
+                    ListTile(
                       leading: const IconTile(Icons.logout),
                       title: Text('common.sign_out'.tr),
                       enabled: !controller.busy.value,

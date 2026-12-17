@@ -14,6 +14,23 @@ final class AccountRemoteDataSource {
   Future<Account> me() async =>
       Account.fromJson(await _api.get(ApiEndpoints.me));
 
+  Future<int> otherSessions() async {
+    final json = await _api.get(ApiEndpoints.otherSessions);
+    final count = JsonReader.of(
+      json,
+      'sessions',
+    ).required<int>('otherSessions');
+    if (count < 0) throw const FormatException('Invalid session count');
+    return count;
+  }
+
+  Future<void> endOtherSessions() async {
+    final json = await _api.delete(ApiEndpoints.otherSessions);
+    if (JsonReader.of(json, 'sessions').required<int>('otherSessions') != 0) {
+      throw const FormatException('Session sign-out not confirmed');
+    }
+  }
+
   /// The server checks the minimum age for the user's region and answers 422
   /// with field `dateOfBirth` when it is not met.
   Future<void> setDateOfBirth(DateTime dateOfBirth) => _api.patch(

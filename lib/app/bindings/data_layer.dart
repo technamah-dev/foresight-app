@@ -52,6 +52,7 @@ abstract final class DataLayer {
   }) {
     final account = AccountRepositoryImpl(
       remote: AccountRemoteDataSource(api),
+      demoOtherSessions: demoEngagement ? 2 : null,
       session: session,
       logger: logger,
     );

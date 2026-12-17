@@ -108,6 +108,23 @@ void main() {
       .widget<SwitchListTile>(find.widgetWithText(SwitchListTile, label))
       .value;
 
+  testWidgets('Profile reviews and ends only other sessions', (tester) async {
+    await boot(tester);
+    await openTab(tester, 'Profile');
+    final review = find.text('Other sessions');
+    await reveal(tester, review);
+    dialog.confirmAnswer = false;
+    await tapAndSettle(tester, review);
+    expect(dialog.confirms.last.messageKey, 'profile.sessions_many');
+    dialog.confirmAnswer = true;
+    await tapAndSettle(tester, review);
+    expect(dialog.messages.last, 'profile.sessions_ended');
+    await tapAndSettle(tester, review);
+    expect(dialog.messages.last, 'profile.sessions_none');
+    expect(session.signOuts, isEmpty);
+    expect(title('Profile and settings'), findsOneWidget);
+  });
+
   testWidgets('Profile → Get Pro → subscribe → Market detail → AI brief', (
     tester,
   ) async {
