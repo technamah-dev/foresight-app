@@ -37,7 +37,7 @@ Real-money prediction markets are **banned in India** and **licensed by the CFTC
 | Alpaca reply (Brendan) | Received 10 Dec. Asks for timezone, first jurisdiction and timeline |
 | Our reply to Alpaca | Two drafts (section 9.2), **not sent**, waiting on the jurisdiction decision |
 | Crypto.com partner form | Drafted (section 9.4), **not submitted**, by choice |
-| Kalshi data-only application | **To do next** |
+| Kalshi data-only application | Applying as TechNamah LLP (decided 17 Dec). Answers drafted in `docs/partners/kalshi/data-only-application-draft.md`, **not submitted** |
 | Wireframes (26 screens + flow map) | Done (section 6) |
 | Industry report | Done (section 5) |
 
@@ -483,10 +483,11 @@ Subject: *Re: ISV and data licence enquiry: TechNamah (non-sports prediction app
 - Focus on non-sports markets.
 - Build in Flutter, using MVVM with GetX and a backend-for-frontend that holds every partner key.
 - Get revenue from our own fee, Pro and B2B services. There is no partner revenue share.
+- Apply for Kalshi's data-only licence as TechNamah LLP (decided 17 December 2026), for the play-money app. Draft answers are in `docs/partners/kalshi/data-only-application-draft.md`. The TSV route for real money still needs the entity decision below.
 
 **Open**
 1. First real-money jurisdiction: the US, or whichever market Alpaca or Kalshi supports first?
-2. Which entity signs the agreements: TechNamah LLP (India) or a new US entity? Kalshi prefers a US entity (section 8).
+2. Which entity signs the TSV agreement for real money: TechNamah LLP (India) or a new US entity? Kalshi prefers a US entity (section 8). The data-only licence goes in as TechNamah LLP.
 3. Indian counsel's view on running a real-money front end from an Indian LLP.
 4. Pricing: our per-trade fee, and final Pro prices.
 5. How Kalshi integrates TSV users in practice. Partly answered on 10 Dec (section 8): each user has their own Kalshi account and passes Kalshi's identity checks, and collecting our fee is our job. Account linking, deposits and location checks are asked in our reply (section 9.5).

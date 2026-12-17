@@ -10,7 +10,7 @@ Drafted 17 December 2026 for the owner to review before submitting at
 ## Before you submit
 
 1. **Counsel reads the binding terms.** Submitting binds the entity to Kalshi's rulebook, member agreement, privacy policy and trading prohibitions, and to Kalshi Klear's rulebook and member agreement. The member agreement and the Kal AI terms are in this folder. **[CHECK]**
-2. **Decide the entity.** Kalshi prefers a US entity (context doc §8). This draft applies as **TechNamah LLP** for the play-money app only. If you'd rather ask Kalshi first, send the reply in context doc §9.5, which asks whether the LLP may hold the licence until a US entity exists. Or apply as the LLP now and say so in the business purpose (as drafted below).
+2. **Entity: decided.** The owner decided on 17 December 2026 to apply as **TechNamah LLP**, for the play-money app only. Kalshi prefers a US entity (context doc §8), so the business purpose offers to move the licence to a US entity once one is formed. The question in the §9.5 reply is answered by applying, so that reply need not go first.
 3. **Have the documents ready in English:** the LLP incorporation certificate and the LLP agreement (up to five files). Use a certified translation for anything not in English.
 4. **Use a mobile number for two-factor login.** Landlines are not accepted.
 
