@@ -319,4 +319,32 @@ void main() {
     await pumpEventQueue();
     expect(alerts.calls.where((call) => call == 'alerts'), hasLength(1));
   });
+
+  group('pull to refresh (Sprint 18)', () {
+    test('a failure keeps the switches, marked stale', () async {
+      final viewModel = await ready();
+      addTearDown(viewModel.onClose);
+      alerts.listFailure = const NetworkFailure();
+      final refresh = viewModel.reload();
+      expect(viewModel.state.value, isA<ViewData<List<Alert>>>());
+      await refresh;
+
+      expect(viewModel.isOn(AlertType.priceMove), isTrue);
+      expect(viewModel.stale.value, isTrue);
+
+      alerts.listFailure = null;
+      await viewModel.reload();
+      expect(viewModel.stale.value, isFalse);
+    });
+
+    test('with nothing on screen, a failure shows the error', () async {
+      alerts.listFailure = const NetworkFailure();
+      final viewModel = await ready();
+      addTearDown(viewModel.onClose);
+      await viewModel.reload();
+
+      expect(viewModel.state.value, isA<ViewFailure<List<Alert>>>());
+      expect(viewModel.stale.value, isFalse);
+    });
+  });
 }

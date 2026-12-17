@@ -1,6 +1,7 @@
 import 'package:foresight/app/startup/app_services.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/network/connection_monitor.dart';
 import 'package:foresight/core/security/app_check_service.dart';
 import 'package:foresight/core/security/app_lock_service.dart';
 import 'package:foresight/core/security/biometric_service.dart';
@@ -29,6 +30,7 @@ AppServices fakeAppServices({
   SecureStorageService? storage,
   SessionManager? session,
   ApiClient? api,
+  ConnectionMonitor? connection,
   AppCheckService? appCheck,
   RaspService? rasp,
   ScreenProtectionService? screenProtection,
@@ -42,6 +44,7 @@ AppServices fakeAppServices({
   storage: storage ?? FakeSecureStorageService(),
   session: session ?? FakeSessionManager(),
   api: api ?? const UnusedApiClient(),
+  connection: connection ?? ConnectionMonitor(),
   appCheck: appCheck ?? FakeAppCheckService(),
   rasp: rasp ?? FakeRaspService(),
   screenProtection: screenProtection ?? FakeScreenProtectionService(),

@@ -164,6 +164,33 @@ void main() {
     expect(find.text('Statements'), findsOneWidget);
   });
 
+  for (final scale in <double>[1, 2]) {
+    testWidgets('a failed pull to refresh keeps the history at ${scale}x', (
+      tester,
+    ) async {
+      await open(tester, textScale: scale);
+      trading.onActivity = (_) => const Err<ActivityPage>(NetworkFailure());
+      await tester.fling(
+        find.byType(Scrollable).first,
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('This may be out of date.'), findsOneWidget);
+      expect(find.text('Statements'), findsOneWidget);
+      expect(trading.activityCalls, hasLength(2));
+      expect(tester.takeException(), isNull);
+
+      trading.onActivity = (_) =>
+          Ok<ActivityPage>(ActivityPage(items: history()));
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('This may be out of date.'), findsNothing);
+      expect(trading.activityCalls, hasLength(3));
+    });
+  }
+
   testWidgets('a spinner while loading', (tester) async {
     trading.holdActivity = true;
     await open(tester);

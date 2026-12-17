@@ -1,8 +1,8 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-17. **Sprint 17 adds watchlist search and sorting.** The [Flutter branch](https://github.com/technamah-dev/foresight-app/tree/sprint-17-watchlist-search) targets `sprint-16-alert-retries`. See the [app review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-17-watchlist-search), [review queue](#4-current-state) and [Sprint 17 plan](docs/sprints/SPRINT17_SPEC.md).
+Last updated 2026-12-17. **Sprint 18 adds an offline banner and keeps loaded data when a refresh fails.** The [Flutter branch](https://github.com/technamah-dev/foresight-app/tree/sprint-18-offline-banner) targets `sprint-17-watchlist-search`. See the [app review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-18-offline-banner), [review queue](#4-current-state) and [Sprint 18 plan](docs/sprints/SPRINT18_SPEC.md).
 
-**Next checkpoint.** Review the stacked branches in order. Sprint 17 changes only the app. The backend remains on Sprint 16. No production deployment, merge, new package or external service was needed.
+**Next checkpoint.** Review the stacked branches in order. Sprints 17 and 18 change only the app. The backend remains on Sprint 16. No production deployment, merge, new package or external service was needed.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -158,7 +158,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 
 ### Review queue
 
-Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 and 17 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
+Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 18 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
 
 | Sprint and plan | Review status | App PR | Backend PR |
 | --- | --- | --- | --- |
@@ -179,7 +179,16 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 and 17 added on 
 | [14 · Invite controls](docs/sprints/SPRINT14_SPEC.md) | Draft | [#15](https://github.com/technamah-dev/foresight-app/pull/15) | [#7](https://github.com/technamah-dev/foresight-backend/pull/7) |
 | [15 · Session controls](docs/sprints/SPRINT15_SPEC.md) | Draft | [#16](https://github.com/technamah-dev/foresight-app/pull/16) | [#8](https://github.com/technamah-dev/foresight-backend/pull/8) |
 | [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [#17](https://github.com/technamah-dev/foresight-app/pull/17) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) |
-| [17 · Watchlist search and sorting](docs/sprints/SPRINT17_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-17-watchlist-search) | — |
+| [17 · Watchlist search and sorting](docs/sprints/SPRINT17_SPEC.md) | Draft | [#18](https://github.com/technamah-dev/foresight-app/pull/18) | — |
+| [18 · Offline banner and kept data](docs/sprints/SPRINT18_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-18-offline-banner) | — |
+
+### Sprint 18 handover
+
+- A banner shows above every screen while the backend can't be reached: "You're offline. Some information may be out of date." It sits under the app lock. While it shows, the app checks `GET /config` every 15 seconds in the foreground, and Try again checks at once.
+- The app decides it is offline only from how API requests end. A connection error or broken TLS handshake means offline, and any answer from the server, even an error status, means online. Timeouts change nothing. No package was added, and no extra traffic is sent while online.
+- Activity, the watchlist, the inbox, the alert rules, Invite friends and Market alerts now keep what they show when a refresh fails, with "This may be out of date." and Try again. Activity, the alert rules, Invite friends and Market alerts gained pull to refresh. After a failed sharing change, Invite friends still reloads the whole screen, so a privacy setting is never shown from old data.
+- Nothing is saved between launches. Saving Kalshi market data on the device is open question 23.
+- To repeat the focused checks, run `flutter test --no-pub test/modules/offline test/core/network test/modules/activity test/modules/alerts test/modules/referral test/modules/market_alerts test/app/app_test.dart`. See list T for results.
 
 ### Sprint 17 handover
 
@@ -542,6 +551,15 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **S3.** Tested search, sort, refresh, return from market detail, removal, asynchronous titles and the existing inbox flows. Inspected rendered watchlist and no-match screens.
 - [x] **S4.** All 33 focused tests and 2,091 full-suite tests passed. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.`
 
+### T. Sprint 18 tasks (offline banner and kept data)
+
+- [x] **T0.** [Scope and checks](docs/sprints/SPRINT18_SPEC.md). Build prompt §8 asks for an offline banner and cached data. `ConnectionMonitor` judges reachability from API outcomes only, with no new package.
+- [x] **T1.** Added the banner above every route, under the app lock and privacy cover. It takes over the status bar inset, never resets the route below, announces itself to screen readers and checks `GET /config` every 15 seconds in the foreground.
+- [x] **T2.** Activity, the watchlist, the inbox, the alert rules, Invite friends and Market alerts keep loaded data on a failed refresh and show an out-of-date notice with Try again. A failed first load still shows the error view.
+- [x] **T3.** Added pull to refresh to Activity, the alert rules, Invite friends and Market alerts. Refreshing Activity restarts paging from the first page.
+- [x] **T4.** Nothing is saved between launches. Saving Kalshi market data on the device waits for the owner (open question 23).
+- [x] **T5.** 2,129 tests passed, including the monitor, the banner at normal and double text size, each screen's refresh paths and the app shell under the app lock. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.`
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -561,6 +579,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 15, session controls.** Local integration in review (list Q).
 - [x] **Sprint 16, alert retries.** Local integration in review (list R).
 - [x] **Sprint 17, watchlist search and sorting.** App only (list S).
+- [x] **Sprint 18, offline banner and kept data.** App only (list T).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.
@@ -610,6 +629,7 @@ For each sprint:
 
 21. **Sprint 10.** Local tests cover account-wide pause (Sprint 12), mutual leaderboard sharing (Sprint 13) and invite replacement and attempt limits (Sprint 14). Establish real alert rules and entitlements, delivery and retry policy, token lifecycle, permission and opt-out handling, referral abuse controls, friend visibility and retention before rollout.
 22. **Sprint 11.** Confirm notice retention, store products, provider verification and reconciliation, subscription terms, brief source rights, disclaimer, budget and cadence before rollout (S5-2 and S5-3).
+23. **Sprint 18.** Build prompt §8 also asks for cached data offline. Data stays on screen only until the app closes. May the app save Kalshi market data on the device between launches, given that the licence makes it display-only? If yes, for how long?
 
 ## 8. Useful facts and gotchas
 - **GetX routing:**

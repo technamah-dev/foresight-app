@@ -301,4 +301,92 @@ void main() {
     await pumpEventQueue();
     expect(alerts.calls.where((call) => call == 'alerts'), hasLength(1));
   });
+
+  group('refresh keeps what is on screen (Sprint 18)', () {
+    test('the alert rules stay, marked stale, until a reload works', () async {
+      final viewModel = make()..onReady();
+      addTearDown(viewModel.onClose);
+      await pumpEventQueue();
+
+      alerts.listFailure = const NetworkFailure();
+      final reload = viewModel.load();
+      expect(shownIds(viewModel), <String>['alr_1', 'alr_2']);
+      await reload;
+      expect(shownIds(viewModel), <String>['alr_1', 'alr_2']);
+      expect(viewModel.stale.value, isTrue);
+
+      alerts.listFailure = null;
+      await viewModel.load();
+      expect(viewModel.stale.value, isFalse);
+    });
+
+    test('the watchlist and inbox stay, each with its own notice', () async {
+      var offline = false;
+      final api = RecordingApiClient((call) {
+        if (offline) throw const FormatException();
+        return call.path.contains('watchlist')
+            ? {
+                'tickers': [ticker],
+              }
+            : {
+                'pushPaused': false,
+                'items': [
+                  {
+                    'id': 'n1',
+                    'ticker': ticker,
+                    'type': 'result',
+                    'read': true,
+                    'createdAt': '2026-12-16T00:00:00Z',
+                  },
+                ],
+              };
+      });
+      final model = make(
+        library: LibraryRepositoryImpl(
+          WatchlistRemoteDataSource(api),
+          NoticesRemoteDataSource(api),
+        ),
+      );
+      addTearDown(model.onClose);
+      await model.show(LibraryPage.saved);
+      await model.show(LibraryPage.inbox);
+
+      offline = true;
+      final inbox = model.show(LibraryPage.inbox);
+      expect(model.inbox.value, isA<ViewData<List<MarketNotice>>>());
+      await inbox;
+      expect(model.inbox.value, isA<ViewData<List<MarketNotice>>>());
+      expect(model.inboxStale.value, isTrue);
+      expect(model.savedStale.value, isFalse);
+
+      await model.show(LibraryPage.saved);
+      expect(model.saved.value, isA<ViewData<List<String>>>());
+      expect(model.savedStale.value, isTrue);
+
+      offline = false;
+      await model.show(LibraryPage.saved);
+      expect(model.savedStale.value, isFalse);
+      expect(model.inboxStale.value, isTrue);
+      await model.show(LibraryPage.inbox);
+      expect(model.inboxStale.value, isFalse);
+    });
+
+    test('with nothing loaded yet, a failure still shows the error', () async {
+      final api = RecordingApiClient((_) => throw const FormatException());
+      final model = make(
+        library: LibraryRepositoryImpl(
+          WatchlistRemoteDataSource(api),
+          NoticesRemoteDataSource(api),
+        ),
+      );
+      addTearDown(model.onClose);
+      await model.show(LibraryPage.saved);
+      await model.show(LibraryPage.inbox);
+
+      expect(model.saved.value, isA<ViewFailure<List<String>>>());
+      expect(model.inbox.value, isA<ViewFailure<List<MarketNotice>>>());
+      expect(model.savedStale.value, isFalse);
+      expect(model.inboxStale.value, isFalse);
+    });
+  });
 }

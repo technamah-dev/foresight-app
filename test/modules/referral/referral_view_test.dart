@@ -72,6 +72,31 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
 
+  for (final scale in <double>[1, 2]) {
+    testWidgets('a failed refresh keeps the screen at ${scale}x text', (
+      tester,
+    ) async {
+      await open(tester, textScale: scale);
+      referrals.boardResult = const Err<Leaderboard>(NetworkFailure());
+      await tester.tap(find.byTooltip('Refresh friends'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('This may be out of date.'), findsOneWidget);
+      expect(find.text('SAMPLE7'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectAccessibleScreen(tester);
+
+      referrals.boardResult = Ok<Leaderboard>(friendsBoard());
+      await tester.fling(
+        find.byType(Scrollable).first,
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('This may be out of date.'), findsNothing);
+    });
+  }
+
   testWidgets('the code, the note, a friend code field and the board', (
     tester,
   ) async {

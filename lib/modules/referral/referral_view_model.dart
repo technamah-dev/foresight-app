@@ -131,21 +131,36 @@ class ReferralViewModel extends GetxController {
     _ => null,
   };
 
-  Future<void> load() async {
+  /// A refresh failed: the code and leaderboard shown may be out of date.
+  final RxBool stale = false.obs;
+
+  /// The code and the leaderboard, replacing the screen. Retry and the
+  /// read-back after a failed write use it, so a privacy setting is never
+  /// shown from old data.
+  Future<void> load() => _load(keep: false);
+
+  /// The refresh button and pull to refresh: a failure keeps what is on
+  /// screen and marks it stale (Sprint 18 spec T2).
+  Future<void> reload() => _load(keep: true);
+
+  Future<void> _load({required bool keep}) async {
     if (_closed || busy) return;
     final generation = ++_generation;
-    state.value = const ViewLoading<InviteData>();
+    final keeping = keep && state.value is ViewData<InviteData>;
+    if (!keeping) state.value = const ViewLoading<InviteData>();
     final summaryAnswer = _referrals.summary();
     final boardAnswer = _referrals.leaderboard();
     final summary = await summaryAnswer;
     final board = await boardAnswer;
     if (_closed || generation != _generation) return;
-    state.value = switch ((summary, board)) {
-      (Ok(value: final summary), Ok(value: final board)) =>
-        ViewData<InviteData>((summary: summary, board: board)),
-      (Err(:final failure), _) ||
-      (_, Err(:final failure)) => ViewFailure<InviteData>(failure),
-    };
+    switch ((summary, board)) {
+      case (Ok(value: final summary), Ok(value: final board)):
+        stale.value = false;
+        state.value = ViewData<InviteData>((summary: summary, board: board));
+      case (Err(:final failure), _) || (_, Err(:final failure)):
+        stale.value = keeping;
+        if (!keeping) state.value = ViewFailure<InviteData>(failure);
+    }
   }
 
   Future<void> copyCode() async {

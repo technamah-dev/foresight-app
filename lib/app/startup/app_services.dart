@@ -7,6 +7,7 @@ import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/network/api_client.dart';
 import 'package:foresight/core/network/auth_token_api.dart';
 import 'package:foresight/core/network/certificate_pinning.dart';
+import 'package:foresight/core/network/connection_monitor.dart';
 import 'package:foresight/core/network/dio_factory.dart';
 import 'package:foresight/core/network/interceptors/log_interceptor.dart';
 import 'package:foresight/core/security/app_check_service.dart';
@@ -38,6 +39,7 @@ final class AppServices {
     required this.storage,
     required this.session,
     required this.api,
+    required this.connection,
     required this.appCheck,
     required this.rasp,
     required this.screenProtection,
@@ -52,6 +54,9 @@ final class AppServices {
   final SecureStorageService storage;
   final SessionManager session;
   final ApiClient api;
+
+  /// Whether [api] last reached the backend; drives the offline banner.
+  final ConnectionMonitor connection;
   final AppCheckService appCheck;
   final RaspService rasp;
   final ScreenProtectionService screenProtection;
@@ -123,7 +128,11 @@ final class DefaultAppStartup implements AppStartup {
     );
     await session.restore();
 
-    final api = DioApiClient(factory.createApiDio(session));
+    final connection = ConnectionMonitor();
+    final api = DioApiClient(
+      factory.createApiDio(session),
+      connection: connection,
+    );
 
     final rasp = FreeRaspService(
       config: env.rasp,
@@ -167,6 +176,7 @@ final class DefaultAppStartup implements AppStartup {
       storage: storage,
       session: session,
       api: api,
+      connection: connection,
       appCheck: appCheck,
       rasp: rasp,
       screenProtection: screenProtection,

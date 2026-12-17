@@ -12,6 +12,8 @@ import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/result.dart';
+import 'package:foresight/core/utils/view_state.dart';
+import 'package:foresight/data/models/alert.dart';
 import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/repositories/alerts_repository.dart';
@@ -291,4 +293,32 @@ void main() {
     expect(viewModel.ticker, ticker);
     expect(alerts.calls, <String>['alerts']);
   });
+
+  for (final scale in <double>[1, 2]) {
+    testWidgets('a failed pull to refresh keeps the switches at ${scale}x', (
+      tester,
+    ) async {
+      await open(tester, textScale: scale);
+      alerts.listFailure = const NetworkFailure();
+      await tester.fling(
+        find.byType(Scrollable).first,
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('This may be out of date.'), findsOneWidget);
+      expect(
+        Get.find<MarketAlertsViewModel>().state.value,
+        isA<ViewData<List<Alert>>>(),
+      );
+      expect(tester.takeException(), isNull);
+      await expectAccessibleScreen(tester);
+
+      alerts.listFailure = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('This may be out of date.'), findsNothing);
+    });
+  }
 }

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/core/errors/app_exception.dart';
 import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/network/connection_monitor.dart';
 
 import '../../helpers/fake_http_adapter.dart';
 
@@ -211,6 +212,50 @@ void main() {
         client.delete('/me'),
         throwsA(isA<RequestTimeoutException>()),
       );
+    });
+  });
+
+  group('connection status (Sprint 18)', () {
+    late ConnectionMonitor monitor;
+
+    setUp(() {
+      monitor = ConnectionMonitor();
+      addTearDown(monitor.close);
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.test.invalid/v1'))
+        ..httpClientAdapter = adapter;
+      client = DioApiClient(dio, connection: monitor);
+    });
+
+    Future<void> failWith(DioExceptionType type) async {
+      adapter.handler = (options) => FakeHttpAdapter.fail(options, type);
+      await expectLater(client.get('/me'), throwsA(isA<AppException>()));
+    }
+
+    test('a transport failure is offline; an answer is online', () async {
+      await failWith(DioExceptionType.connectionError);
+      expect(monitor.offline, isTrue);
+
+      adapter.handler = (_) => FakeHttpAdapter.json(200, <String, Object?>{});
+      await client.get('/me');
+      expect(monitor.offline, isFalse);
+    });
+
+    test('an error status still means the server answered', () async {
+      await failWith(DioExceptionType.connectionError);
+      adapter.handler = (_) => FakeHttpAdapter.json(503, null);
+      await expectLater(client.get('/me'), throwsA(isA<AppException>()));
+
+      expect(monitor.offline, isFalse);
+    });
+
+    test('timeouts and cancellations change nothing', () async {
+      await failWith(DioExceptionType.receiveTimeout);
+      await failWith(DioExceptionType.cancel);
+      expect(monitor.offline, isFalse);
+
+      await failWith(DioExceptionType.connectionError);
+      await failWith(DioExceptionType.connectionTimeout);
+      expect(monitor.offline, isTrue);
     });
   });
 }
