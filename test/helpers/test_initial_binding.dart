@@ -1,3 +1,4 @@
+import 'package:foresight/app/bindings/data_layer.dart';
 import 'package:foresight/app/startup/session_expiry_listener.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/feature_flags.dart';
@@ -9,6 +10,8 @@ import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/security/screen_protection_service.dart';
 import 'package:foresight/core/security/secure_storage_service.dart';
+import 'package:foresight/core/services/analytics_service.dart';
+import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/logger.dart';
@@ -18,10 +21,12 @@ import 'package:get/get.dart';
 import 'fake_app_check_service.dart';
 import 'fake_app_lock_service.dart';
 import 'fake_biometric_service.dart';
+import 'fake_dialog_service.dart';
 import 'fake_rasp_service.dart';
 import 'fake_screen_protection_service.dart';
 import 'fake_secure_storage_service.dart';
 import 'fake_session_manager.dart';
+import 'recording_analytics_service.dart';
 import 'unused_api_client.dart';
 
 /// Registers the same types as `InitialBinding`, with fakes by default and
@@ -46,6 +51,8 @@ class TestInitialBinding extends Bindings {
     ScreenProtectionService? screenProtection,
     BiometricService? biometrics,
     AppLockService? appLock,
+    DialogService? dialog,
+    AnalyticsService? analytics,
   }) : env = env ?? Env.forFlavor(Flavor.dev),
        session = session ?? FakeSessionManager(),
        navigation = navigation ?? const GetNavigationService(),
@@ -57,7 +64,9 @@ class TestInitialBinding extends Bindings {
        rasp = rasp ?? FakeRaspService(),
        screenProtection = screenProtection ?? FakeScreenProtectionService(),
        biometrics = biometrics ?? FakeBiometricService(),
-       appLock = appLock ?? FakeAppLockService();
+       appLock = appLock ?? FakeAppLockService(),
+       dialog = dialog ?? FakeDialogService(),
+       analytics = analytics ?? RecordingAnalyticsService();
 
   final Env env;
   final SessionService session;
@@ -71,6 +80,8 @@ class TestInitialBinding extends Bindings {
   final ScreenProtectionService screenProtection;
   final BiometricService biometrics;
   final AppLockService appLock;
+  final DialogService dialog;
+  final AnalyticsService analytics;
 
   /// [session] when it is a `SessionManager`, otherwise its own fake.
   late final SessionManager sessionManager = switch (session) {
@@ -95,9 +106,18 @@ class TestInitialBinding extends Bindings {
       ..put<AppLockService>(appLock)
       ..put<AppLockViewModel>(AppLockViewModel(lock: appLock))
       ..put<NavigationService>(navigation)
+      ..put<DialogService>(dialog)
+      ..put<AnalyticsService>(analytics)
       ..put<SessionExpiryListener>(
         SessionExpiryListener(session: sessionManager, navigation: navigation)
           ..start(),
       );
+    // The real data layer, over [api].
+    DataLayer.register(
+      api: api,
+      session: sessionManager,
+      featureFlags: featureFlags,
+      logger: logger,
+    );
   }
 }

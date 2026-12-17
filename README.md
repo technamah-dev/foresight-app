@@ -6,11 +6,13 @@ only phase being built, is practice mode: users trade with free practice points 
 value and cannot be bought, sold, transferred or cashed out. Real-money trading is a later phase,
 hidden behind a server feature flag and a compile-time guard, and it is never offered in India.
 
-Status: Sprint 1 (core and security). There are no product screens yet. Sprint 0 built the
-project structure, flavours, theme, routing stubs, translations and the local check script.
-Sprint 1 added the API client (interceptors, certificate pinning, token refresh), secure storage,
-the session, App Check, RASP, screen protection, the biometric app lock, the redacting logger and
-the mock API with its fixtures.
+Status: Sprint 2 (onboarding). Sprint 0 built the project structure, flavours, theme, routing
+stubs, translations and the local check script. Sprint 1 added the API client (interceptors,
+certificate pinning, token refresh), secure storage, the session, App Check, RASP, screen
+protection, the biometric app lock, the redacting logger and the mock API with its fixtures.
+Sprint 2 added the first screens: launch, welcome, sign-in with a one-time code, the region check,
+age and risk disclosures, and account deletion. Markets, trading and the rest of the app follow in
+Sprints 3 to 7.
 
 ## Requirements
 
@@ -89,13 +91,17 @@ Run the full `tool/check.sh` before opening or updating a pull request, and past
 into the PR's "How it was tested" section. `flutter analyze` uses `very_good_analysis` and fails
 on info-level lints too. For the vulnerability scan, install `osv-scanner` with Homebrew.
 
+Golden images sit next to their tests, in `goldens/` folders. They use Flutter's test font until
+the Inter files are added (`assets/fonts/README.md`). After an intended visual change, regenerate
+them with `flutter test --update-goldens <test file>` and look at the new images before committing.
+
 Dependabot (`.github/dependabot.yml`, free) opens weekly update pull requests for pub packages.
 Check each one locally with `tool/check.sh` before merging.
 
 ## Folder structure
 
 MVVM with GetX. The full target layout is in section 5 of the build spec; this is what exists
-after Sprint 1.
+after Sprint 2.
 
 ```
 lib/
@@ -103,25 +109,35 @@ lib/
   app/
     app.dart, bootstrap.dart      GetMaterialApp shell (privacy cover, app lock) and startup
     startup/                      Firebase, the app-wide services in start order, session expiry
-    bindings/                     InitialBinding (app-wide dependencies)
+    bindings/                     InitialBinding (app-wide dependencies) and the data layer
     routes/                       route names and the page table
     middlewares/                  route guards, and screen protection for sensitive pages
     theme/                        colours, typography, spacing, theme
     translations/                 every user-visible string (en_US only)
+    widgets/                      shared widgets: buttons, the practice disclaimer, loading and
+                                  error views, the one-time code field
   core/
     config/                       Flavor, Env, feature flags
     errors/                       AppFailure, AppException and the error mapper
     network/                      API client, Dio factory, interceptors, certificate pinning
     security/                     secure storage, App Check, RASP, screen protection, biometrics,
                                   app lock, privacy cover, log redaction
-    services/                     NavigationService, the session
-    utils/                        Result, ViewState, logger
+    services/                     navigation, dialogs, analytics, the session
+    utils/                        Result, ViewState, logger, validators, a time-limited cache
   data/
+    models/                       API models with strict JSON parsing
+    datasources/remote/           one class per API area (auth, account, eligibility, config)
     datasources/mock/             mock API interceptor, routes and fixture loader
+    repositories/                 repository interfaces; impl/ holds the implementations
+  domain/                         use cases that span repositories (the onboarding flow)
   modules/                        one folder per screen: binding, view model, view
     app_lock/                     the lock screen over the whole app
+    launch/                       loads the server state of a session, then routes
+    welcome/, sign_up/, otp/      sign-in with a one-time code
+    region_check/, age_risk/      eligibility, age and the risk disclosures
+    account_deletion/             deletes the account
 assets/mocks/                     JSON fixtures, bundled in the dev flavour only
-test/                             mirrors lib/
+test/                             mirrors lib/; flows/ walks whole journeys over the mock API
 tool/ios_flavors.rb               generates the iOS flavours
 docs/                             product context, build spec, sprint specs
 ```
@@ -191,6 +207,27 @@ Plain `flutter test` does not bundle flavoured assets, so tests never rely on `r
 they read fixtures from disk with `DiskAssetBundle`, or answer the `flutter/assets` channel from
 disk when the code under test uses `rootBundle`.
 
+## Onboarding
+
+- The app starts on `/launch`. Signed-out users go to Welcome. For a signed-in user, Launch asks
+  the server for eligibility and the account, applies them to the session, and opens Region
+  check, Age and risk, or Home. A verified sign-in code also lands on Launch, so a fresh sign-in
+  and a restart take the same path.
+- Sign in and sign up are one flow: a phone number or email address, then a 6-digit code. The
+  server says whether the user is new.
+- Region check shows the server's answer: blocked, practice only (with an opt-in to hear when
+  real money is available), or real money available. The app sends no device location.
+- Age and risk shows the legal texts that `GET /config` sends (the app bundles none), asks for a
+  date of birth and an "I understand" tick, then saves the date of birth and the consent version.
+- Account deletion needs the tick, a confirmation and biometrics or the device passcode, then
+  deletes the account and signs out.
+- In the dev flavour the mock API accepts any 6-digit code, and `GET /me` always reports the
+  disclosures as not accepted, so Age and risk comes back after every restart.
+- `test/flows/onboarding_flow_test.dart` walks the whole journey over the mock API: Launch to
+  Home, then account deletion back to Welcome.
+
+The backend contract these screens need is section 3 of `docs/sprints/SPRINT2_SPEC.md`.
+
 ## App lock and screen protection
 
 - A signed-in user who leaves the app for 5 minutes, or restarts it, must unlock it with
@@ -241,3 +278,4 @@ Because the `Runner` scheme no longer exists, any tool that assumes `-scheme Run
 - `docs/Foresight_Project_Context.md`: product, phases, compliance background.
 - `docs/Foresight_Flutter_Build_Prompt.md`: the build spec (architecture, security requirements,
   testing gates, sprint plan).
+- `docs/sprints/`: one spec per sprint, written before the sprint starts.

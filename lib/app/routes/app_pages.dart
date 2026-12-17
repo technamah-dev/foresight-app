@@ -3,9 +3,23 @@ import 'package:foresight/app/middlewares/onboarding_middleware.dart';
 import 'package:foresight/app/middlewares/pro_middleware.dart';
 import 'package:foresight/app/middlewares/screen_protection_middleware.dart';
 import 'package:foresight/app/routes/app_routes.dart';
+import 'package:foresight/modules/account_deletion/account_deletion_binding.dart';
+import 'package:foresight/modules/account_deletion/account_deletion_view.dart';
+import 'package:foresight/modules/age_risk/age_risk_binding.dart';
+import 'package:foresight/modules/age_risk/age_risk_view.dart';
+import 'package:foresight/modules/launch/launch_binding.dart';
+import 'package:foresight/modules/launch/launch_view.dart';
 import 'package:foresight/modules/not_found/not_found_binding.dart';
 import 'package:foresight/modules/not_found/not_found_view.dart';
+import 'package:foresight/modules/otp/otp_binding.dart';
+import 'package:foresight/modules/otp/otp_view.dart';
 import 'package:foresight/modules/placeholder/sprint_placeholder_view.dart';
+import 'package:foresight/modules/region_check/region_check_binding.dart';
+import 'package:foresight/modules/region_check/region_check_view.dart';
+import 'package:foresight/modules/sign_up/sign_up_binding.dart';
+import 'package:foresight/modules/sign_up/sign_up_view.dart';
+import 'package:foresight/modules/welcome/welcome_binding.dart';
+import 'package:foresight/modules/welcome/welcome_view.dart';
 import 'package:get/get.dart';
 
 /// The route table.
@@ -20,11 +34,38 @@ abstract final class AppPages {
   /// so every app (and every test) needs its own growable lists.
   static List<GetPage<dynamic>> buildPages() => <GetPage<dynamic>>[
     // No page is named '/': it would swallow every unknown route.
-    _page(Routes.welcome, 'welcome.title', 2),
-    _page(Routes.signUp, 'sign_up.title', 2),
-    _page(Routes.otp, 'otp.title', 2),
-    _page(Routes.regionCheck, 'region_check.title', 2, _signedIn()),
-    _page(Routes.ageRisk, 'age_risk.title', 2, _signedIn()),
+    GetPage<dynamic>(
+      name: Routes.launch,
+      page: () => const LaunchView(),
+      binding: LaunchBinding(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.welcome,
+      page: () => const WelcomeView(),
+      binding: WelcomeBinding(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.signUp,
+      page: () => const SignUpView(),
+      binding: SignUpBinding(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.otp,
+      page: () => const OtpView(),
+      binding: OtpBinding(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.regionCheck,
+      page: () => const RegionCheckView(),
+      binding: RegionCheckBinding(),
+      middlewares: _signedIn(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.ageRisk,
+      page: () => const AgeRiskView(),
+      binding: AgeRiskBinding(),
+      middlewares: _signedIn(),
+    ),
     _page(Routes.home, 'home.title', 3, _onboarded()),
     _page(Routes.markets, 'markets.title', 3, _onboarded()),
     _page(Routes.marketDetail, 'market_detail.title', 3, _onboarded()),
@@ -45,11 +86,11 @@ abstract final class AppPages {
     _page(Routes.referral, 'referral.title', 5, _onboarded()),
     _page(Routes.profile, 'profile.title', 5, _noScreenshots(_onboarded())),
     _page(Routes.limits, 'limits.title', 5, _onboarded()),
-    _page(
-      Routes.accountDeletion,
-      'account_deletion.title',
-      2,
-      _noScreenshots(_signedIn()),
+    GetPage<dynamic>(
+      name: Routes.accountDeletion,
+      page: () => const AccountDeletionView(),
+      binding: AccountDeletionBinding(),
+      middlewares: _noScreenshots(_signedIn()),
     ),
     notFound(),
     // TODO(sprint-6): Phase 2 routes, behind FeatureFlagMiddleware and

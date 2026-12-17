@@ -14,13 +14,15 @@ import 'package:get/get.dart';
 
 import '../helpers/fake_app_lock_service.dart';
 import '../helpers/fake_screen_protection_service.dart';
-import '../helpers/fake_session_service.dart';
+import '../helpers/fake_servers.dart';
+import '../helpers/fake_session_manager.dart';
+import '../helpers/recording_api_client.dart';
 import '../helpers/test_initial_binding.dart';
 
 void main() {
-  late FakeSessionService session;
+  late FakeSessionManager session;
 
-  setUp(() => session = FakeSessionService());
+  setUp(() => session = FakeSessionManager());
 
   tearDown(Get.reset);
 
@@ -33,6 +35,7 @@ void main() {
       ForesightApp(
         initialBinding: TestInitialBinding(
           session: session,
+          api: RecordingApiClient(onboardedServer),
           appLock: appLock,
           screenProtection: screenProtection,
         ),
@@ -51,25 +54,24 @@ void main() {
   BuildContext screenContext(WidgetTester tester) =>
       tester.element(find.byType(Scaffold));
 
-  testWidgets('signed out, it boots to the Welcome placeholder', (
-    tester,
-  ) async {
+  testWidgets('signed out, it boots through Launch to Welcome', (tester) async {
     await boot(tester);
 
     expect(Get.currentRoute, Routes.welcome);
-    expect(appBarTitle('Welcome'), findsOneWidget);
-    expect(find.text('This screen arrives in Sprint 2.'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
     expect(Get.key.currentState!.canPop(), isFalse);
   });
 
-  testWidgets('fully onboarded, it shows Home', (tester) async {
-    session
-      ..isAuthenticated = true
-      ..hasAcceptedCurrentDisclosures = true;
+  testWidgets('signed in, Launch loads the server state and shows Home', (
+    tester,
+  ) async {
+    session.isAuthenticated = true;
 
     await boot(tester);
 
+    expect(session.hasAcceptedCurrentDisclosures, isTrue);
     expect(Get.currentRoute, Routes.home);
+    expect(Get.key.currentState!.canPop(), isFalse);
     expect(appBarTitle('Home'), findsOneWidget);
     expect(find.text('This screen arrives in Sprint 3.'), findsOneWidget);
   });

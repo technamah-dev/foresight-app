@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated: 2026-12-12. **Status: Sprint 1 in review** (PR #2); the staging backend is deployed; Sprint 2 is next, stacked on Sprint 1.
+Last updated: 2026-12-12. **Status: Sprint 2 done and in review** (PR "Sprint 2: onboarding" from `sprint-2-onboarding`, base `sprint-1-core-security`), stacked on Sprint 1 (in review, PR #2). Next: Sprint 3 (markets), spec first. The staging backend is deployed.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -158,6 +158,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 | --- | --- | --- |
 | Sprint 0, scaffold | Done, merged | `main`, PR #1 |
 | Sprint 1, core and security | **In review**, [PR #2](https://github.com/technamah-dev/foresight-app/pull/2) | branch `sprint-1-core-security` |
+| Sprint 2, onboarding | **In review**: PR "Sprint 2: onboarding", base `sprint-1-core-security` (task list D) | branch `sprint-2-onboarding`, cut from `sprint-1-core-security` |
 | Firebase | Projects and Android apps created | Google account `technamah.dev@gmail.com` |
 | Backend (BFF) | **Deployed to Cloud Run staging**; market data works, the auth, account and practice endpoints are still 501 stubs | `technamah-dev/foresight-backend`, `main` |
 | iOS | Postponed by the owner | n/a |
@@ -285,6 +286,22 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B4.** Done 2026-12-12: the chain and its pins are in section 4.
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
+
+**Resume here (2026-12-12):** Sprint 2 is finished. If `gh pr list --head sprint-2-onboarding` shows no open PR, open it: title "Sprint 2: onboarding", `--base sprint-1-core-security`, body summarising task list D, the last line of `tool/check.sh`, and the open questions S2-1 to S2-4. Then start Sprint 3 (markets and realtime) on branch `sprint-3-markets`, cut from `sprint-2-onboarding`: write `docs/sprints/SPRINT3_SPEC.md` first (build prompt sprint plan, wireframes, mock fixtures in `assets/mocks/markets`), add task list E here, then build.
+
+Known: the Inter font files are not in the repo (see `assets/fonts/README.md`); downloading them needs the owner's go-ahead. The backend does not implement the Sprint 2 contract yet (spec §3): staging builds will fail onboarding until it does; dev uses the mock API.
+
+### D. Sprint 2, onboarding (branch `sprint-2-onboarding`; the spec is the contract)
+Work through these in order. Commit and push after each, with `tool/check.sh` passing. Update this list as you go. Owner's standing instruction (2026-12-12): keep going until the app is complete; before a usage limit hits (about 95%), write the state here, commit and push.
+- [x] **D0.** Spec: `docs/sprints/SPRINT2_SPEC.md` (committed 2026-12-12).
+- [x] **D1.** Core: `Validators`, `DialogService`, `AnalyticsService`, with tests (commit `b0e67b5`, 20 tests).
+- [x] **D2.** (commit `2010751`; `OnboardingFlow` too) Data: models, remote data sources, repositories with caches, the new fixture (`account/consents.json`) and the fixture changes, mock routes (`PATCH /me`, `POST /me/consents`, `DELETE /me`); update `fixtures_contract_test.dart`; tests.
+- [x] **D3.** (commit `6104e15`) `OnboardingFlow` and the launch module, which becomes the initial route; keep `redirect_walk_test.dart` passing; tests.
+- [x] **D4.** Shared widgets with widget tests and goldens (`test/app/widgets/goldens/`, test font until Inter is added) (commit `beabe29`).
+- [x] **D5.** Welcome, Sign up and OTP: modules (`6104e15`), view model and screen tests (`beabe29`).
+- [x] **D6.** Region check, Age and risk and Account deletion: modules (`6104e15`), tests (`beabe29`). Deletion also asks for biometrics or the passcode (build prompt §9). Server step-up (a fresh code) before deletion moves to Sprint 5 with contact-detail changes: it needs a backend contract.
+- [x] **D7.** Wiring, translations, the whole-flow test (`test/flows/onboarding_flow_test.dart`), the translation-key test, the README (Onboarding section, folder structure, goldens) and the spec notes (deletion biometrics; step-up moved to Sprint 5; Launch also follows a verified code; replace-all navigation is not awaited).
+- [x] **D8.** Full `tool/check.sh`: All checks passed (927 tests). Coverage: view models, the onboarding flow, data sources and models 100%, repositories 100%, all of `lib/` 99.3%. Security review of the Sprint 2 diff: no findings (no logging of bodies or personal data, parse errors name fields only, sensitive fields without suggestions or autocorrect, no deep links, deletion behind tick, dialog and biometrics, caches cleared on every session change). PR "Sprint 2: onboarding" opened with base `sprint-1-core-security`.
 
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.

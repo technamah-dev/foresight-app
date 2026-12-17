@@ -1,4 +1,6 @@
 abstract final class Routes {
+  /// The initial route: loads the server state of a restored session.
+  static const launch = '/launch';
   static const welcome = '/welcome';
   static const signUp = '/sign-up';
   static const otp = '/otp';

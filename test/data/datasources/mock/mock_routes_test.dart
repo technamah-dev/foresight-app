@@ -18,6 +18,9 @@ final List<(String, String)> _examples = <(String, String)>[
   ('POST', ApiEndpoints.logout),
   ('POST', ApiEndpoints.logoutAll),
   ('GET', ApiEndpoints.me),
+  ('PATCH', ApiEndpoints.me),
+  ('DELETE', ApiEndpoints.me),
+  ('POST', ApiEndpoints.consents),
   ('GET', ApiEndpoints.config),
   ('POST', ApiEndpoints.eligibilityCheck),
   ('GET', ApiEndpoints.markets),
@@ -87,8 +90,15 @@ void main() {
       for (final miss in misses) {
         expect(_matching(method, miss), isEmpty, reason: '$method $miss');
       }
-      final other = method == 'GET' ? 'POST' : 'GET';
-      expect(_matching(other, path), isEmpty, reason: '$other $path');
+      // Every method that has no example for this path must not match it.
+      final routed = <String>{
+        for (final (otherMethod, otherPath) in _examples)
+          if (otherPath == path) otherMethod,
+      };
+      for (final other in <String>['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+        if (routed.contains(other)) continue;
+        expect(_matching(other, path), isEmpty, reason: '$other $path');
+      }
     }
   });
 
@@ -104,12 +114,14 @@ void main() {
     expect(_matching('get', ApiEndpoints.me), hasLength(1));
   });
 
-  test('statuses: 204 without a body for logout, 201 for orders', () {
+  test('statuses: 204 without a body for logout and account deletion, '
+      '201 for orders', () {
     for (final (index, route) in MockRoutes.all.indexed) {
       final (method, path) = _examples[index];
-      final expected = switch (path) {
-        ApiEndpoints.logout || ApiEndpoints.logoutAll => 204,
-        ApiEndpoints.practiceOrders => 201,
+      final expected = switch ((method, path)) {
+        ('POST', ApiEndpoints.logout || ApiEndpoints.logoutAll) => 204,
+        ('DELETE', ApiEndpoints.me) => 204,
+        ('POST', ApiEndpoints.practiceOrders) => 201,
         _ => 200,
       };
       expect(route.status, expected, reason: '$method $path');
@@ -146,8 +158,9 @@ void main() {
   });
 
   test('the list is paged by cursor; candles echo the range', () {
-    final list = MockRoutes.all[9];
-    final candles = MockRoutes.all[12];
+    final list = MockRoutes.all[_matching('GET', ApiEndpoints.markets).single];
+    final candles =
+        MockRoutes.all[_matching('GET', ApiEndpoints.candles(_ticker)).single];
 
     expect(list.pages, <String, String>{'page_2': 'markets/list_page_2.json'});
     expect(candles.substituteQuery, <String>{'range'});

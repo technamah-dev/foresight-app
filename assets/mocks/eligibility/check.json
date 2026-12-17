@@ -4,5 +4,6 @@
   "region": "IN",
   "reasons": [
     "real_money_not_available_in_region"
-  ]
+  ],
+  "minimumAge": 18
 }

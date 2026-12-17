@@ -1,0 +1,20 @@
+import 'package:foresight/core/network/api_endpoints.dart';
+
+import 'recording_api_client.dart';
+
+/// Answers for a [RecordingApiClient]: an onboarded user (practice allowed,
+/// disclosures accepted). Any other call fails the test.
+Object? onboardedServer(ApiCall call) => switch ((call.method, call.path)) {
+  ('POST', ApiEndpoints.eligibilityCheck) => <String, Object?>{
+    'practiceAllowed': true,
+    'realMoneyAllowed': false,
+  },
+  ('GET', ApiEndpoints.me) => <String, Object?>{
+    'isPro': false,
+    'disclosures': <String, Object?>{
+      'currentVersion': 'v1',
+      'acceptedVersion': 'v1',
+    },
+  },
+  _ => throw StateError('unexpected call: ${call.method} ${call.path}'),
+};

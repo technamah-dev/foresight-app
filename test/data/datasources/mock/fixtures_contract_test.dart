@@ -208,13 +208,38 @@ void main() {
     });
   });
 
+  test('accepting the disclosures answers the current version', () {
+    final me = _read('account/me.json')['disclosures']! as Map<String, Object?>;
+
+    expect(_read('account/consents.json'), <String, Object?>{
+      'disclosures': <String, Object?>{
+        'currentVersion': me['currentVersion'],
+        'acceptedVersion': me['currentVersion'],
+        'acceptedAt': '2026-12-12T09:00:00Z',
+      },
+    });
+  });
+
   test('config keeps real money off and has no Pro products', () {
     expect(_read('config/config.json'), <String, Object?>{
       'featureFlags': <String, Object?>{'realMoneyTrading': false},
       'minAppVersion': '0.1.0',
       'attributionText': '[TODO: market data attribution copy]',
       'proProductIds': <Object?>[],
+      'disclosures': <String, Object?>{
+        'version': '[TODO: legal version]',
+        'howContractsWork': '[TODO: legal copy: how contracts work]',
+        'riskDisclosure': '[TODO: legal copy: risk disclosure]',
+      },
     });
+  });
+
+  test('the config disclosures are the version the account must accept', () {
+    final config =
+        _read('config/config.json')['disclosures']! as Map<String, Object?>;
+    final me = _read('account/me.json')['disclosures']! as Map<String, Object?>;
+
+    expect(config['version'], me['currentVersion']);
   });
 
   test('eligibility allows practice only', () {
@@ -223,6 +248,7 @@ void main() {
       'realMoneyAllowed': false,
       'region': 'IN',
       'reasons': <Object?>['real_money_not_available_in_region'],
+      'minimumAge': 18,
     });
   });
 
@@ -504,7 +530,7 @@ void main() {
     final fixtures = _allFixtures();
 
     test('there are nineteen', () {
-      expect(fixtures, hasLength(19));
+      expect(fixtures, hasLength(20));
     });
 
     test('keys are camelCase', () {

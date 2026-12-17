@@ -6,6 +6,7 @@ import 'package:foresight/app/middlewares/eligibility_middleware.dart';
 import 'package:foresight/app/middlewares/feature_flag_middleware.dart';
 import 'package:foresight/app/routes/app_pages.dart';
 import 'package:foresight/app/routes/app_routes.dart';
+import 'package:foresight/app/theme/app_theme.dart';
 import 'package:foresight/app/translations/app_translations.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/core/config/flavor.dart';
@@ -59,6 +60,7 @@ void main() {
   }) async {
     await tester.pumpWidget(
       GetMaterialApp(
+        theme: AppTheme.light,
         translations: AppTranslations(),
         locale: AppTranslations.locale,
         fallbackLocale: AppTranslations.fallbackLocale,
@@ -106,13 +108,12 @@ void main() {
   Finder title(String text) =>
       find.descendant(of: find.byType(AppBar), matching: find.text(text));
 
-  group('the initial route (Routes.home)', () {
+  group('Home as the first route (a deep link)', () {
     testWidgets('signed out lands on Welcome', (tester) async {
       await boot(tester);
 
-      expect(title('Welcome'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
       expect(title('Home'), findsNothing);
-      expect(find.text('This screen arrives in Sprint 2.'), findsOneWidget);
       expect(Get.currentRoute, Routes.welcome);
       expect(Get.key.currentState!.canPop(), isFalse);
     });
@@ -189,7 +190,7 @@ void main() {
 
       await boot(tester, initialRoute: brief);
 
-      expect(title('Welcome'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
       expect(Get.currentRoute, Routes.welcome);
     });
   });
@@ -257,7 +258,7 @@ void main() {
       await tester.tap(find.text('Go to home'));
       await tester.pumpAndSettle();
 
-      expect(title('Welcome'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
       expect(Get.currentRoute, Routes.welcome);
     });
 
@@ -322,6 +323,9 @@ void main() {
     for (final state in allSessionStates()) {
       useSession(session, state);
       for (final route in expectedGuards.keys) {
+        // Launch has no guard; its view model moves on by design (tested in
+        // the launch tests).
+        if (route == Routes.launch) continue;
         unawaited(Get.offAllNamed<Object?>(_concrete(route)));
         await tester.pumpAndSettle();
 
