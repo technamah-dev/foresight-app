@@ -62,7 +62,9 @@ void main() {
     await tester.enterText(find.byType(TextField), '123456');
     await tester.pump();
     await tester.ensureVisible(find.text('Delete my account'));
-    await tester.pump();
+    // The label fades from the disabled colour to white once the button is
+    // enabled; check contrast after the fade, not halfway through it.
+    await tester.pump(kThemeChangeDuration);
     await expectAccessibleScreen(tester);
     await tester.tap(find.text('Delete my account'));
     await tester.pump();

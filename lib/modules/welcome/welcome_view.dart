@@ -40,15 +40,22 @@ class WelcomeView extends GetView<WelcomeViewModel> {
                         children: [
                           const _Orbit(),
                           const SizedBox(height: AppSpacing.s20),
+                          // One line, shrunk to fit: at large text sizes the
+                          // name would otherwise break mid-word.
                           Semantics(
                             header: true,
-                            child: Text(
-                              'app.name'.tr,
-                              style: theme.textTheme.displayMedium?.copyWith(
-                                color: colors.onPrimary,
-                                letterSpacing: -1.5,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'app.name'.tr,
+                                style: theme.textTheme.displayMedium?.copyWith(
+                                  color: colors.onPrimary,
+                                  letterSpacing: -1.5,
+                                ),
+                                maxLines: 1,
+                                softWrap: false,
+                                textAlign: TextAlign.center,
                               ),
-                              textAlign: TextAlign.center,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.s12),
@@ -73,7 +80,10 @@ class WelcomeView extends GetView<WelcomeViewModel> {
                     const SizedBox(height: AppSpacing.s8),
                     OutlinedButton(
                       onPressed: controller.signIn,
-                      child: Text('welcome.have_account'.tr),
+                      child: Text(
+                        'welcome.have_account'.tr,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ],
                 ),
