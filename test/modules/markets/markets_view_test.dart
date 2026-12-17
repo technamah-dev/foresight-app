@@ -86,6 +86,16 @@ void main() {
   Finder chip(String label) =>
       find.widgetWithText(ChoiceChip, label, skipOffstage: false);
 
+  testWidgets('search offers no keyboard suggestions (Sprint 20)', (
+    tester,
+  ) async {
+    await open(tester);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.autocorrect, isFalse);
+    expect(field.enableSuggestions, isFalse);
+    expect(field.enableIMEPersonalizedLearning, isFalse);
+  });
+
   for (final scale in <double>[1, 2]) {
     testWidgets('the list, search and chips at ${scale}x text', (tester) async {
       await open(tester, textScale: scale);

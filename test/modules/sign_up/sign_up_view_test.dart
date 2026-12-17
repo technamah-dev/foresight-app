@@ -63,6 +63,37 @@ void main() {
     verifyNever(() => auth.requestOtp(any()));
   });
 
+  testWidgets('at 100% text the phone fields share a row, with icons', (
+    tester,
+  ) async {
+    await pumpScreen(tester, const SignUpView());
+    final code = find.byKey(const ValueKey<String>('country_code'));
+    final number = find.byKey(const ValueKey<String>('phone_number'));
+
+    expect(tester.getTopLeft(code).dy, tester.getTopLeft(number).dy);
+    expect(tester.getTopLeft(code).dx, lessThan(tester.getTopLeft(number).dx));
+    expect(find.byIcon(Icons.phone_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.mail_outline), findsOneWidget);
+  });
+
+  testWidgets('at 200% text the phone fields stack and the toggle has no '
+      'icons, so no label is cut off', (tester) async {
+    await pumpScreen(tester, const SignUpView(), textScale: 2);
+    final code = find.byKey(const ValueKey<String>('country_code'));
+    final number = find.byKey(const ValueKey<String>('phone_number'));
+
+    expect(
+      tester.getBottomLeft(code).dy,
+      lessThan(tester.getTopLeft(number).dy),
+    );
+    expect(tester.getTopLeft(code).dx, tester.getTopLeft(number).dx);
+    expect(tester.getSize(code).width, tester.getSize(number).width);
+    expect(find.byIcon(Icons.phone_outlined), findsNothing);
+    expect(find.byIcon(Icons.mail_outline), findsNothing);
+    expect(find.text('Phone'), findsOneWidget);
+    expect(find.text('Email'), findsOneWidget);
+  });
+
   testWidgets('the privacy policy is reachable before sign-in at 200% text', (
     tester,
   ) async {

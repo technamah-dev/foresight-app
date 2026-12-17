@@ -160,6 +160,47 @@ void main() {
         ),
       );
     });
+    test('replaces the code, and refuses one that did not change', () async {
+      var code = 'NEWCODE7';
+      api.respond = (_) => <String, Object?>{'code': code, 'joinedCount': 2};
+
+      expect(_ok(await repository.replaceCode('SAMPLE7')).code, 'NEWCODE7');
+      expect(api.calls.single.method, 'PUT');
+      expect(api.calls.single.path, ApiEndpoints.replaceInvite);
+      expect(api.calls.single.body, <String, Object?>{
+        'currentCode': 'SAMPLE7',
+      });
+
+      code = 'SAMPLE7';
+      expect(
+        _failure(await repository.replaceCode('SAMPLE7')),
+        isA<UnknownFailure>(),
+      );
+      expect(
+        _failure(await repository.replaceCode('no')),
+        isA<ValidationFailure>(),
+      );
+      expect(api.calls, hasLength(2));
+    });
+
+    test('saves sharing only when the server confirms it', () async {
+      var confirmed = true;
+      api.respond = (_) => <String, Object?>{
+        'sharing': confirmed,
+        'entries': <Object?>[],
+      };
+
+      expect(_ok(await repository.setSharing(sharing: true)).sharing, isTrue);
+      expect(api.calls.single.method, 'PUT');
+      expect(api.calls.single.path, ApiEndpoints.friendSharing);
+      expect(api.calls.single.body, <String, Object?>{'sharing': true});
+
+      confirmed = false;
+      expect(
+        _failure(await repository.setSharing(sharing: true)),
+        isA<UnknownFailure>(),
+      );
+    });
   });
 
   group('LimitsRepositoryImpl', () {

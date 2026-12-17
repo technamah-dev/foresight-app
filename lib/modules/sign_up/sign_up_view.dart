@@ -15,10 +15,16 @@ class SignUpView extends GetView<SignUpViewModel> {
 
   static const double _countryCodeWidth = 96;
 
+  /// From this text scale the channel icons are dropped and the phone fields
+  /// stack, so that labels are not cut off.
+  static const double _largeTextScale = 1.3;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final largeText =
+        MediaQuery.textScalerOf(context).scale(1) >= _largeTextScale;
     return Scaffold(
       appBar: AppBar(title: Text('sign_up.title'.tr)),
       body: SafeArea(
@@ -52,12 +58,14 @@ class SignUpView extends GetView<SignUpViewModel> {
                       ButtonSegment<OtpChannel>(
                         value: OtpChannel.phone,
                         label: Text('sign_up.phone'.tr),
-                        icon: const Icon(Icons.phone_outlined),
+                        icon: largeText
+                            ? null
+                            : const Icon(Icons.phone_outlined),
                       ),
                       ButtonSegment<OtpChannel>(
                         value: OtpChannel.email,
                         label: Text('sign_up.email'.tr),
-                        icon: const Icon(Icons.mail_outline),
+                        icon: largeText ? null : const Icon(Icons.mail_outline),
                       ),
                     ],
                     selected: <OtpChannel>{channel},
@@ -71,6 +79,7 @@ class SignUpView extends GetView<SignUpViewModel> {
                       controller: controller,
                       errorText: errorKey?.tr,
                       countryCodeWidth: _countryCodeWidth,
+                      stacked: largeText,
                     )
                   else
                     TextFormField(
@@ -133,59 +142,70 @@ class _PhoneFields extends StatelessWidget {
     required this.controller,
     required this.errorText,
     required this.countryCodeWidth,
+    required this.stacked,
   });
 
   final SignUpViewModel controller;
   final String? errorText;
   final double countryCodeWidth;
 
+  /// The country code above the number, full width, for large text.
+  final bool stacked;
+
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      SizedBox(
-        width: countryCodeWidth,
-        child: TextFormField(
-          key: const ValueKey<String>('country_code'),
-          initialValue: controller.countryCode,
-          keyboardType: TextInputType.phone,
-          autofillHints: const <String>[
-            AutofillHints.telephoneNumberCountryCode,
-          ],
-          autocorrect: false,
-          enableSuggestions: false,
-          enableIMEPersonalizedLearning: false,
-          inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.allow(RegExp(r'[+\d]')),
-            LengthLimitingTextInputFormatter(4),
-          ],
-          decoration: InputDecoration(labelText: 'sign_up.country_code'.tr),
-          onChanged: controller.countryCodeChanged,
-        ),
+  Widget build(BuildContext context) {
+    final countryCode = TextFormField(
+      key: const ValueKey<String>('country_code'),
+      initialValue: controller.countryCode,
+      keyboardType: TextInputType.phone,
+      autofillHints: const <String>[AutofillHints.telephoneNumberCountryCode],
+      autocorrect: false,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
+      inputFormatters: <TextInputFormatter>[
+        FilteringTextInputFormatter.allow(RegExp(r'[+\d]')),
+        LengthLimitingTextInputFormatter(4),
+      ],
+      decoration: InputDecoration(labelText: 'sign_up.country_code'.tr),
+      onChanged: controller.countryCodeChanged,
+    );
+    final number = TextFormField(
+      key: const ValueKey<String>('phone_number'),
+      initialValue: controller.phoneNumber,
+      keyboardType: TextInputType.phone,
+      textInputAction: TextInputAction.done,
+      autofillHints: const <String>[AutofillHints.telephoneNumberNational],
+      autocorrect: false,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
+      inputFormatters: <TextInputFormatter>[
+        FilteringTextInputFormatter.allow(RegExp(r'[\d ()-]')),
+        LengthLimitingTextInputFormatter(20),
+      ],
+      decoration: InputDecoration(
+        labelText: 'sign_up.phone_number'.tr,
+        errorText: errorText,
       ),
-      const SizedBox(width: AppSpacing.s8),
-      Expanded(
-        child: TextFormField(
-          key: const ValueKey<String>('phone_number'),
-          initialValue: controller.phoneNumber,
-          keyboardType: TextInputType.phone,
-          textInputAction: TextInputAction.done,
-          autofillHints: const <String>[AutofillHints.telephoneNumberNational],
-          autocorrect: false,
-          enableSuggestions: false,
-          enableIMEPersonalizedLearning: false,
-          inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.allow(RegExp(r'[\d ()-]')),
-            LengthLimitingTextInputFormatter(20),
-          ],
-          decoration: InputDecoration(
-            labelText: 'sign_up.phone_number'.tr,
-            errorText: errorText,
-          ),
-          onChanged: controller.phoneNumberChanged,
-          onFieldSubmitted: (_) => unawaited(controller.sendCode()),
-        ),
-      ),
-    ],
-  );
+      onChanged: controller.phoneNumberChanged,
+      onFieldSubmitted: (_) => unawaited(controller.sendCode()),
+    );
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          countryCode,
+          const SizedBox(height: AppSpacing.s16),
+          number,
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SizedBox(width: countryCodeWidth, child: countryCode),
+        const SizedBox(width: AppSpacing.s8),
+        Expanded(child: number),
+      ],
+    );
+  }
 }

@@ -1,15 +1,67 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-17. **Sprint 19 pauses live prices and refresh timers while another page covers a screen.** The [Flutter branch](https://github.com/technamah-dev/foresight-app/tree/sprint-19-pause-hidden) targets `sprint-18-offline-banner`. See the [app review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-19-pause-hidden), [review queue](#4-current-state) and [Sprint 19 plan](docs/sprints/SPRINT19_SPEC.md).
-
-**Next checkpoint.** Review the stacked branches in order. Sprints 17 to 19 change only the app. The backend remains on Sprint 16. No production deployment, merge, new package or external service was needed.
+Last updated 2026-12-17. **All planned work is done, and new sprints are paused for the owner's review.** Start with the [final handover](#final-handover-2026-12-17) below.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
 > 2. Do the setup in section 3.
-> 3. Take the **first unchecked task** in section 5 and finish it completely.
+> 3. Take the **first unchecked task** in section 5 and finish it completely. **While the review pause in the final handover holds, there is none: work only on the owner's review comments.**
 >
 > Follow the rules in section 2 for everything you do. When a task is done, tick it here, update "Last updated", commit and push.
+
+---
+
+## Final handover (2026-12-17)
+
+### Where it stands
+
+- **The Phase 1 app is built, in practice mode with points.** It covers onboarding, markets with live prices, practice trading, portfolio and results, alerts and push, the AI brief, Pro, invite friends, limits, profile and account deletion. The Phase 2 real-money screens are shells behind a flag and do nothing until Kalshi's TSV details arrive.
+- **Every task in section 5 is ticked.** Sprints 0 to 20 are built. Sprint 0 is merged ([#1](https://github.com/technamah-dev/foresight-app/pull/1)). Sprints 1 to 20 are open or draft PRs [#2](https://github.com/technamah-dev/foresight-app/pull/2) to [#21](https://github.com/technamah-dev/foresight-app/pull/21), each stacked on the one before. The [review queue](#4-current-state) lists them all.
+- **Backend.** `technamah-dev/foresight-backend` `main` is deployed to Cloud Run staging and serves Kalshi demo market data. Its auth, account and practice endpoints are still 501 stubs there. Sprints 8 to 16 built those features on the backend too, as stacked draft PRs [#1](https://github.com/technamah-dev/foresight-backend/pull/1) to [#9](https://github.com/technamah-dev/foresight-backend/pull/9). They were tested locally against the app and never deployed. Sprints 17 to 20 changed only the app.
+- **Checks.** The last full `tool/check.sh` on `sprint-20-quality-gates` ended with `All checks passed.`: 2,163 tests, view models at 99.4% and repositories at 100% line coverage, the Android dev debug build, the iOS simulator build, the privacy manifest and the OSV scan. The only warning is the known `freerasp` Kotlin migration warning.
+- **Nothing costs money yet** beyond the staging Cloud Run project, which has a ₹100 monthly budget alert and at most 2 instances. Firebase is on the free Spark plan. There are no GitHub Actions.
+
+### Phone test (Samsung Galaxy S10e, Android 12, 2026-12-17)
+
+The dev build (mock data) was driven over USB with `adb` through every Phase 1 journey: sign-up and onboarding, Home with live ticks, Market detail, the trade sheet, order, position, Portfolio, Markets, the watchlist, market alerts, the notifications inbox, Pro with the mock store, the AI brief, custom alerts, invite friends, session reminders (the 15-minute reminder fired), the app lock's system prompt, the app switcher and account deletion. No Flutter errors were logged. The trade sheet and Profile block screenshots, and the app switcher shows a blank card for them.
+
+- **Mock data limits, not app bugs.** Every market shares one price history and one order book, so the chart and trade price disagree with the headline chance. Orders return one canned fill, the balance and portfolio never change, and the alerts list and session reminder always read back the same. Trading logic needs the Sprint 8 to 16 backend.
+- **Fixed after the test: 200% text.** The Welcome title broke mid-word ("Foresig / ht"); it now shrinks to fit on one line. Wrapped button labels touched their borders; buttons now have 8 px vertical padding, and the Welcome sign-in label is centred. On Sign up, from 130% text the channel toggle drops its icons and the phone fields stack, so "Code" and "Phone number" show in full. Widget tests didn't catch these, because a mid-word break or crowded label is not an overflow; new tests cover each fix.
+- **Not tested:** passing the fingerprint or PIN prompts (they need the owner), real push notifications, and the staging or prod builds.
+
+### Review pause
+
+The owner paused new sprints on 2026-12-17. Start no new sprint until the owner says to continue. Until then, work only on review comments. If an earlier branch changes, rebase every later branch onto it, run the full `tool/check.sh` on each and push.
+
+### How to review and merge
+
+1. Review the app PRs in order, from #2 to #21. For Sprints 8 to 16, review the matching backend PR alongside the app PR, since each pair was tested together (see the review queue).
+2. Merge in order. After each merge, retarget the next PR's base to `main` (GitHub does this on its own if the merged branch is deleted).
+3. Prefer merge commits to squash merges for this stack. A squash gives `main` new commits, so every later branch still carries the old ones and shows conflicts or duplicate changes. If you squash, rebase the next branch with `git rebase --onto main <merged-branch> <next-branch>` before merging it.
+4. Run `tool/check.sh` on `main` after the last merge.
+
+### What is not done, and why
+
+| Item | Waiting on | Where |
+| --- | --- | --- |
+| Legal texts, terms and privacy URLs, minimum ages, store listing copy | Owner and counsel | Section 7, questions 13 and 18 |
+| Pro prices and store products, RevenueCat project | Owner (costs money) | Questions 17 and 22 |
+| Real sign-in (SMS codes cost money), practice ledger storage, alert delivery | Owner decisions on paid or new GCP services | Questions 16, 19 to 21 |
+| Live Kalshi socket, production data, Phase 2 real money | Kalshi keys and TSV integration details | Question 10 |
+| Saving Kalshi market data on the device between launches | Owner, licence check | Question 23 |
+| Release signing, final app name and bundle IDs, prod API host | Owner | Questions 9 and 12 |
+| Certificate pinning for Cloud Run | Owner, proposal in question 11 | Question 11 |
+| freeRASP watcher email and signing key hashes | Owner | Question 4 |
+| Verified App Links | A real domain to host the verification file | Build prompt §9 |
+| Analytics consent | A provider choice and consent text | Question 13 |
+| Running on a physical Android phone, cold start under 2 s | A phone; Flutter's profile mode doesn't run on emulators | Build prompt §8 |
+| iOS | Postponed by the owner; needs TechNamah's Apple team ID | Question 1 |
+| Production deployment of the backend sprints | Owner approval after review | Questions 19 to 22 |
+| Dark theme | Owner approval of derived dark colours; the context doc has none | Section 6, light theme only |
+
+### Resuming
+
+When the owner says to continue, re-read sections 6 and 7 for new decisions and answers first. The answered questions decide the next sprint, since almost all remaining work depends on them. The only app-only idea left is the dark theme, which needs the owner's approval of colours first.
 
 ---
 
@@ -138,7 +190,7 @@ Checks:
 
 ```bash
 tool/check.sh           # app: everything
-tool/check.sh --quick   # app: format, analyze and tests only
+tool/check.sh --quick   # app: format, analyze, tests and the coverage floor
 ```
 
 The backend also has its own `tool/check.sh`. Both scripts run the OSV vulnerability scan when `osv-scanner` is installed (`brew install osv-scanner`, free; installed on the owner's Mac on 2026-12-12).
@@ -158,7 +210,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 
 ### Review queue
 
-Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 19 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
+Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 20 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
 
 | Sprint and plan | Review status | App PR | Backend PR |
 | --- | --- | --- | --- |
@@ -181,7 +233,14 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 19 added on 2
 | [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [#17](https://github.com/technamah-dev/foresight-app/pull/17) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) |
 | [17 · Watchlist search and sorting](docs/sprints/SPRINT17_SPEC.md) | Draft | [#18](https://github.com/technamah-dev/foresight-app/pull/18) | — |
 | [18 · Offline banner and kept data](docs/sprints/SPRINT18_SPEC.md) | Draft | [#19](https://github.com/technamah-dev/foresight-app/pull/19) | — |
-| [19 · Pause updates on covered screens](docs/sprints/SPRINT19_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-19-pause-hidden) | — |
+| [19 · Pause updates on covered screens](docs/sprints/SPRINT19_SPEC.md) | Draft | [#20](https://github.com/technamah-dev/foresight-app/pull/20) | — |
+| [20 · Quality gates](docs/sprints/SPRINT20_SPEC.md) | Draft | [#21](https://github.com/technamah-dev/foresight-app/pull/21) | — |
+
+### Sprint 20 handover
+
+- `tool/check.sh`, quick and full, now fails if view models or repositories fall below 80% line coverage, as a group or file by file. So does the pre-push hook. The script is `tool/coverage_floor.dart`; it reads `coverage/lcov.info` and names each file below the floor.
+- Before this sprint the referral repository was at 76.5%; its code replacement and sharing calls are now tested. Markets search no longer offers keyboard suggestions, like the other search fields.
+- To repeat the focused checks, run `flutter test --no-pub test/tool test/data/repositories test/modules/markets`, then `dart run tool/coverage_floor.dart` after a full `flutter test --coverage`. See list V for results.
 
 ### Sprint 19 handover
 
@@ -309,7 +368,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 
 ---
 
-## 5. Task list (do the first unchecked one, in order)
+## 5. Task list (do the first unchecked one, in order; paused for review since 2026-12-17, see section 6)
 
 ### A. Finish Sprint 1 (branch `sprint-1-core-security`)
 - [x] **A1. Phase 0 from `docs/sprints/SPRINT1_SPEC.md`:** done 2026-12-11. Packages locked at the spec's versions, plugin 4.4.4 applied, keys and `NSFaceIDUsageDescription` added, the ten contract files verified against the spec, and the WIP files' 43 lint infos fixed (private named initializing formals; public parameter names unchanged).
@@ -576,6 +635,14 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **U3.** Home and Market detail pause live prices. Portfolio, Position and the Trade sheet pause their timers. A screen covered before its first load starts paused.
 - [x] **U4.** 2,150 tests passed, including the timer, live prices, the listener with pages, dialogs, sheets and back navigation, each screen's pause and resume, and the markets journey, which checks that the socket unsubscribes under the Trade sheet. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.`
 
+### V. Sprint 20 tasks (quality gates)
+
+- [x] **V0.** [Scope and checks](docs/sprints/SPRINT20_SPEC.md). Build prompt §11 sets at least 80% for view models and repositories. The floor applies to files ending `_view_model.dart` and files under `lib/data/repositories/`.
+- [x] **V1.** `tool/coverage_floor.dart` fails when a group or a file in it is below 80%, or when the report has no files for a group. `tool/check.sh` runs it after the tests in both modes and now also checks the formatting of `tool/`.
+- [x] **V2.** Tested the referral repository's code replacement and sharing calls, including a code that didn't change and sharing the server didn't confirm.
+- [x] **V3.** Markets search turns off autocorrect, suggestions and personalised learning.
+- [x] **V4.** 2,160 tests passed, including seven for the floor script with sample reports. The floor step reported view models at 99.4% and repositories at 100%. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.`
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -597,6 +664,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 17, watchlist search and sorting.** App only (list S).
 - [x] **Sprint 18, offline banner and kept data.** App only (list T).
 - [x] **Sprint 19, pause updates on covered screens.** App only (list U).
+- [x] **Sprint 20, quality gates.** App only (list V).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.
@@ -620,6 +688,7 @@ For each sprint:
 - **Stacked sprints (2026-12-12):** start the next sprint without waiting for the previous PR to merge (see section 5 C).
 - **Backend deploy (2026-12-12):** approved and done; see section 4.
 - **osv-scanner (2026-12-12):** installed with Homebrew, so both check scripts run the vulnerability scan.
+- **Review pause (2026-12-17):** after Sprint 20, start no new sprint until the owner has reviewed the stack and says to continue. Work only on review comments meanwhile.
 
 ## 7. Open questions for the owner (ask; don't guess)
 1. TechNamah's Apple team ID (when iOS resumes).
@@ -663,3 +732,4 @@ For each sprint:
 - FlutterFire 17 deprecates the FCM token (`getToken`, `onTokenRefresh`) for installation IDs (`register()`, `onRegistered`). The app keeps the token, which the backend's Admin SDK sends to; moving needs the backend's sender first (TODO(backend) in `firebase_push_service.dart`, S5-1).
 - RevenueCat names a Play subscription `<product id>:<base plan id>`, so `/config`'s `proProductIds` must list it that way, or the paywall shows nothing.
 - The account's Claude usage limit was hit when about seven agents ran in parallel at high effort. Keep parallel work to four to six agents.
+- **Build caches can lose files mid-session** (seen 2026-12-17). Thousands of `uri_does_not_exist` errors, or missing files under the pub cache, are fixed by `flutter pub get --enforce-lockfile`. A Gradle `NoSuchFileException` under `~/.gradle/caches/.../transforms` was fixed by moving `~/.gradle/caches`, `android/.gradle` and the Flutter SDK's `packages/flutter_tools/gradle/{.gradle,build}` aside, then running `./gradlew assembleDevDebug` in `android/` to rebuild them.

@@ -65,8 +65,11 @@ abstract final class AppTheme {
     // 52 high, intrinsic width. Full-width calls to action wrap the button in
     // `SizedBox(width: double.infinity)`.
     const buttonMinimumSize = Size(64, AppSizes.buttonHeight);
+    // The vertical padding only shows when a label wraps at large text
+    // sizes; a one-line label stays within the 52 px minimum.
     const buttonPadding = EdgeInsets.symmetric(
       horizontal: AppSpacing.screenHorizontal,
+      vertical: AppSpacing.s8,
     );
     const inputRadius = BorderRadius.all(Radius.circular(AppRadius.input));
 

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/routes/app_routes.dart';
@@ -69,4 +70,21 @@ void main() {
       ]);
     });
   }
+
+  testWidgets('the name stays on one line at 200% text, shrunk to fit', (
+    tester,
+  ) async {
+    await pumpScreen(tester, const WelcomeView(), textScale: 2);
+    final name = find.text('Foresight');
+    final fitted = find.ancestor(of: name, matching: find.byType(FittedBox));
+
+    expect(tester.widget<Text>(name).maxLines, 1);
+    expect(tester.widget<Text>(name).softWrap, isFalse);
+    expect(tester.widget<FittedBox>(fitted).fit, BoxFit.scaleDown);
+    expect(tester.getSize(fitted).width, lessThanOrEqualTo(phoneSize.width));
+    expect(
+      tester.widget<Text>(find.text('I already have an account')).textAlign,
+      TextAlign.center,
+    );
+  });
 }

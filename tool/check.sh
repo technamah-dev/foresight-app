@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Local quality gate. Runs on this Mac instead of paid GitHub Actions.
 #
-#   tool/check.sh           everything: format, analyze, tests, iOS flavour
-#                           check, Android + iOS dev builds, dependency report
-#   tool/check.sh --quick   format, analyze and tests only (used by pre-push)
+#   tool/check.sh           everything: format, analyze, tests, coverage
+#                           floor, iOS flavour check, Android + iOS dev
+#                           builds, dependency report
+#   tool/check.sh --quick   format, analyze, tests and coverage floor only
+#                           (used by pre-push)
 #
 # Exits non-zero on the first failing step.
 set -euo pipefail
@@ -24,13 +26,16 @@ step "flutter pub get --enforce-lockfile"
 flutter pub get --enforce-lockfile
 
 step "dart format (check only)"
-dart format --output=none --set-exit-if-changed lib test
+dart format --output=none --set-exit-if-changed lib test tool
 
 step "flutter analyze"
 flutter analyze
 
 step "flutter test"
 flutter test --coverage
+
+step "Coverage floor (view models and repositories)"
+dart run tool/coverage_floor.dart coverage/lcov.info
 
 if [[ "$quick" == true ]]; then
   printf '\nQuick checks passed.\n'
