@@ -27,6 +27,7 @@ The dev build (mock data) was driven over USB with `adb` through every Phase 1 j
 
 - **Mock data limits, not app bugs.** Every market shared one price history and one order book, so the chart and trade price disagreed with the headline chance. Orders returned one canned fill, the balance and portfolio never changed, and the alerts list and session reminder always read back the same. Sprint 21 fixed all of these in the mock layer, so practice trading can now be tried on the dev build.
 - **Fixed after the test: 200% text.** The Welcome title broke mid-word ("Foresig / ht"); it now shrinks to fit on one line. Wrapped button labels touched their borders; buttons now have 8 px vertical padding, and the Welcome sign-in label is centred. On Sign up, from 130% text the channel toggle drops its icons and the phone fields stack, so "Code" and "Phone number" show in full. Widget tests didn't catch these, because a mid-word break or crowded label is not an overflow; new tests cover each fix.
+- **Cold start (build prompt §8, target under 2 s), measured 2026-12-17:** a dev-flavour profile build (arm64) on the S10e, launched from force-stopped with `am start -W`. Seven cold starts took 970 to 1,058 ms (median 1,004 ms). The very first launch after installing took 1,912 ms. `MainActivity` is a `FlutterFragmentActivity` that renders to a surface, so Android waits for Flutter's first frame before it draws: these times are to the first Flutter frame. Not measured: release builds, or the time until Home can be used (signed in, the app lock appears first).
 - **Not tested:** passing the fingerprint or PIN prompts (they need the owner), real push notifications, and the staging or prod builds.
 
 ### Review pause
@@ -54,7 +55,6 @@ The owner paused new sprints on 2026-12-17, then the same day asked for Sprint 2
 | freeRASP watcher email and signing key hashes | Owner | Question 4 |
 | Verified App Links | A real domain to host the verification file | Build prompt §9 |
 | Analytics consent | A provider choice and consent text | Question 13 |
-| Running on a physical Android phone, cold start under 2 s | A phone; Flutter's profile mode doesn't run on emulators | Build prompt §8 |
 | iOS | Postponed by the owner; needs TechNamah's Apple team ID | Question 1 |
 | Production deployment of the backend sprints | Owner approval after review | Questions 19 to 22 |
 
