@@ -18,7 +18,10 @@ final class ConfigRepositoryImpl implements ConfigRepository {
     DateTime Function()? now,
     this._logger = const SilentLogger(),
   }) : _cache = TtlCache<AppConfig>(ttl: cacheTtl, now: now) {
-    _subscription = sessionEvents.listen((_) => _cache.clear());
+    _subscription = sessionEvents.listen((_) {
+      _cache.clear();
+      _featureFlags.remote = const FeatureFlags();
+    });
   }
 
   static const cacheTtl = Duration(minutes: 10);
@@ -35,7 +38,10 @@ final class ConfigRepositoryImpl implements ConfigRepository {
         if (refresh) _cache.clear();
         final config = await _cache.getOrLoad(_remote.load);
         // The build guard still applies: see FeatureFlagService.isEnabled.
-        _featureFlags.remote = config.featureFlags;
+        if (config.requiresUpdate()) _featureFlags.updateRequired.value = true;
+        if (identical(_cache.value, config)) {
+          _featureFlags.remote = config.featureFlags;
+        }
         return config;
       }, logger: _logger);
 

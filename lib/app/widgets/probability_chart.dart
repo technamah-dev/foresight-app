@@ -89,13 +89,15 @@ class ProbabilityChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Expanded(
-              child: CustomPaint(
-                painter: ProbabilityChartPainter(
-                  points: points,
-                  low: bounds.low,
-                  high: bounds.high,
-                  line: SemanticColors.of(context).yes,
-                  grid: theme.colorScheme.outlineVariant,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: ProbabilityChartPainter(
+                    points: points,
+                    low: bounds.low,
+                    high: bounds.high,
+                    line: SemanticColors.of(context).yes,
+                    grid: theme.colorScheme.outlineVariant,
+                  ),
                 ),
               ),
             ),
@@ -135,7 +137,7 @@ class ProbabilityChartPainter extends CustomPainter {
 
   static const double strokeWidth = 2;
   static const double dotRadius = 3.5;
-  static const double fillOpacity = 0.08;
+  static const double fillOpacity = 0.24;
 
   /// Keeps the line, the dot and the grid inside the canvas.
   static const double inset = dotRadius;
@@ -183,7 +185,18 @@ class ProbabilityChartPainter extends CustomPainter {
       ..lineTo(offsets.first.dx, size.height - inset)
       ..close();
     canvas
-      ..drawPath(fill, Paint()..color = line.withValues(alpha: fillOpacity))
+      ..drawPath(
+        fill,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              line.withValues(alpha: fillOpacity),
+              line.withValues(alpha: .01),
+            ],
+          ).createShader(Offset.zero & size),
+      )
       ..drawPath(
         path,
         Paint()

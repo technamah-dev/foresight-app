@@ -114,10 +114,7 @@ void main() {
     expect(find.text('Custom alerts'), findsOneWidget);
     expect(find.text('Yes at or above'), findsOneWidget);
     expect(find.text('Yes price'), findsOneWidget);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectAccessibleScreen(tester);
     handle.dispose();
   });
 

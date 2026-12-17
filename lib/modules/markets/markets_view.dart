@@ -137,7 +137,9 @@ class _SearchFieldState extends State<_SearchField> {
       ],
       decoration: InputDecoration(
         hintText: 'markets.search'.tr,
-        prefixIcon: const Icon(Icons.search),
+        hintStyle: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: _text.text.isEmpty
             ? null
             : IconButton(

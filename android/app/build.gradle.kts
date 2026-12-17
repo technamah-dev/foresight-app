@@ -33,8 +33,14 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // R8 code and resource shrinking (build prompt section 9). The
+            // Flutter Gradle plugin turns both on for release; set here so
+            // nothing turns them off unnoticed.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            // TODO(owner): the Play upload key (Sprint 7 spec S7-2). Debug
+            // keys until then, so `flutter run --release` works; Play App
+            // Signing holds the app signing key.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

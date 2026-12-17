@@ -6,7 +6,7 @@ only phase being built, is practice mode: users trade with free practice points 
 value and cannot be bought, sold, transferred or cashed out. Real-money trading is a later phase,
 hidden behind a server feature flag and a compile-time guard, and it is never offered in India.
 
-Status: Sprint 6 (Phase 2 shells). Sprint 0 built the project structure, flavours, theme, routing
+Status: Sprint 7 (hardening and store prep). Sprint 0 built the project structure, flavours, theme, routing
 stubs, translations and the local check script. Sprint 1 added the API client (interceptors,
 certificate pinning, token refresh), secure storage, the session, App Check, RASP, screen
 protection, the biometric app lock, the redacting logger and the mock API with its fixtures.
@@ -17,7 +17,12 @@ sheet, the order result, positions (sell early, buy more), the resolved payout, 
 its forecast score, and the activity list. Sprint 5 added the profile and settings, limits with
 session reminders, invite friends with the friends leaderboard, the AI brief, alerts with push,
 and the Pro paywall. Sprint 6 added the Phase 2 shells: hidden real-money screens that end at a
-Kalshi TSV stub (see "Phase 2 shells"). Hardening and store prep follow in Sprint 7.
+Kalshi TSV stub (see "Phase 2 shells"). See the [Sprint 7 security review](docs/security/MASVS_REVIEW.md)
+for the changes to the app and the remaining release requirements. The
+[accessibility review](docs/accessibility/ACCESSIBILITY_REVIEW.md) covers automated checks,
+contrast changes and the remaining device checks.
+
+See the [mobile design gallery](docs/design/README.md) for 16 screens rendered with sample data.
 
 ## Requirements
 
@@ -65,6 +70,11 @@ it stays out of the repository:
 flutter build apk --flavor staging -t lib/main_staging.dart \
   --dart-define=REVENUECAT_ANDROID_KEY=<the staging app's key from RevenueCat>
 ```
+
+Release app bundles come from `tool/build_release.sh [staging|prod]`: the Dart code is obfuscated,
+its debug symbols go to `build/symbols/<flavour>` (not in git; keep them to read crash stack
+traces), and R8 shrinks the Android code and resources. Until the owner's Play upload key arrives,
+release builds are signed with the debug key.
 
 There is deliberately no `lib/main.dart` and no `default-flavor` in `pubspec.yaml`. A command
 without `-t` or without `--flavor` fails instead of building the wrong configuration. If the two
@@ -184,9 +194,10 @@ Android, the app still starts, without App Check or push.
 
 ## App Check
 
-App Check proves to our backend that a request comes from this app on a genuine device. The app
-attaches a token to every request in staging and prod; dev uses mock data and sends none.
-Enforcement happens on our backend, which does not exist yet.
+Staging and prod request an App Check token for HTTP calls and WebSocket upgrades. Release
+builds refuse to send either without a token. Debug and profile builds allow a missing token
+for development. Dev uses fixtures. The staging backend monitors App Check. Production needs
+server verification and enforcement before launch.
 
 - Debug builds use the debug provider. On first run the Firebase SDK prints a debug secret to
   logcat. Add it in Firebase Console, App Check, Apps, Manage debug tokens, for the dev and
@@ -200,12 +211,13 @@ Runtime protection uses freeRASP: it detects root, emulators, debuggers, hooking
 unofficial installers. It does not start until the watcher e-mail and the signing-certificate
 hashes are set in `Env` (open question Q1); until then it reports `notConfigured`. Once running,
 it sends threat telemetry to Talsec, which belongs in the privacy policy and the Data safety form.
-Detected threats are only logged for now: the warning screen arrives in Sprint 2, and there is no
-backend endpoint to report them to yet.
+When the configured service reports a compromised device, the app warns once, blocks the Pro
+store and blocks Phase 2 actions. Practice remains available. The reporter logs signal names
+only until the backend supplies a reporting endpoint.
 
 ## Certificate pinning
 
-Staging and prod pin the public key of their API host. A pin is the base64 SHA-256 of the
+The HTTP and WebSocket clients share an optional pinner. A pin is the base64 SHA-256 of the
 server certificate's `SubjectPublicKeyInfo` (the HPKP `pin-sha256` format):
 
 ```sh
@@ -222,8 +234,8 @@ flavour; until then staging and prod are unpinned. Dev uses mock data, so it is 
 
 The staging backend runs on Cloud Run, which serves a Google-managed certificate. Google replaces
 its key on its own schedule, and the pinner only checks the leaf, so a leaf pin would cut the app
-off at the next rotation. Staging and prod therefore stay unpinned until pinning moves to the
-Google Trust Services certificate authorities (planned for Sprint 7). `project_status.md` lists
+off at the next rotation. Staging and prod remain unpinned pending the owner's S7-3 decision
+about trust anchors or a separately managed domain. `project_status.md` lists
 the current chain and its pins.
 
 ## Mock data
@@ -239,7 +251,10 @@ disk when the code under test uses `rootBundle`.
 
 ## Onboarding
 
-- The app starts on `/launch`. Signed-out users go to Welcome. For a signed-in user, Launch asks
+- On `/launch`, the app reads public `/config` before routing. If `minAppVersion` (major.minor.patch)
+  exceeds Flutter's build name, an update screen blocks all routes. A later config load can
+  also require an update. A failed fetch preserves offline behaviour.
+- Signed-out users go to Welcome. For a signed-in user, Launch asks
   the server for eligibility and the account, applies them to the session, and opens Region
   check, Age and risk, or Home. A verified sign-in code also lands on Launch, so a fresh sign-in
   and a restart take the same path.
@@ -249,14 +264,29 @@ disk when the code under test uses `rootBundle`.
   real money is available), or real money available. The app sends no device location.
 - Age and risk shows the legal texts that `GET /config` sends (the app bundles none), asks for a
   date of birth and an "I understand" tick, then saves the date of birth and the consent version.
-- Account deletion needs the tick, a confirmation and biometrics or the device passcode, then
-  deletes the account and signs out.
+- Account deletion requires the checkbox, confirmation and a device check where available.
+  A fresh server code still needs the S5-7 contract. Successful deletion signs the user out.
 - In the dev flavour the mock API accepts any 6-digit code, and `GET /me` always reports the
   disclosures as not accepted, so Age and risk comes back after every restart.
 - `test/flows/onboarding_flow_test.dart` walks the whole journey over the mock API: Launch to
   Home, then account deletion back to Welcome.
 
 The backend contract these screens need is section 3 of `docs/sprints/SPRINT2_SPEC.md`.
+
+## Privacy and store disclosures
+
+The [store listing drafts](docs/store/LISTING.md) cover Google Play and the App Store, including the screenshot plan and pending approvals.
+
+Sign-up and Profile both offer **Privacy policy**. Set `PRIVACY_POLICY_URL` to the public HTTPS
+URL approved by the owner and counsel. `tool/build_release.sh` forwards this environment variable.
+For a direct Flutter build or run, pass `--dart-define=PRIVACY_POLICY_URL="$PRIVACY_POLICY_URL"`.
+Rebuild after changing it. The app sends only this URL to the OS. An unset or invalid value
+shows an unavailable message. The placeholder is for development only.
+
+The [Play Data safety draft](docs/store/DATA_SAFETY.md) lists the outstanding provider checks,
+policy URL and web deletion route. The full local check compares the
+[Runner privacy manifest](ios/Runner/PrivacyInfo.xcprivacy) with the copy in the iOS simulator app.
+Review the combined SDK report from a release archive before submission.
 
 ## Markets
 
@@ -324,7 +354,8 @@ engine exists (open question S4-1).
   terms from `/config`, and reads `/me` again after a purchase: the server decides Pro.
 - Push comes through Firebase Cloud Messaging in staging and prod: the app sends its token to
   the BFF after sign-in and opens the market of an alert the user taps. The dev flavour has no
-  push, since its mock API sends none.
+  push, since its mock API sends none. Sign-out, expiry and deletion trigger best-effort FCM
+  token deletion. The backend also needs to remove device associations (S5-1).
 - Pro is sold through RevenueCat over Google Play Billing, in an Android build given RevenueCat's
   key (see "Flavours"); without it, staging and prod say "Pro isn't available yet." The dev
   flavour has a mock store: buying is free, turns Pro on in the mock `/me`, and its prices read

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:foresight/core/errors/app_exception.dart';
 import 'package:foresight/core/network/api_client.dart';
 import 'package:foresight/core/network/interceptors/app_check_interceptor.dart';
 import 'package:foresight/core/security/app_check_service.dart';
@@ -40,6 +41,19 @@ void main() {
         ..interceptors.add(AppCheckInterceptor(appCheck));
 
   setUp(() => adapter = FakeHttpAdapter());
+
+  test('release policy refuses missing attestation before sending', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.test.invalid/v1'))
+      ..httpClientAdapter = adapter
+      ..interceptors.add(
+        AppCheckInterceptor(FakeAppCheckService(), requireToken: true),
+      );
+    await expectLater(
+      DioApiClient(dio).get('/me'),
+      throwsA(isA<IntegrityException>()),
+    );
+    expect(adapter.requests, isEmpty);
+  });
 
   test('sets X-Firebase-AppCheck when a token exists', () async {
     final appCheck = FakeAppCheckService(

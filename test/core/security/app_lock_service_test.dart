@@ -179,6 +179,16 @@ void main() {
       expect(service.isLocked.value, isTrue);
     });
 
+    test(
+      'a failed availability check keeps the restored session locked',
+      () async {
+        biometrics.available = null;
+        final service = build();
+        await service.init();
+        expect(service.isLocked.value, isTrue);
+      },
+    );
+
     test('never locks when disabled, signed out or unavailable', () async {
       Future<bool> lockedWith({
         bool enabled = true,
@@ -511,6 +521,15 @@ void main() {
       expect(service.isLocked.value, isTrue);
     });
 
+    test('a new user does not inherit a disabled lock', () async {
+      final service = await unlocked();
+      await service.setEnabled(enabled: false);
+      session.emit(SessionEvent.signedOut);
+      await pumpEventQueue();
+      expect(service.isEnabled, isTrue);
+      expect(service.timeout, const Duration(minutes: 5));
+    });
+
     test('a sign-out forgets the background time', () async {
       final service = await unlocked();
 
@@ -582,6 +601,14 @@ void main() {
   });
 
   group('lifecycle listener', () {
+    testWidgets('system Back is handled only while locked', (tester) async {
+      final service = build(listenToLifecycle: true);
+      await service.init();
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await service.unlock();
+      expect(await service.didPopRoute(), isFalse);
+    });
+
     testWidgets('follows the real app lifecycle', (tester) async {
       final service = build(listenToLifecycle: true);
       session.isAuthenticated = false;

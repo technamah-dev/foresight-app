@@ -129,7 +129,13 @@ class TestInitialBinding extends Bindings {
       ..put<ScreenProtectionService>(screenProtection)
       ..put<BiometricService>(biometrics)
       ..put<AppLockService>(appLock)
-      ..put<AppLockViewModel>(AppLockViewModel(lock: appLock))
+      ..put<AppLockViewModel>(
+        AppLockViewModel(
+          lock: appLock,
+          rasp: rasp,
+          updateRequired: featureFlags.updateRequired,
+        ),
+      )
       ..put<NavigationService>(navigation)
       ..put<DialogService>(dialog)
       ..put<AnalyticsService>(analytics)

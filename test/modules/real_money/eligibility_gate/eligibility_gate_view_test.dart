@@ -73,6 +73,7 @@ void main() {
   testWidgets('eligible: the steps, Limits, support and the disclaimer, all '
       'placeholders', (tester) async {
     await open(tester);
+    await expectAccessibleScreen(tester);
 
     expect(find.text('Real money'), findsOneWidget);
     expect(find.textContaining('[TODO: Kalshi TSV details'), findsOneWidget);
@@ -184,6 +185,9 @@ void main() {
 
   testWidgets('fits at 200% text', (tester) async {
     await open(tester, textScale: 2);
+    await tester.scrollUntilVisible(find.text('Real-money limits'), 200);
+    await tester.pumpAndSettle();
+    await expectAccessibleScreen(tester);
 
     expect(tester.takeException(), isNull);
   });

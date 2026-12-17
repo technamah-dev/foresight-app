@@ -75,6 +75,7 @@ void main() {
 
     expect(find.text('We sent a 6-digit code to •••• 3210.'), findsOneWidget);
     expect(find.text('You can resend the code in 30 s'), findsOneWidget);
+    await expectAccessibleScreen(tester);
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('You can resend the code in 29 s'), findsOneWidget);
     expect(find.text('Resend code'), findsNothing);
@@ -99,6 +100,7 @@ void main() {
       ..state.value = const ViewIdle<void>();
     await tester.pump();
     expect(find.textContaining('That code is wrong'), findsOneWidget);
+    await expectAccessibleScreen(tester);
 
     viewModel.state.value = const ViewLoading<void>();
     await tester.pump();

@@ -73,6 +73,17 @@ void main() {
     expect(dialog.messages, <String>['account_deletion.done']);
   });
 
+  test('a closed screen cannot finish a pending deletion', () async {
+    viewModel.understood.value = true;
+    final first = viewModel.delete();
+    final second = viewModel.delete();
+    viewModel.onDelete();
+    await second;
+    await first;
+    expect(dialog.confirms, hasLength(1));
+    verifyNever(() => account.deleteAccount());
+  });
+
   test('a declined confirmation does nothing', () async {
     viewModel.understood.value = true;
     dialog.confirmAnswer = false;

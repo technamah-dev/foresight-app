@@ -52,7 +52,11 @@ const Map<String, String> enUs = {
   'alerts.type.price_below': 'Yes at @price or less',
   'alerts.type.price_move': 'Big price moves',
   'alerts.type.result': 'Result',
+  'app.device_warning':
+      'We detected a security risk on this device. You can still practise, '
+      'but Pro purchases and real-money actions are blocked.',
   'app.name': 'Foresight',
+  'app.update_required': 'Please update Foresight to continue.',
   'app_lock.failed': "We couldn't confirm it's you. Try again.",
   'app_lock.icon_label': 'App locked',
   'app_lock.locked_out':
@@ -120,6 +124,7 @@ const Map<String, String> enUs = {
   'failure.validation': 'Please check the details and try again.',
   'home.empty': 'No markets are open right now. Check back soon.',
   'home.featured': 'Featured',
+  'home.practice': 'Practice',
   'home.pro_action': 'See Pro',
   'home.pro_body':
       'Read an AI brief on any market, with the sources behind it.',
@@ -271,6 +276,9 @@ const Map<String, String> enUs = {
   'practice.disclaimer':
       "Practice mode. Points are free and have no cash value. They can't be "
       'bought, sold, transferred or cashed out.',
+  'privacy.open_failed': "Couldn't open the privacy policy. Try again later.",
+  'privacy.policy': 'Privacy policy',
+  'privacy.unavailable': 'The privacy policy is not available in this build.',
   'pro.adds': 'With Pro',
   'pro.ai_briefs': 'AI briefs: why the odds moved, key dates and sources',
   'pro.confirming': 'Your purchase is being confirmed.',

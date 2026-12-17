@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/core/errors/app_failure.dart';
+import 'package:foresight/core/services/privacy_policy_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/otp_challenge.dart';
@@ -10,6 +11,7 @@ import 'package:foresight/modules/sign_up/sign_up_view_model.dart';
 import 'package:get/get.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/recording_analytics_service.dart';
 import '../../helpers/screen_harness.dart';
@@ -18,16 +20,19 @@ class _Auth extends Mock implements AuthRepository;
 
 void main() {
   late _Auth auth;
+  late FakeDialogService dialog;
   late SignUpViewModel viewModel;
 
   setUpAll(() => registerFallbackValue(const OtpDestination.phone('+10')));
 
   setUp(() {
     auth = _Auth();
+    dialog = FakeDialogService();
     viewModel = Get.put<SignUpViewModel>(
       SignUpViewModel(
         auth: auth,
         navigation: FakeNavigationService(),
+        privacyPolicy: PrivacyPolicyService(dialog: dialog, url: ''),
         analytics: RecordingAnalyticsService(),
       ),
     );
@@ -44,6 +49,7 @@ void main() {
   testWidgets('phone: country code and number; a bad number is an inline '
       'error', (tester) async {
     await pumpScreen(tester, const SignUpView());
+    await expectAccessibleScreen(tester);
 
     expect(find.text('Sign in or create an account'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, '+91'), findsOneWidget);
@@ -54,6 +60,19 @@ void main() {
     await send(tester);
 
     expect(find.text('Enter a valid phone number.'), findsOneWidget);
+    verifyNever(() => auth.requestOtp(any()));
+  });
+
+  testWidgets('the privacy policy is reachable before sign-in at 200% text', (
+    tester,
+  ) async {
+    await pumpScreen(tester, const SignUpView(), textScale: 2);
+    final policy = find.text('Privacy policy');
+    await tester.ensureVisible(policy);
+    await tester.pumpAndSettle();
+    await expectAccessibleScreen(tester);
+    await tester.tap(policy);
+    expect(dialog.messages, ['privacy.unavailable']);
     verifyNever(() => auth.requestOtp(any()));
   });
 
@@ -99,6 +118,8 @@ void main() {
 
     expect(find.byKey(const ValueKey<String>('phone_number')), findsNothing);
     expect(find.text('Enter a valid email address.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectAccessibleScreen(tester);
   });
 
   testWidgets('a failure shows below the form; sending shows progress, at '

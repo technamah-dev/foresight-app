@@ -68,6 +68,7 @@ void main() {
         factory.createApiDio(FakeSessionManager()),
       ]) {
         final options = dio.options;
+        expect(options.followRedirects, isFalse);
         expect(options.baseUrl, staging.apiBaseUrl.toString());
         expect(options.connectTimeout, const Duration(seconds: 10));
         expect(options.receiveTimeout, const Duration(seconds: 20));
@@ -77,10 +78,26 @@ void main() {
       }
     });
 
+    test('neither client sends requests outside the BFF origin', () async {
+      final adapter = FakeHttpAdapter();
+      final factory = _factory(staging, adapter: adapter);
+      for (final dio in [
+        factory.createAuthDio(),
+        factory.createApiDio(FakeSessionManager()),
+      ]) {
+        await expectLater(
+          dio.get<Object?>('https://other.invalid/me'),
+          throwsA(isA<DioException>()),
+        );
+      }
+      expect(adapter.requests, isEmpty);
+    });
+
     test('the api Dio chain is request id, App Check, auth, retry', () {
       final dio = _factory(staging).createApiDio(FakeSessionManager());
 
       expect(_ours(dio), <Type>[
+        InterceptorsWrapper,
         RequestIdInterceptor,
         AppCheckInterceptor,
         AuthInterceptor,
@@ -92,6 +109,7 @@ void main() {
       final dio = _factory(staging).createAuthDio();
 
       expect(_ours(dio), <Type>[
+        InterceptorsWrapper,
         RequestIdInterceptor,
         AppCheckInterceptor,
         RetryInterceptor,
@@ -102,11 +120,13 @@ void main() {
       final factory = _factory(dev);
 
       expect(_ours(factory.createApiDio(FakeSessionManager())), <Type>[
+        InterceptorsWrapper,
         RequestIdInterceptor,
         AuthInterceptor,
         RetryInterceptor,
       ]);
       expect(_ours(factory.createAuthDio()), <Type>[
+        InterceptorsWrapper,
         RequestIdInterceptor,
         RetryInterceptor,
       ]);

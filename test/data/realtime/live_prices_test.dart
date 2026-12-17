@@ -7,9 +7,12 @@ import 'package:foresight/data/models/price.dart';
 import 'package:foresight/data/realtime/live_prices.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 
+import '../../helpers/app_lifecycle.dart';
 import '../../helpers/fake_realtime_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeRealtimeService realtime;
   late List<MarketTick> ticks;
   late int polls;
@@ -27,6 +30,29 @@ void main() {
     ticks = <MarketTick>[];
     polls = 0;
     onPoll = () async => polls++;
+  });
+
+  testWidgets('a background disconnect cannot start fallback polling', (
+    tester,
+  ) async {
+    realtime = FakeRealtimeService(status: RealtimeStatus.live);
+    final live = make()..watch(['A']);
+    background(tester);
+    realtime.setStatus(RealtimeStatus.offline);
+    expect(live.isPolling, isFalse);
+    await tester.pump(const Duration(minutes: 1));
+    expect(polls, 0);
+    foreground(tester);
+    expect(live.isPolling, isTrue);
+    await tester.pump(LivePrices.defaultPollInterval);
+    expect(polls, 1);
+    background(tester);
+    expect(live.isPolling, isFalse);
+    realtime.setStatus(RealtimeStatus.live);
+    foreground(tester);
+    await tester.pump(const Duration(minutes: 1));
+    expect(polls, 1);
+    live.dispose();
   });
 
   test('polls every 15 seconds by default', () {

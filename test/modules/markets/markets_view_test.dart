@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/widgets/app_navigation_bar.dart';
@@ -88,6 +89,7 @@ void main() {
   for (final scale in <double>[1, 2]) {
     testWidgets('the list, search and chips at ${scale}x text', (tester) async {
       await open(tester, textScale: scale);
+      await expectAccessibleScreen(tester);
 
       expect(find.text('Sample market A'), findsOneWidget);
       expect(find.text('Search markets'), findsOneWidget);
@@ -218,6 +220,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
     await tester.pump();
     expect(markets.listCalls.last.query.search, 'sample');
+    await expectAccessibleScreen(tester);
 
     await tap(tester, find.byTooltip('Clear search'));
     await tester.pump();
@@ -274,6 +277,17 @@ void main() {
     await tester.pump(MarketsViewModel.searchDebounce);
   });
 
+  testWidgets('Escape closes Sort without changing the order', (tester) async {
+    await open(tester, marketSort: true);
+    await tap(tester, find.byTooltip('Sort'));
+    await tester.pumpAndSettle();
+    expect(find.text('Most traded'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Most traded'), findsNothing);
+    expect(markets.listCalls.every((call) => call.query.sort == null), isTrue);
+  });
+
   testWidgets('with the server flag on, the sort menu orders the list', (
     tester,
   ) async {
@@ -282,8 +296,11 @@ void main() {
     await tap(tester, find.byTooltip('Sort'));
     await tester.pumpAndSettle();
     expect(find.text('Default order'), findsOneWidget);
+    await expectAccessibleScreen(tester);
     expect(find.text('Closing soon'), findsOneWidget);
-    await tester.tap(find.text('Most traded'));
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<int>, 'Most traded'),
+    );
     await tester.pumpAndSettle();
     expect(markets.listCalls.last.query.sort, MarketSort.volume);
 
@@ -293,7 +310,9 @@ void main() {
       find.widgetWithText(CheckedPopupMenuItem<int>, 'Most traded'),
     );
     expect(checked.checked, isTrue);
-    await tester.tap(find.text('Default order'));
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<int>, 'Default order'),
+    );
     await tester.pumpAndSettle();
     expect(markets.listCalls.last.query.sort, isNull);
   });

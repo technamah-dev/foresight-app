@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:foresight/core/config/env.dart';
+import 'package:foresight/core/errors/app_exception.dart';
 import 'package:foresight/core/network/certificate_pinning.dart';
 import 'package:foresight/core/network/interceptors/app_check_interceptor.dart';
 import 'package:foresight/core/network/interceptors/auth_interceptor.dart';
@@ -88,6 +89,8 @@ final class DioFactory {
     final dio = Dio(
       BaseOptions(
         baseUrl: _env.apiBaseUrl.toString(),
+        // Never forward credentials or App Check headers via a redirect.
+        followRedirects: false,
         connectTimeout: connectTimeout,
         receiveTimeout: receiveTimeout,
         sendTimeout: sendTimeout,
@@ -97,6 +100,25 @@ final class DioFactory {
       ),
     )..httpClientAdapter = _adapter ?? _pinner.createAdapter();
     dio.interceptors.addAll(<Interceptor>[
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final uri = options.uri;
+          if (uri.scheme != 'https' ||
+              uri.origin != _env.apiBaseUrl.origin ||
+              uri.userInfo.isNotEmpty) {
+            handler.reject(
+              DioException(
+                requestOptions: options,
+                error: const CertificatePinningException(),
+              ),
+            );
+            return;
+          }
+          // Capture the session before any asynchronous App Check lookup.
+          if (tokens != null) AuthInterceptor.bindSession(options, tokens);
+          handler.next(options);
+        },
+      ),
       RequestIdInterceptor(uuid: _uuid),
       // No backend verifies it in mock mode, and it would add a Firebase
       // round trip to every mock call.

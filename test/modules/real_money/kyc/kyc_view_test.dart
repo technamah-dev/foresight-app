@@ -36,6 +36,7 @@ void main() {
   testWidgets('placeholders for what Kalshi needs and the disclaimer, and '
       'Start verification', (tester) async {
     await open(tester);
+    await expectAccessibleScreen(tester);
 
     expect(find.text('Verify identity'), findsOneWidget);
     expect(find.textContaining('[TODO: what Kalshi needs'), findsOneWidget);
@@ -79,6 +80,9 @@ void main() {
 
   testWidgets('fits at 200% text', (tester) async {
     await open(tester, textScale: 2);
+    await tester.scrollUntilVisible(find.text('Start verification'), 200);
+    await tester.pumpAndSettle();
+    await expectAccessibleScreen(tester);
 
     expect(tester.takeException(), isNull);
   });

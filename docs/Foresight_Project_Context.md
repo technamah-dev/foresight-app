@@ -1,6 +1,6 @@
 # Foresight: Prediction Market App — Project Context
 
-**Last updated:** 10 December 2026
+**Last updated:** 15 December 2026 (approved contrast changes in section 6). Kalshi correspondence and agreements are current to 13 December. Other sections are current to 10 December.
 **Owner:** Ansh Ramani, TechNamah LLP (Surat, India) · ansh@technamah.com · +91 9925130479
 **Stage:** research done, partner talks started, play-money build is next
 
@@ -23,13 +23,16 @@ Real-money prediction markets are **banned in India** and **licensed by the CFTC
 
 ---
 
-## 2. Status (10 December 2026)
+## 2. Status (10 December 2026; the Kalshi rows updated 13 December)
 
 | Item | Status |
 | --- | --- |
 | Email to Kalshi (institutional@kalshi.com) | Sent 9 Dec 2026, ~23:35 IST, from ansh@technamah.com |
 | Kalshi reply (Yessica, Brokers & Institutions) | Received 10 Dec. Data licence is free, TSV route is open. See section 8 |
-| Our reply to Kalshi | **Sent** 10 Dec 2026 by the team directly (based on the draft in section 9.3). Waiting for Kalshi's answer |
+| Our reply to Kalshi | **Sent** 10 Dec 2026 by the team directly (based on the draft in section 9.3) |
+| Kalshi's answers (Yessica) | Received 10 Dec. US entity preferred; each user has their own Kalshi account and passes Kalshi's identity checks; our fee is ours to collect; restricted jurisdictions follow Kalshi's member agreement. See section 8 |
+| Our reply to Kalshi's answers | Drafted 13 Dec (section 9.5), **not sent** |
+| Kalshi member agreement and Kal AI terms | Copies in `docs/partners/kalshi/` (received 13 Dec); key terms in section 8 |
 | Email to Alpaca (sales@alpaca.markets) | Sent 9 Dec 2026, ~23:36 IST, from ansh@technamah.com |
 | Alpaca reply (Brendan) | Received 10 Dec. Asks for timezone, first jurisdiction and timeline |
 | Our reply to Alpaca | Two drafts (section 9.2), **not sent**, waiting on the jurisdiction decision |
@@ -198,20 +201,20 @@ Design canvas: https://claude.ai/artifact/JPtCMcLHmTGGuCeFpdDaFB
 13. Payout.
 14. Withdraw, or trade again.
 
-### Design tokens (from the wireframes)
+### Design tokens (December UI refresh)
 
 | Token | Value |
 | --- | --- |
-| Ink (text, primary buttons) | `#0F172A` |
-| Yes (accent) | `#1D4ED8` on `#E0E9FF` |
-| No | `#C2410C` on `#FFEBDD` |
+| Ink (text and selected tabs) | `#0F172A` |
+| Yes and primary action | `#1D4ED8` on `#E0E9FF` |
+| No | `#C1400C` on `#FFEBDD` |
 | Pro | `#5B21B6` on `#F1ECFF` / `#F6F2FF` |
-| Muted text | `#64748B` / `#475569` |
-| Borders | `#E2E8F0` / `#CBD5E1` |
-| Surfaces | `#FFFFFF`, `#F8FAFC`, `#F1F5F9` |
+| Muted text | `#55647C` / `#475569` |
+| Borders | `#E2E8F0` / `#7987A2` |
+| Surfaces | `#FFFFFF`, `#F4F6FC`, `#E9EEFA` |
 | Warning / blocked | `#9A3412` on `#FFF1E8` |
 | Font | Inter (400–800) |
-| Radius | Cards 14, buttons 12, pills 999 |
+| Radius | Cards 14, featured panels 22, buttons 12, pills 999 |
 | Button height | 52–54; touch targets 44 minimum |
 | Phone frame | 390 × 844 |
 
@@ -266,7 +269,7 @@ Design canvas: https://claude.ai/artifact/JPtCMcLHmTGGuCeFpdDaFB
 
 ---
 
-## 8. Kalshi's reply and the TSV agreement
+## 8. Kalshi's replies and agreements
 
 ### Reply from Yessica, Brokers & Institutions at Kalshi (10 December 2026)
 
@@ -279,6 +282,21 @@ Design canvas: https://claude.ai/artifact/JPtCMcLHmTGGuCeFpdDaFB
 > Kalshi does not provide transaction-based compensation or rev share for TSVs, but TSVs are permitted to charge users an additional user-facing fee. Integration is currently free.
 >
 > Our API docs are at https://docs.kalshi.com/.
+
+### Yessica's answers to our reply (10 December 2026)
+
+Kalshi's answers to the three questions in our reply (section 9.3):
+
+> 1. US entity is preferred
+> 2. Yes, user-facing fee collection is your purview / responsibility if you choose to impose one.
+> 3. Restricted jurisdictions are described in Kalshi's member agreements at https://kalshi.com/regulatory/agreement. Kalshi's KYC process will generally block users from restricted jurisdictions from onboarding.
+
+What they mean for us:
+
+- **Entity:** Kalshi prefers a US entity for the TSV agreement (section 10, open question 2).
+- **Accounts and fees:** we read the "Yes" as confirming that each user opens their own Kalshi account and passes Kalshi's identity checks. If we charge a user fee, collecting it is our job, not Kalshi's. Our reply (section 9.5) restates both, so Kalshi can correct us.
+- **Restricted jurisdictions:** Kalshi's member agreement lists them (India among them; see its key terms below), and Kalshi's KYC generally blocks those users at sign-up. We still block India ourselves.
+- **Still open:** who checks a user's location at sign-up and when they trade; how users link their Kalshi account to our app and add funds; and whether TechNamah LLP can hold the data-only licence until a US entity exists. Our reply (section 9.5) asks all three.
 
 ### Key terms of the TSV agreement (draft; have counsel review it)
 
@@ -297,6 +315,44 @@ Design canvas: https://claude.ai/artifact/JPtCMcLHmTGGuCeFpdDaFB
   - Kalshi can also end it at any time with 90 days' notice, or immediately if we change owners.
 - **Liability:** capped at $1M per party, with the usual exceptions. Delaware law applies, and disputes go to JAMS arbitration in Wilmington.
 - **Sports:** Kalshi won't defend or indemnify us against claims about the legality of sports contracts. This is one more reason to stay non-sports.
+
+### Kalshi Member Agreement (version of 1 October 2026; have counsel review it)
+
+The agreement every Kalshi member accepts to trade on KalshiEX LLC, a CFTC designated contract market. Our TSV users accept it as Kalshi members, and submitting Kalshi's application binds TechNamah to it as well (see "Application forms" below). It brings in the KalshiEX Rulebook, the Kalshi Klear Rulebook and the Kalshi Klear Self-Clearing Member Agreement, and the Rulebook wins any conflict. Kalshi can amend it on notice (section VI, acknowledgement E), so check https://kalshi.com/regulatory/agreement for a newer version before relying on this summary.
+
+Copy: `docs/partners/kalshi/kalshi-member-agreement-2026-10-01.pdf` (8 pages, SHA-256 starting `fba2210faf19`; the file's own title is "Kalshi - Member Agreement (SMS update) (10.1.26) (clean)").
+
+- **Restricted jurisdictions (section VI):** no one domiciled in, organized in or located in these places may trade event contracts: Afghanistan, Algeria, Angola, Australia, Belarus, Belgium, Bolivia, Bulgaria, Burkina Faso, Cameroon, Canada, Central African Republic, Côte d'Ivoire, Cuba, Democratic Republic of the Congo, Ethiopia, France, Haiti, Hungary, India, Iran, Iraq, Ireland, Italy, Kenya, Laos, Lebanon, Libya, Mali, Monaco, Mozambique, Myanmar (Burma), Namibia, New Zealand, Nicaragua, Niger, North Korea, People's Republic of China, Poland, Portugal, Russia, Singapore, Somalia, South Sudan, Sudan, Switzerland, Syria, Taiwan, Thailand, Ukraine, United Arab Emirates, United Kingdom, Venezuela, Yemen and Zimbabwe (55 named), plus any country or territory under US country-wide, territory-wide or regional sanctions. The ban covers trading event contracts only, not membership or other access, and Kalshi can still admit or refuse anyone.
+  - For us: real-money eligibility must block this whole list, not only India. "Located in" counts, so where the user is when they trade matters too; our 13 Dec reply asks who checks that (section 9.5).
+- **Age (section VI):** an individual must be of the age of majority in their state of residence, which isn't 18 in every state.
+- **Account use (section V.E; section VI, acknowledgement P):** no one who hasn't been identified to Kalshi may use a member's account, and members keep their account details, including the account number, confidential. How we act for users comes from the TSV agreement.
+- **Identity checks (section VI, acknowledgements K and L; section XIX):** Kalshi can ask for more information and verify what members tell it, including with criminal background and credit checks, and it collects name, address and other identifying details under the USA PATRIOT Act.
+- **Funding (section VI, acknowledgements F to J):** it covers ACH deposits. A deposit is final once credited, except as the Rulebook allows. For 90 days, ACH-funded money can only be withdrawn to the bank account it came from. A returned ACH debit can bring fees and account limits, and the member must make good any of that money already used for trading.
+- **Fees (section V.A; section VI, acknowledgement O):** members pay the fees posted on Kalshi's website, Kalshi posts fee changes before they apply, and it takes fees from the account.
+- **Member funds (section VII):** Kalshi may invest them as CFTC rules allow.
+- **Market makers and affiliates (section VI, acknowledgements C, T and U):** market maker programs can give market makers fee discounts, rebates and tools other members don't get, and Kalshi's affiliate Kalshi Trading LLC is also a member.
+- **Data (section XI):** Kalshi gets a perpetual, royalty-free licence to members' trade and order data, including for marketing.
+- **Calls and texts (section XII, the "SMS update"):** Kalshi may call or text members, including for marketing; members can reply STOP to opt out.
+- **Liability (sections IX and X):** members indemnify Kalshi against third-party claims arising from their use. Kalshi isn't liable for consequential damages or trading losses, and its total liability is capped at the lesser of the purchase price of the assets in the claim or the member's total deposits.
+- **Other terms:** either side can end it with written notice; no assignment without Kalshi's consent; New York law, with disputes settled under the Rulebook, which requires arbitration.
+- **Disclosures (S6-4):** its event-contract and electronic-trading risk disclosures (sections III and IV) are a starting point for counsel's real-money wording. We don't copy them ourselves.
+
+### Kal AI Assistant Agreement and Risk Disclosure (last updated 5 December 2026)
+
+Kalshi's terms for Kal, its own AI assistant for Kalshi Pro users, added on top of the member agreement. It isn't an agreement with TechNamah and doesn't cover our app, but it shows how Kalshi handles AI around trading, which matters for our AI brief and any later AI features.
+
+Copy: `docs/partners/kalshi/kal-ai-assistant-agreement-2026-12-05.pdf` (8 pages, SHA-256 starting `4a0389434f4f`). It may not be final: the acceptance clause (13.1) still has a bracketed placeholder, "[CLICKING “I AGREE” AND ENABLING KAL]", it refers to a "Customer Agreement" it never defines, and the file was exported from Google Docs. Ask Kalshi before treating it as final.
+
+- **What Kal does (section 1):** answers questions about Kalshi markets and the user's own account, and prepares orders ("Order Tickets") and scheduled or conditional actions ("Triggers") for event contracts and perpetual futures. It runs on models from OpenAI, Anthropic, Google, Meta and xAI.
+- **No advice (section 2):** its answers are information only, never a recommendation, a prediction or a guarantee, and it is built to turn down requests for advice.
+- **AI risks (section 3):** it can be wrong, give different answers to the same question, misread instructions or make things up, so the user must check every answer and every ticket.
+- **Orders (section 5):** nothing reaches the exchange until the user taps Approve on the ticket; a chat message isn't approval. A ticket expires after 30 minutes and can't be approved if the account has changed. An approved Trigger runs every time its condition is met without asking again, and ends after a year unless an earlier end is set. Kal can't move money, act on another account, change account or security details, or skip approval.
+- **Data (section 4):** Kal uses public market data, Kalshi's help pages, web search and the user's own account data, never other users' data or identity, bank or login details. Every prompt, answer and approval is kept for at least five years for regulators, and inputs are used to train Kal or its models; enabling Kal is consent to that.
+- **Security (section 7):** it names prompt injection as a risk, and users must not try to jailbreak Kal or give it passwords, bank details or ID documents.
+- **Prohibited (section 8):** market manipulation, insider trading, and getting around eligibility or location limits, including the member agreement's restricted jurisdictions.
+- **Responsibility (section 9):** an executed order that matches the approved ticket is the user's, even if Kal misread them; a mismatch is reviewed under the Rulebook.
+- **Other terms (sections 10 to 12):** Kalshi can suspend or change Kal at any time; New York law; arbitration under the Rulebook.
+- **For us:** our AI brief should make the same "information only, not advice" point. If AI ever prepares real-money orders, follow the same pattern: a full order summary the user must confirm, no standing instructions, and records kept as regulators require.
 
 ### Application forms (data-only and TSV share the first step)
 
@@ -397,6 +453,26 @@ Subject: *Re: ISV and data licence enquiry: TechNamah (non-sports prediction app
 
 The message asks about Crypto.com's partner models (widget, API, introducing broker, white label), whether it accepts non-US founders, who handles KYC, location checks and customer funds, fees and revenue share, and what documents it provides for store review. It also offers TechNamah as a development partner.
 
+### 9.5 Reply to Kalshi's answers (drafted 13 December 2026, not sent)
+
+Drafted in the planning chat for the team to send as a reply in the same thread, from the same account as the earlier emails (section 2). It replaces an earlier 13 Dec draft that re-asked what Kalshi had already answered, so don't send that one. When this reply goes out, mark it sent in section 2.
+
+Subject: *Re: ISV and data licence enquiry: TechNamah (non-sports prediction app)*
+
+> Hi Yessica,
+>
+> Thank you, this is very helpful.
+>
+> 1. Entity: Understood. We plan to set up a US entity and apply for the TSV route through it. Until then, is it fine for TechNamah LLP to hold the data-only licence for the play-money version, and move it to the US entity later?
+> 2. Accounts and fees: Thank you for confirming that each user opens their own Kalshi account and goes through Kalshi's identity checks, and that any user fee we charge is ours to collect.
+> 3. Restricted jurisdictions: Thank you for the link. On our side, the app keeps real-money features switched off in restricted regions, including India, so those users never reach Kalshi's KYC. Your first email said the TSV agreement covers geolocation, and we want to be sure we've read it correctly: does Kalshi check a user's location when they sign up and when they trade, or should the TSV run its own checks?
+>
+> One more question: is there integration documentation for TSVs beyond docs.kalshi.com, for example on how a user links their Kalshi account to our app and adds funds? If it's shared once the TSV application is approved, that's fine; we'll plan around it.
+>
+> Thanks again,
+> Ansh Ramani
+> TechNamah LLP | technamah.com | +91 9925130479
+
 ---
 
 ## 10. Decisions and open questions
@@ -410,10 +486,10 @@ The message asks about Crypto.com's partner models (widget, API, introducing bro
 
 **Open**
 1. First real-money jurisdiction: the US, or whichever market Alpaca or Kalshi supports first?
-2. Which entity signs the agreements: TechNamah LLP (India) or a new US entity?
+2. Which entity signs the agreements: TechNamah LLP (India) or a new US entity? Kalshi prefers a US entity (section 8).
 3. Indian counsel's view on running a real-money front end from an Indian LLP.
 4. Pricing: our per-trade fee, and final Pro prices.
-5. How Kalshi integrates TSV users in practice: Kalshi accounts, KYC, deposits, fee collection. Raised in our reply to Kalshi (section 9.3); waiting for the answer.
+5. How Kalshi integrates TSV users in practice. Partly answered on 10 Dec (section 8): each user has their own Kalshi account and passes Kalshi's identity checks, and collecting our fee is our job. Account linking, deposits and location checks are asked in our reply (section 9.5).
 6. Practice-mode availability by region, including India, given store and legal advice.
 7. The final app name and a trademark check.
 
@@ -421,8 +497,8 @@ The message asks about Crypto.com's partner models (widget, API, introducing bro
 
 ## 11. Next steps, in order
 
-1. **Submit the Kalshi data-only application.** You need the legal name, Surat business address, LLP documents in English, ansh@technamah.com and a mobile for two-factor login.
-2. **Send the reply to Alpaca** (9.2) once the first jurisdiction is decided. The reply to Kalshi went out on 10 Dec, so don't send it again; watch for Yessica's answer.
+1. **Submit the Kalshi data-only application.** You need the legal name, Surat business address, LLP documents in English, ansh@technamah.com and a mobile for two-factor login. Our reply (9.5) asks whether TechNamah LLP can hold the data licence until a US entity exists.
+2. **Send the reply to Kalshi's answers** (9.5), and **the reply to Alpaca** (9.2) once the first jurisdiction is decided. The 10 Dec reply to Kalshi (9.3) already went out; don't send it again.
 3. **Build Phase 1** with `Foresight_Flutter_Build_Prompt.md`, using the backend for Kalshi data and an in-house practice-points ledger.
 4. **Prepare the TSV compliance package:**
    - Business model description.

@@ -10,6 +10,7 @@ import 'package:foresight/data/models/points.dart';
 import 'package:foresight/data/models/practice.dart';
 import 'package:foresight/modules/portfolio/portfolio_view_model.dart';
 
+import '../../helpers/app_lifecycle.dart';
 import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_trading_repository.dart';
@@ -39,6 +40,8 @@ Portfolio portfolio({Points? balance}) => Portfolio(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeTradingRepository trading;
   late FakeMarketRepository markets;
   late FakeNavigationService navigation;
@@ -74,6 +77,17 @@ void main() {
       ..onDetail = ((_) => Ok<MarketDetail>(detail()));
     navigation = FakeNavigationService();
     analytics = RecordingAnalyticsService();
+  });
+
+  testWidgets('refresh pauses in the background and stops on close', (
+    tester,
+  ) async {
+    final viewModel = make()..onReady();
+    await expectForegroundRefresh(
+      tester,
+      reads: () => trading.portfolioCalls,
+      close: viewModel.onClose,
+    );
   });
 
   test('loads the portfolio and its titles, and tracks the view', () async {

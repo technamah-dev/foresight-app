@@ -12,6 +12,7 @@ import 'package:foresight/data/models/points.dart';
 import 'package:foresight/data/models/practice.dart';
 import 'package:foresight/modules/position/position_view_model.dart';
 
+import '../../helpers/app_lifecycle.dart';
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
@@ -30,6 +31,8 @@ PracticePosition position({
     samplePosition(ticker: ticker, side: side, status: status, result: result);
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeTradingRepository trading;
   late FakeMarketRepository markets;
   late FakeNavigationService navigation;
@@ -72,6 +75,17 @@ void main() {
     dialog = FakeDialogService();
     analytics = RecordingAnalyticsService();
     keys = CountingKeys();
+  });
+
+  testWidgets('refresh pauses in the background and stops on close', (
+    tester,
+  ) async {
+    final viewModel = make()..onReady();
+    await expectForegroundRefresh(
+      tester,
+      reads: () => trading.positionCalls.length,
+      close: viewModel.onClose,
+    );
   });
 
   test('a ticker that is not one is "not found", with nothing sent', () async {

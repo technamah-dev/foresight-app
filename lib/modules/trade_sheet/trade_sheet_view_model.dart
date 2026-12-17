@@ -5,6 +5,7 @@ import 'package:foresight/core/errors/app_exception.dart';
 import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/utils/foreground_timer.dart';
 import 'package:foresight/core/utils/idempotency.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
@@ -91,7 +92,7 @@ class TradeSheetViewModel extends GetxController {
   /// definite refusal starts a new intent.
   String? _intentKey;
 
-  Timer? _timer;
+  ForegroundTimer? _timer;
   int _marketGeneration = 0;
   int _bookGeneration = 0;
   int _balanceGeneration = 0;
@@ -156,7 +157,7 @@ class TradeSheetViewModel extends GetxController {
     unawaited(load());
     unawaited(_loadBalance());
     unawaited(_loadBook());
-    _timer = Timer.periodic(_refreshInterval, (_) => unawaited(_loadBook()));
+    _timer = ForegroundTimer(_refreshInterval, () => unawaited(_loadBook()));
   }
 
   /// The market's title and status. A failure with nothing on screen shows

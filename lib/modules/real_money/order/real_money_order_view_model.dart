@@ -143,6 +143,14 @@ class RealMoneyOrderViewModel extends GetxController {
       }
       return;
     }
+    // The device or session can change while the system prompt is open.
+    if (!_gate.canAct) {
+      submitting.value = false;
+      _dialog.showMessage(
+        _gate.isOpen ? 'real_money.blocked' : 'real_money.not_available',
+      );
+      return;
+    }
     final order = RealMoneyOrder(
       ticker: ticker,
       side: side.value,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/core/errors/app_failure.dart';
+import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/utils/result.dart';
@@ -12,10 +13,12 @@ import 'package:foresight/modules/pro/paywall_source.dart';
 import 'package:foresight/modules/pro/pro_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/app_lifecycle.dart';
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_purchases_service.dart';
+import '../../helpers/fake_rasp_service.dart';
 import '../../helpers/fake_session_manager.dart';
 import '../../helpers/recording_analytics_service.dart';
 
@@ -36,6 +39,9 @@ FakeConfigRepository proConfig() => FakeConfigRepository(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late FakeRaspService rasp;
   late PaywallAccounts account;
   late FakeConfigRepository config;
   late FakePurchasesService purchases;
@@ -49,6 +55,7 @@ void main() {
   late List<Result<Account>> reads;
 
   setUp(() {
+    rasp = FakeRaspService();
     account = PaywallAccounts();
     reads = <Result<Account>>[];
     when(() => account.me())
@@ -67,12 +74,14 @@ void main() {
   });
 
   tearDown(() => session.close());
+  tearDown(() => rasp.close());
 
   ProViewModel make({PaywallSource? source = PaywallSource.profile}) =>
       ProViewModel(
         source: source,
         account: account,
         config: config,
+        rasp: rasp,
         purchases: purchases,
         session: session,
         navigation: navigation,
@@ -93,6 +102,28 @@ void main() {
     ViewData(data: final ProOffer offer) => offer,
     final other => throw StateError('$other'),
   };
+
+  test('a known compromise blocks the store before identification', () async {
+    rasp.emit(SecuritySignal.hooks);
+    final vm = await ready();
+    expect(vm.state.value, isA<ViewFailure<Paywall>>());
+    expect(purchases.calls, isEmpty);
+  });
+
+  test(
+    'a new threat blocks even a tap before the stream delivers it',
+    () async {
+      final vm = await ready();
+      rasp.emit(SecuritySignal.appIntegrity);
+      await vm.subscribe();
+      await vm.restore();
+      await pumpEventQueue();
+      expect(vm.selected.value, isNull);
+      expect(vm.state.value, isA<ViewFailure<Paywall>>());
+      expect(purchases.calls, ['identify usr_sample_1', 'packages']);
+      vm.onClose();
+    },
+  );
 
   test('the offer: the /config products, store prices and terms', () async {
     purchases.offer = <ProPackage>[
@@ -194,6 +225,43 @@ void main() {
 
     expect(waits, <Duration>[ProViewModel.gap, ProViewModel.gap]);
     expect(dialog.messages, <String>['pro.welcome']);
+  });
+
+  for (final close in [false, true]) {
+    testWidgets('confirmation waits for resume, close before resume: $close', (
+      tester,
+    ) async {
+      final vm = make()..onReady();
+      await tester.pump();
+      reads.add(Ok<Account>(sampleAccount(isPro: true)));
+      background(tester);
+      final restore = vm.restore();
+      await tester.pump(const Duration(minutes: 1));
+      expect(reads, hasLength(1));
+      if (close) vm.onClose();
+      foreground(tester);
+      await tester.pump();
+      await restore;
+      expect(reads, hasLength(close ? 1 : 0));
+      if (!close) vm.onClose();
+    });
+  }
+
+  testWidgets('a signed-out paywall drops a pending confirmation', (
+    tester,
+  ) async {
+    final vm = make()..onReady();
+    await tester.pump();
+    background(tester);
+    final restore = vm.restore();
+    await tester.pump();
+    session.isAuthenticated = false;
+    foreground(tester);
+    await tester.pump();
+    await restore;
+    verifyNever(() => account.me(refresh: true));
+    expect(vm.busy.value, isFalse);
+    vm.onClose();
   });
 
   test('still off after three reads: being confirmed', () async {

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
+import 'package:foresight/app/widgets/brand.dart';
+import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/ai_brief.dart';
@@ -47,10 +49,14 @@ class _Brief extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return ListView(
+    return SectionList(
       padding: const EdgeInsets.all(16),
-      children: <Widget>[
-        Text(title, style: text.headlineSmall),
+      header: <Widget>[
+        ScreenHeading(
+          title,
+          icon: Icons.auto_awesome_rounded,
+          color: Theme.of(context).colorScheme.tertiary,
+        ),
         const SizedBox(height: 4),
         Text(
           'ai_brief.written'.trParams(<String, String>{
@@ -61,27 +67,45 @@ class _Brief extends StatelessWidget {
         const SizedBox(height: 16),
         Text('ai_brief.why'.tr, style: text.titleMedium),
         const SizedBox(height: 8),
-        Text(brief.summary),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(brief.summary, style: text.bodyLarge),
+          ),
+        ),
         if (brief.keyDates.isNotEmpty) ...<Widget>[
           const SizedBox(height: 16),
           Text('ai_brief.key_dates'.tr, style: text.titleMedium),
-          for (final keyDate in brief.keyDates)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(keyDate.label),
-              subtitle: Text(Formatters.day(keyDate.date)),
-            ),
         ],
-        if (brief.sources.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 16),
-          Text('ai_brief.sources'.tr, style: text.titleMedium),
-          for (final source in brief.sources)
+      ],
+      itemCount: brief.keyDates.length + brief.sources.length,
+      itemBuilder: (context, index) {
+        if (index < brief.keyDates.length) {
+          final keyDate = brief.keyDates[index];
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(keyDate.label),
+            subtitle: Text(Formatters.day(keyDate.date)),
+          );
+        }
+        final sourceIndex = index - brief.keyDates.length;
+        final source = brief.sources[sourceIndex];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (sourceIndex == 0) ...<Widget>[
+              const SizedBox(height: 16),
+              Text('ai_brief.sources'.tr, style: text.titleMedium),
+            ],
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(source.title),
               subtitle: Text(source.host),
             ),
-        ],
+          ],
+        );
+      },
+      footer: <Widget>[
         const SizedBox(height: 16),
         Text(brief.disclaimer, style: text.bodySmall),
       ],

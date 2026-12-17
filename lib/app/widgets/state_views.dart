@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/core/errors/app_failure.dart';
 import 'package:get/get.dart';
@@ -51,10 +52,10 @@ class ErrorView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             ExcludeSemantics(
-              child: Icon(
-                Icons.error_outline,
-                size: _iconSize,
-                color: colors.onSurfaceVariant,
+              child: IconTile(
+                Icons.error_outline_rounded,
+                size: _iconSize * 1.45,
+                color: colors.error,
               ),
             ),
             const SizedBox(height: AppSpacing.s16),
@@ -124,9 +125,7 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            ExcludeSemantics(
-              child: Icon(icon, size: _iconSize, color: muted),
-            ),
+            ExcludeSemantics(child: IconTile(icon, size: _iconSize * 1.45)),
             const SizedBox(height: AppSpacing.s16),
             if (title != null) ...<Widget>[
               Semantics(

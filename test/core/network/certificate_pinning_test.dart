@@ -248,6 +248,22 @@ void main() {
       expect(await client.get(server.url('/v1/me')), isNotNull);
     });
 
+    test(
+      'the app client refuses a different WebSocket upgrade origin',
+      () async {
+        final pinner = CertificatePinner(
+          const PinningConfig.disabled(),
+          allowedOrigin: Uri.https('api.example', '/v1'),
+        );
+        final client = pinner.createHttpClient();
+        addTearDown(() => client.close(force: true));
+        await expectLater(
+          client.getUrl(Uri.https('other.invalid', '/v1/ws')),
+          throwsA(isA<CertificatePinningException>()),
+        );
+      },
+    );
+
     test('a host outside the pinned hosts is not pin-checked', () async {
       final client = _client(
         _pinner(

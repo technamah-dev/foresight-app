@@ -80,6 +80,9 @@ final class AuthTokens {
 
 /// What the API client's auth interceptor needs from the session.
 abstract interface class TokenProvider {
+  /// Changes on a session boundary, never on an ordinary token refresh.
+  int get sessionGeneration;
+
   /// The current access token, or null when signed out. Never log it.
   String? get accessToken;
 

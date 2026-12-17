@@ -73,11 +73,11 @@ void main() {
       expect(await service.isAvailable(), isFalse);
     });
 
-    test('is false when the plugin throws', () async {
+    test('availability is unknown when the plugin throws', () async {
       when(() => auth.isDeviceSupported())
           .thenThrow(PlatformException(code: 'no_activity'));
 
-      expect(await service.isAvailable(), isFalse);
+      expect(await service.isAvailable(), isNull);
       expect(logger.messagesAt(LogLevel.warning), <String>[
         'biometric availability failed: PlatformException',
       ]);

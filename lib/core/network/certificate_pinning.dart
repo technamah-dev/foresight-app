@@ -7,8 +7,7 @@ import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:foresight/core/errors/app_exception.dart';
 
-// TODO(backend): add primary and backup pins for staging and prod once the
-// hosts exist.
+// TODO(owner): choose Cloud Run trust anchors or a controlled key (S7-3).
 
 /// Public-key pins for our API hosts.
 ///
@@ -94,11 +93,15 @@ final class CertificatePinner {
   /// validation always run before the pin check.
   CertificatePinner(
     this.config, {
+    this._allowedOrigin,
     @visibleForTesting this._context,
     @visibleForTesting this._onBadCertificate,
   });
 
   final PinningConfig config;
+
+  /// Also restrict the destination of WebSocket upgrades and redirects.
+  final Uri? _allowedOrigin;
   final SecurityContext? _context;
   final bool Function(X509Certificate certificate)? _onBadCertificate;
 
@@ -137,7 +140,8 @@ final class CertificatePinner {
     int? proxyPort,
   ) async {
     // dart:io's WebSocket client also arrives here with an https URI.
-    if (uri.scheme != 'https') {
+    if (uri.scheme != 'https' ||
+        (_allowedOrigin != null && uri.origin != _allowedOrigin.origin)) {
       throw const CertificatePinningException();
     }
     final task = await SecureSocket.startConnect(

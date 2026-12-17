@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/widgets/app_navigation_bar.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
+import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/side_toggle.dart';
 import 'package:foresight/app/widgets/stale_data_banner.dart';
 import 'package:foresight/app/widgets/state_views.dart';
@@ -50,13 +52,11 @@ class _Portfolio extends StatelessWidget {
   final Portfolio portfolio;
   final PortfolioViewModel controller;
 
-  // The values are read inside Obx, so every change rebuilds the page.
   @override
   Widget build(BuildContext context) => Obx(() => _build(context));
 
   Widget _build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
     final tab = controller.tab.value;
     final positions = switch (tab) {
       PositionsTab.open => portfolio.openPositions.toList(),
@@ -64,31 +64,50 @@ class _Portfolio extends StatelessWidget {
     };
     return RefreshIndicator(
       onRefresh: controller.reload,
-      child: ListView(
+      child: SectionList(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.screenHorizontal,
           vertical: AppSpacing.screenVertical,
         ),
-        children: <Widget>[
+        header: <Widget>[
           if (controller.stale.value) ...<Widget>[
             StaleDataBanner(onRetry: () => unawaited(controller.reload())),
             const SizedBox(height: AppSpacing.sectionGap),
           ],
-          MergeSemantics(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'portfolio.balance'.tr,
-                  style: theme.textTheme.titleSmall?.copyWith(color: muted),
-                ),
-                const SizedBox(height: AppSpacing.s4),
-                PointsText(
-                  portfolio.balance,
-                  style: theme.textTheme.headlineMedium,
-                ),
-              ],
+          Spotlight(
+            child: MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.account_balance_wallet_outlined,
+                        color: theme.colorScheme.secondaryContainer,
+                        size: 20,
+                      ),
+                      const SizedBox(width: AppSpacing.s8),
+                      Expanded(
+                        child: Text(
+                          'portfolio.balance'.tr,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: theme.colorScheme.secondaryContainer,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.s4),
+                  PointsText(
+                    portfolio.balance,
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      color: theme.colorScheme.onPrimary,
+                      letterSpacing: -1.2,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.s12),
@@ -98,14 +117,14 @@ class _Portfolio extends StatelessWidget {
           const SizedBox(height: AppSpacing.s8),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.history),
+            leading: const IconTile(Icons.history_rounded),
             title: Text('activity.title'.tr),
             trailing: const Icon(Icons.chevron_right),
             onTap: controller.openActivity,
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.group_add_outlined),
+            leading: const IconTile(Icons.group_add_outlined),
             title: Text('referral.title'.tr),
             trailing: const Icon(Icons.chevron_right),
             onTap: controller.openInvite,
@@ -135,18 +154,22 @@ class _Portfolio extends StatelessWidget {
                 PositionsTab.settled => 'portfolio.no_settled',
               },
               onBrowse: controller.browseMarkets,
-            )
-          else
-            for (final position in positions)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s8),
-                child: _PositionTile(
-                  position: position,
-                  title: controller.titles.of(position.ticker),
-                  onTap: () => unawaited(controller.openPosition(position)),
-                ),
-              ),
+            ),
         ],
+        itemCount: positions.length,
+        itemBuilder: (context, index) {
+          final position = positions[index];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+            child: Obx(
+              () => _PositionTile(
+                position: position,
+                title: controller.titles.of(position.ticker),
+                onTap: () => unawaited(controller.openPosition(position)),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -219,7 +242,7 @@ class _PositionTile extends StatelessWidget {
       child: Semantics(
         button: true,
         child: Material(
-          color: colors.surfaceContainerHighest,
+          color: colors.surface,
           borderRadius: const BorderRadius.all(Radius.circular(AppRadius.card)),
           child: InkWell(
             onTap: onTap,

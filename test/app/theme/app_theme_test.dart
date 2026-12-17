@@ -112,7 +112,7 @@ void main() {
       expect(theme.useMaterial3, isTrue);
       expect(theme.brightness, Brightness.light);
       expect(theme.colorScheme, AppTheme.lightColorScheme);
-      expect(theme.scaffoldBackgroundColor, AppColors.surface);
+      expect(theme.scaffoldBackgroundColor, AppColors.surfaceSubtle);
       expect(theme.visualDensity, VisualDensity.standard);
     });
 
@@ -140,7 +140,7 @@ void main() {
   });
 
   group('component geometry', () {
-    testWidgets('filled button: 52 high, radius 12, ink, Inter 16/700', (
+    testWidgets('filled button: 52 high, radius 12, blue, Inter 16/700', (
       tester,
     ) async {
       await _pumpSample(tester);
@@ -150,7 +150,7 @@ void main() {
       expect(tester.getSize(button).height, AppSizes.buttonHeight);
       expect(tester.getSize(button).width, 390 - 2 * 20);
       expect(material.shape, buttonShape);
-      expect(material.color, AppColors.ink);
+      expect(material.color, AppColors.yes);
       expect(material.textStyle!.color, AppColors.white);
       expect(material.textStyle!.fontFamily, AppTypography.fontFamily);
       expect(material.textStyle!.fontSize, 16);

@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/widgets.dart'
-    show AppLifecycleListener, AppLifecycleState;
+    show AppLifecycleListener, AppLifecycleState, WidgetsBinding;
 import 'package:foresight/core/network/api_client.dart';
 import 'package:foresight/core/realtime/backoff.dart';
 import 'package:foresight/core/realtime/throttle.dart';
@@ -105,6 +106,7 @@ final class WebSocketRealtimeService implements RealtimeService {
     required this._tokens,
     required Stream<SessionEvent> sessionEvents,
     required this._appCheck,
+    this._requireAppCheck = kReleaseMode,
     this._logger = const SilentLogger(),
     Backoff? backoff,
   }) : _backoff = backoff ?? Backoff() {
@@ -127,6 +129,7 @@ final class WebSocketRealtimeService implements RealtimeService {
   final RealtimeConnector _connect;
   final TokenProvider _tokens;
   final AppCheckService _appCheck;
+  final bool _requireAppCheck;
   final AppLogger _logger;
   final Backoff _backoff;
   late final StreamSubscription<SessionEvent> _sessionEvents;
@@ -169,6 +172,9 @@ final class WebSocketRealtimeService implements RealtimeService {
   void start() {
     _lifecycle?.dispose();
     _lifecycle = AppLifecycleListener(onStateChange: handleLifecycle);
+    if (WidgetsBinding.instance.lifecycleState case final state?) {
+      handleLifecycle(state);
+    }
   }
 
   @override
@@ -276,6 +282,7 @@ final class WebSocketRealtimeService implements RealtimeService {
         }
         return;
       }
+      if (connection != _connection) return;
       socket = await _connect(_url, headers);
     } on Object catch (error) {
       if (connection == _connection) {
@@ -315,6 +322,9 @@ final class WebSocketRealtimeService implements RealtimeService {
     final token = _tokens.accessToken;
     if (token == null) return null;
     final appCheck = await _appCheck.getToken();
+    if (_requireAppCheck && (appCheck == null || appCheck.trim().isEmpty)) {
+      throw const RealtimeConnectException();
+    }
     return <String, String>{
       ApiHeaders.authorization: 'Bearer $token',
       ApiHeaders.appCheck: ?appCheck,

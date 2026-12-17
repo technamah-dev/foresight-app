@@ -22,6 +22,14 @@ class CategoryChips extends StatelessWidget {
   final ValueChanged<MarketCategory?> onSelected;
   final bool _links;
 
+  static IconData icon(MarketCategory? category) => switch (category) {
+    null => Icons.grid_view_rounded,
+    MarketCategory.economy => Icons.account_balance_rounded,
+    MarketCategory.crypto => Icons.currency_bitcoin_rounded,
+    MarketCategory.culture => Icons.movie_creation_outlined,
+    MarketCategory.weather => Icons.wb_sunny_outlined,
+  };
+
   static String labelKey(MarketCategory? category) => switch (category) {
     null => 'category.all',
     MarketCategory.economy => 'category.economy',
@@ -47,11 +55,21 @@ class CategoryChips extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.s8),
               child: ChoiceChip(
+                avatar: Icon(
+                  icon(category),
+                  size: 16,
+                  color: !_links && category == selected
+                      ? colors.onPrimary
+                      : colors.secondary,
+                ),
+                labelPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s4,
+                ),
                 label: Text(labelKey(category).tr),
                 selected: !_links && category == selected,
                 showCheckmark: false,
                 selectedColor: colors.primary,
-                labelStyle: TextStyle(
+                labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: !_links && category == selected
                       ? colors.onPrimary
                       : colors.onSurface,

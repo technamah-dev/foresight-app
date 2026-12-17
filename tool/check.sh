@@ -46,6 +46,15 @@ flutter build apk --debug --flavor dev -t lib/main_dev.dart
 step "iOS dev build (simulator)"
 flutter build ios --simulator --debug --flavor dev -t lib/main_dev.dart
 
+step "Runner privacy manifest"
+manifest=ios/Runner/PrivacyInfo.xcprivacy
+bundled=build/ios/iphonesimulator/Runner.app/PrivacyInfo.xcprivacy
+plutil -lint "$manifest" "$bundled"
+/usr/bin/ruby -rxcodeproj -e '
+  source, bundled = ARGV.map { |file| Xcodeproj::Plist.read_from_path(file) }
+  abort "Runner privacy manifest differs from the source" unless source == bundled
+' "$manifest" "$bundled"
+
 step "Vulnerability scan of pubspec.lock"
 if command -v osv-scanner >/dev/null 2>&1; then
   osv-scanner scan --lockfile=pubspec.lock

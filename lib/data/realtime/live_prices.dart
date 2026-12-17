@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:foresight/core/utils/foreground_timer.dart';
 import 'package:foresight/data/models/market_tick.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 
@@ -25,7 +26,7 @@ final class LivePrices {
   final Map<String, StreamSubscription<MarketTick>> _ticks =
       <String, StreamSubscription<MarketTick>>{};
   StreamSubscription<RealtimeStatus>? _status;
-  Timer? _poll;
+  ForegroundTimer? _poll;
   bool _polling = false;
   bool _disposed = false;
 
@@ -33,7 +34,7 @@ final class LivePrices {
   Set<String> get watching => Set<String>.unmodifiable(_ticks.keys);
 
   /// Whether a refresh runs on a timer, because the socket is not live.
-  bool get isPolling => _poll != null;
+  bool get isPolling => _poll?.isActive ?? false;
 
   /// Watches exactly [tickers]: new ones are subscribed and dropped ones
   /// cancelled, so the socket carries only what the screen shows. The first
@@ -59,7 +60,7 @@ final class LivePrices {
       _poll?.cancel();
       _poll = null;
     } else {
-      _poll ??= Timer.periodic(_pollInterval, (_) => unawaited(_pollOnce()));
+      _poll ??= ForegroundTimer(_pollInterval, () => unawaited(_pollOnce()));
     }
   }
 

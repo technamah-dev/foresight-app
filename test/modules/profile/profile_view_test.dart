@@ -9,6 +9,7 @@ import 'package:foresight/core/security/app_lock_service.dart';
 import 'package:foresight/core/security/biometric_service.dart';
 import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/privacy_policy_service.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/data/models/account.dart';
@@ -75,6 +76,7 @@ void main() {
         appLock: appLock,
         biometrics: biometrics,
         navigation: navigation,
+        privacyPolicy: PrivacyPolicyService(dialog: dialog, url: ''),
         dialog: dialog,
         gate: gate ?? realMoneyGate(flag: false),
       ),
@@ -109,11 +111,21 @@ void main() {
     await reveal(tester, find.text('Delete account'));
     expect(find.text('Sign out'), findsOneWidget);
     expect(find.text('Sign out of all devices'), findsOneWidget);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectAccessibleScreen(tester);
     handle.dispose();
+  });
+
+  testWidgets('the privacy policy is reachable from Profile at 200% text', (
+    tester,
+  ) async {
+    await open(tester, textScale: 2);
+    final policy = find.text('Privacy policy');
+    await reveal(tester, policy);
+    await tester.pumpAndSettle();
+    await expectAccessibleScreen(tester);
+    await tester.tap(policy);
+    expect(dialog.messages, ['privacy.unavailable']);
+    expect(navigation.calls, isEmpty);
   });
 
   testWidgets('Pro on, no name and no contact', (tester) async {

@@ -5,6 +5,7 @@ import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/widgets/app_navigation_bar.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/utils/foreground_timer.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/practice.dart';
@@ -48,7 +49,7 @@ class PortfolioViewModel extends GetxController {
   /// A refresh failed: the portfolio on screen may be out of date.
   final RxBool stale = false.obs;
 
-  Timer? _timer;
+  ForegroundTimer? _timer;
   int _generation = 0;
   bool _closed = false;
   bool _viewed = false;
@@ -59,7 +60,7 @@ class PortfolioViewModel extends GetxController {
     // GetX runs onReady after a frame; the page may be gone by then.
     if (_closed) return;
     unawaited(load());
-    _timer = Timer.periodic(_refreshInterval, (_) => _tick());
+    _timer = ForegroundTimer(_refreshInterval, _tick);
   }
 
   /// The portfolio. A failure with nothing on screen shows the error; Retry

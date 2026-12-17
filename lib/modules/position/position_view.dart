@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
 import 'package:foresight/app/widgets/failure_note.dart';
 import 'package:foresight/app/widgets/points_text.dart';
@@ -101,11 +102,20 @@ class _Position extends StatelessWidget {
             StaleDataBanner(onRetry: () => unawaited(controller.reload())),
             const SizedBox(height: AppSpacing.sectionGap),
           ],
-          Semantics(
-            header: true,
-            child: Text(
-              controller.title.value ?? position.ticker,
-              style: theme.textTheme.titleLarge,
+          Spotlight(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s16,
+              vertical: AppSpacing.s14,
+            ),
+            child: Semantics(
+              header: true,
+              child: Text(
+                controller.title.value ?? position.ticker,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: theme.colorScheme.onPrimary,
+                  letterSpacing: -.5,
+                ),
+              ),
             ),
           ),
           if (!open) ...<Widget>[

@@ -40,6 +40,8 @@ Result<MarketPage> page(List<MarketSummary> markets) =>
     Ok<MarketPage>(MarketPage(markets: markets));
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeMarketRepository markets;
   late FakeConfigRepository config;
   late FakeRealtimeService realtime;

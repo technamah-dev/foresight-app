@@ -104,13 +104,6 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
-  Future<void> meetsGuidelines(WidgetTester tester) async {
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
-  }
-
   for (final scale in <double>[1, 2]) {
     pageTest('an open position at ${scale}x text', (tester) async {
       await open(tester, textScale: scale);
@@ -169,12 +162,12 @@ void main() {
 
   pageTest('meets the guidelines, open and sold', (tester) async {
     await open(tester);
-    await meetsGuidelines(tester);
+    await expectAccessibleScreen(tester);
 
     await tap(tester, find.text('Sell early'));
     await tester.pump();
     expect(find.text('Position sold'), findsOneWidget);
-    await meetsGuidelines(tester);
+    await expectAccessibleScreen(tester);
   });
 
   pageTest('the profit or loss reads out in words', (tester) async {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/otp_challenge.dart';
@@ -34,12 +35,9 @@ class SignUpView extends GetView<SignUpViewModel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'sign_up.heading'.tr,
-                      style: theme.textTheme.headlineSmall,
-                    ),
+                  ScreenHeading(
+                    'sign_up.heading'.tr,
+                    icon: Icons.person_add_alt_1_rounded,
                   ),
                   const SizedBox(height: AppSpacing.s8),
                   Text(
@@ -83,6 +81,7 @@ class SignUpView extends GetView<SignUpViewModel> {
                       autofillHints: const <String>[AutofillHints.email],
                       autocorrect: false,
                       enableSuggestions: false,
+                      enableIMEPersonalizedLearning: false,
                       decoration: InputDecoration(
                         labelText: 'sign_up.email_address'.tr,
                         errorText: errorKey?.tr,
@@ -106,14 +105,18 @@ class SignUpView extends GetView<SignUpViewModel> {
                     onPressed: () => unawaited(controller.sendCode()),
                   ),
                   const SizedBox(height: AppSpacing.s16),
-                  // TODO(owner): link the terms and the privacy policy once
-                  // their URLs exist (open question S2-2).
+                  // TODO(owner): link the Terms of Service (S2-2).
                   Text(
                     'sign_up.terms'.tr,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
                     textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.s8),
+                  TextButton(
+                    onPressed: controller.openPrivacyPolicy,
+                    child: Text('privacy.policy'.tr),
                   ),
                 ],
               ),
@@ -151,6 +154,7 @@ class _PhoneFields extends StatelessWidget {
           ],
           autocorrect: false,
           enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
           inputFormatters: <TextInputFormatter>[
             FilteringTextInputFormatter.allow(RegExp(r'[+\d]')),
             LengthLimitingTextInputFormatter(4),
@@ -169,6 +173,7 @@ class _PhoneFields extends StatelessWidget {
           autofillHints: const <String>[AutofillHints.telephoneNumberNational],
           autocorrect: false,
           enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
           inputFormatters: <TextInputFormatter>[
             FilteringTextInputFormatter.allow(RegExp(r'[\d ()-]')),
             LengthLimitingTextInputFormatter(20),

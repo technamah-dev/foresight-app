@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/app/widgets/state_views.dart';
@@ -71,7 +72,15 @@ class _Status extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           ExcludeSemantics(
-            child: Icon(icon, size: _iconSize, color: colors.primary),
+            child: Center(
+              child: IconTile(
+                icon,
+                size: _iconSize * 1.5,
+                color: status == RegionStatus.blocked
+                    ? colors.error
+                    : colors.secondary,
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.s16),
           Semantics(

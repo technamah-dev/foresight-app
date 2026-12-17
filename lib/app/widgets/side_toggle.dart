@@ -49,7 +49,6 @@ class SideToggle extends StatelessWidget {
       expandedInsets: EdgeInsets.zero,
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll<Size>(Size(0, 48)),
-        // 16 bold: large text, so the No pair (4.48:1) meets contrast.
         textStyle: WidgetStatePropertyAll<TextStyle?>(
           Theme.of(context).textTheme.labelLarge,
         ),

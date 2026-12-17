@@ -318,6 +318,23 @@ void main() {
       },
     );
 
+    test('a compromise during the step-up blocks the order', () async {
+      final held = _HeldBiometrics();
+      final rasp = FakeRaspService();
+      final vm = await ready(
+        stepUp: held,
+        gate: realMoneyGate(rasp: rasp),
+      );
+      final sending = vm.placeOrder();
+      rasp.emit(SecuritySignal.hooks);
+      held.answer.complete(BiometricResult.success);
+      await sending;
+      expect(money.orders, isEmpty);
+      expect(vm.submitting.value, isFalse);
+      expect(dialog.messages, ['real_money.blocked']);
+      await rasp.close();
+    });
+
     test('closed during the step-up, it sends nothing', () async {
       final held = _HeldBiometrics();
       final viewModel = await ready(stepUp: held);

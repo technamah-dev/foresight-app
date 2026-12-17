@@ -13,6 +13,7 @@ import 'package:foresight/data/models/practice.dart';
 import 'package:foresight/data/models/price.dart';
 import 'package:foresight/modules/trade_sheet/trade_sheet_view_model.dart';
 
+import '../../helpers/app_lifecycle.dart';
 import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_trading_repository.dart';
@@ -37,6 +38,8 @@ class CountingKeys implements IdempotencyKeys {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late FakeMarketRepository markets;
   late FakeTradingRepository trading;
   late FakeNavigationService navigation;
@@ -75,6 +78,17 @@ void main() {
     navigation = FakeNavigationService();
     analytics = RecordingAnalyticsService();
     keys = CountingKeys();
+  });
+
+  testWidgets('refresh pauses in the background and stops on close', (
+    tester,
+  ) async {
+    final viewModel = make()..onReady();
+    await expectForegroundRefresh(
+      tester,
+      reads: () => markets.orderbookCalls.length,
+      close: viewModel.onClose,
+    );
   });
 
   test('a ticker that is not one is "not found", with nothing sent', () async {

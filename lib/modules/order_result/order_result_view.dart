@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
@@ -50,11 +51,9 @@ class _Result extends StatelessWidget {
         vertical: AppSpacing.screenVertical,
       ),
       children: <Widget>[
-        ExcludeSemantics(
-          child: Icon(
-            Icons.check_circle_outline,
-            size: _iconSize,
-            color: colors.primary,
+        const ExcludeSemantics(
+          child: Center(
+            child: IconTile(Icons.task_alt_rounded, size: _iconSize * 1.5),
           ),
         ),
         const SizedBox(height: AppSpacing.s12),

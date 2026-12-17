@@ -138,10 +138,7 @@ void main() {
     // Let the button finish turning on before the screenshot.
     await tester.pump(const Duration(seconds: 1));
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectAccessibleScreen(tester);
     await reveal(tester, find.byType(PracticeDisclaimer));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
   });

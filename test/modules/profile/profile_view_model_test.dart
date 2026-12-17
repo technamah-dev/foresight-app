@@ -6,6 +6,7 @@ import 'package:foresight/app/widgets/app_navigation_bar.dart';
 import 'package:foresight/core/errors/app_exception.dart';
 import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/security/biometric_service.dart';
+import 'package:foresight/core/services/privacy_policy_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/account.dart';
@@ -50,6 +51,7 @@ void main() {
     appLock: appLock,
     biometrics: biometrics,
     navigation: navigation,
+    privacyPolicy: PrivacyPolicyService(dialog: dialog),
     dialog: dialog,
     gate: gate ?? realMoneyGate(flag: false),
   );

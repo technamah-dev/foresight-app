@@ -73,6 +73,29 @@ void main() {
   setUp(() => adapter = FakeHttpAdapter());
 
   group('before sending', () {
+    for (final status in [200, 401]) {
+      test(
+        'discards a late $status from another session without replay',
+        () async {
+          final session = FakeSessionManager(
+            isAuthenticated: true,
+            accessToken: 'first',
+          );
+          adapter.handler = (_) async {
+            await session.signOut();
+            session.accessToken = 'second';
+            return FakeHttpAdapter.json(status, null);
+          };
+          await expectLater(
+            build(session).client.delete('/me'),
+            throwsA(isA<UnauthorizedException>()),
+          );
+          expect(adapter.requests, hasLength(1));
+          expect(session.refreshCalls, 0);
+        },
+      );
+    }
+
     test('attaches the access token as a Bearer header', () async {
       final session = FakeSessionManager(
         isAuthenticated: true,

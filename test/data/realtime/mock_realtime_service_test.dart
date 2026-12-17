@@ -8,6 +8,7 @@ import 'package:foresight/data/models/price.dart';
 import 'package:foresight/data/realtime/mock_realtime_service.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 
+import '../../helpers/app_lifecycle.dart';
 import '../../helpers/disk_asset_bundle.dart';
 
 const _cpi = 'SAMPLE-CPI-27JAN';
@@ -25,14 +26,30 @@ String _describe(MarketTick tick) =>
 List<MarketTick> _ticks(String ticker, Duration time) {
   final ticks = <MarketTick>[];
   fakeAsync((async) {
-    _build().ticker(ticker).listen(ticks.add);
+    final service = _build();
+    service.ticker(ticker).listen(ticks.add);
     async.elapse(time);
+    unawaited(service.dispose());
   });
   return ticks;
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('a walk loaded while paused starts on resume', (tester) async {
+    final service = _build();
+    final ticks = <MarketTick>[];
+    background(tester);
+    service.ticker(_cpi).listen(ticks.add);
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 1));
+    expect(ticks, isEmpty);
+    foreground(tester);
+    await tester.pump(const Duration(seconds: 2));
+    expect(ticks, hasLength(1));
+    await service.dispose();
+  });
 
   test('one tick every 2 s, walking from the fixture price', () {
     final ticks = _ticks(_cpi, const Duration(seconds: 21));
@@ -116,6 +133,7 @@ void main() {
 
       expect(ticks, hasLength(1));
       expect(async.pendingTimers, hasLength(1));
+      unawaited(service.dispose());
     });
   });
 

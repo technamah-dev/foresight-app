@@ -168,6 +168,8 @@ void main() {
       final field = tester.widget<TextField>(find.byType(TextField));
       expect(field.autofillHints, contains(AutofillHints.oneTimeCode));
       expect(field.enableSuggestions, isFalse);
+      expect(field.enableInteractiveSelection, isFalse);
+      expect(field.enableIMEPersonalizedLearning, isFalse);
       expect(field.autocorrect, isFalse);
     });
   });

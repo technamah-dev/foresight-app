@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/startup/push_notifications.dart';
@@ -96,6 +98,25 @@ void main() {
       ]);
       registration.dispose();
     });
+
+    for (final event in [SessionEvent.signedOut, SessionEvent.expired]) {
+      test('a new session waits for token invalidation on $event', () async {
+        final registration = make()..start();
+        await pumpEventQueue();
+        push.unregisterGate = Completer<void>();
+        session.controller
+          ..add(event)
+          ..add(SessionEvent.signedIn);
+        await pumpEventQueue();
+        expect(push.unregistrations, 1);
+        expect(alerts.devices, hasLength(1));
+        push.currentToken = 'replacement-token';
+        push.unregisterGate!.complete();
+        await pumpEventQueue();
+        expect(alerts.devices.last.token, 'replacement-token');
+        registration.dispose();
+      });
+    }
 
     test('a failed send is tried again', () async {
       alerts.registerFailure = const NetworkFailure();

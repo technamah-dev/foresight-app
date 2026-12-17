@@ -11,6 +11,7 @@ import 'package:foresight/domain/onboarding_flow.dart';
 import 'package:foresight/modules/launch/launch_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/fake_market_repository.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_session_manager.dart';
 
@@ -56,6 +57,7 @@ void main() {
     session = FakeSessionManager(isAuthenticated: true);
     navigation = FakeNavigationService();
     viewModel = LaunchViewModel(
+      config: FakeConfigRepository(),
       session: session,
       flow: OnboardingFlow(
         eligibility: eligibility,
@@ -81,7 +83,7 @@ void main() {
     expect(LaunchViewModel.routeFor(OnboardingStep.done), Routes.home);
   });
 
-  test('signed out goes to Welcome without asking the server', () async {
+  test('signed out goes to Welcome without asking for eligibility', () async {
     session.isAuthenticated = false;
 
     await viewModel.start();

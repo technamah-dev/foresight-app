@@ -15,6 +15,23 @@ final class AuthInterceptor extends Interceptor {
     this._refreshLeeway = const Duration(seconds: 30),
   });
 
+  static const _sessionKey = 'foresight.sessionGeneration';
+
+  static void bindSession(RequestOptions options, TokenProvider tokens) {
+    if (!_skipsAuth(options)) {
+      options.extra[_sessionKey] ??= tokens.sessionGeneration;
+    }
+  }
+
+  bool _stale(RequestOptions options) =>
+      !_skipsAuth(options) &&
+      options.extra[_sessionKey] != _tokens.sessionGeneration;
+
+  static DioException _ended(RequestOptions options) => DioException(
+    requestOptions: options,
+    error: const UnauthorizedException(),
+  );
+
   final TokenProvider _tokens;
   final Dio _dio;
   final Duration _refreshLeeway;
@@ -28,8 +45,11 @@ final class AuthInterceptor extends Interceptor {
       handler.next(options);
       return;
     }
+    bindSession(options, _tokens);
+    if (_stale(options)) return handler.reject(_ended(options));
     if (_tokens.accessTokenExpiresWithin(_refreshLeeway)) {
       await _tokens.refreshTokens();
+      if (_stale(options)) return handler.reject(_ended(options));
     }
     final token = _tokens.accessToken;
     if (token != null) {
@@ -41,11 +61,22 @@ final class AuthInterceptor extends Interceptor {
   }
 
   @override
+  void onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) {
+    final options = response.requestOptions;
+    if (_stale(options)) return handler.reject(_ended(options));
+    handler.next(response);
+  }
+
+  @override
   Future<void> onError(
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
+    if (_stale(options)) return handler.reject(_ended(options));
     final sent = options.headers[ApiHeaders.authorization];
     if (err.response?.statusCode != 401 ||
         _skipsAuth(options) ||

@@ -4,6 +4,7 @@ import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/services/analytics_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
+import 'package:foresight/core/services/privacy_policy_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/validators.dart';
 import 'package:foresight/core/utils/view_state.dart';
@@ -16,6 +17,7 @@ class SignUpViewModel extends GetxController {
   SignUpViewModel({
     required this._auth,
     required this._navigation,
+    required this._privacyPolicy,
     required this._analytics,
   });
 
@@ -23,6 +25,7 @@ class SignUpViewModel extends GetxController {
 
   final AuthRepository _auth;
   final NavigationService _navigation;
+  final PrivacyPolicyService _privacyPolicy;
   final AnalyticsService _analytics;
 
   final Rx<OtpChannel> channel = OtpChannel.phone.obs;
@@ -38,6 +41,8 @@ class SignUpViewModel extends GetxController {
   String email = '';
 
   bool get sending => state.value is ViewLoading<void>;
+
+  void openPrivacyPolicy() => unawaited(_privacyPolicy.open());
 
   void selectChannel(OtpChannel value) {
     channel.value = value;

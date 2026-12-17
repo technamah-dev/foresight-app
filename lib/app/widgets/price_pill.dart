@@ -44,9 +44,24 @@ class PricePill extends StatelessWidget {
             horizontal: AppSpacing.s12,
             vertical: AppSpacing.s8,
           ),
-          child: Text(
-            text,
-            style: AppTypography.badge.copyWith(color: foreground),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                side == MarketSide.yes
+                    ? Icons.check_rounded
+                    : Icons.close_rounded,
+                size: 14,
+                color: foreground,
+              ),
+              const SizedBox(width: AppSpacing.s4),
+              Flexible(
+                child: Text(
+                  text,
+                  style: AppTypography.badge.copyWith(color: foreground),
+                ),
+              ),
+            ],
           ),
         ),
       ),

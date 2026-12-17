@@ -35,7 +35,8 @@ class DetailCard extends StatelessWidget {
     );
     final valueStyle = theme.textTheme.bodyMedium?.copyWith(
       color: colors.onSurface,
-      fontWeight: AppTypography.semiBold,
+      fontWeight: AppTypography.bold,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
     final note = this.note;
 
@@ -48,7 +49,7 @@ class DetailCard extends StatelessWidget {
       );
       return MergeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s6),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -74,7 +75,8 @@ class DetailCard extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
+        color: colors.surface,
+        border: Border.all(color: colors.outlineVariant),
         borderRadius: const BorderRadius.all(Radius.circular(AppRadius.card)),
       ),
       child: Padding(
@@ -85,7 +87,10 @@ class DetailCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            for (final line in rows) row(line),
+            for (final (index, line) in rows.indexed) ...[
+              if (index > 0) const Divider(),
+              row(line),
+            ],
             if (note != null)
               Padding(
                 padding: const EdgeInsets.only(

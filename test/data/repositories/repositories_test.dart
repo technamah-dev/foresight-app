@@ -409,6 +409,22 @@ void main() {
 
     tearDown(() => repository.dispose());
 
+    test(
+      'session changes clear flags but never remove an update block',
+      () async {
+        api.respond = (_) =>
+            _config(realMoney: true)..['minAppVersion'] = '999.1.0';
+        await repository.load();
+        expect(flags.updateRequired.value, isTrue);
+        session.emit(SessionEvent.expired);
+        await pumpEventQueue();
+        expect(flags.remote.realMoneyTrading, isFalse);
+        api.respond = (_) => _config();
+        await repository.load();
+        expect(flags.updateRequired.value, isTrue);
+      },
+    );
+
     test('keeps the config for ten minutes', () async {
       api.respond = (_) => _config();
 

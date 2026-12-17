@@ -8,16 +8,20 @@ import 'package:foresight/app/theme/app_theme.dart';
 import 'package:foresight/app/theme/semantic_colors.dart';
 import 'package:foresight/app/translations/app_translations.dart';
 import 'package:foresight/app/translations/en_us.dart';
+import 'package:foresight/core/network/api_endpoints.dart';
 import 'package:foresight/core/security/privacy_cover.dart';
+import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/modules/app_lock/app_lock_view.dart';
 import 'package:foresight/modules/home/home_view.dart';
 import 'package:get/get.dart';
 
 import '../helpers/fake_app_lock_service.dart';
+import '../helpers/fake_rasp_service.dart';
 import '../helpers/fake_screen_protection_service.dart';
 import '../helpers/fake_servers.dart';
 import '../helpers/fake_session_manager.dart';
 import '../helpers/recording_api_client.dart';
+import '../helpers/screen_harness.dart';
 import '../helpers/test_initial_binding.dart';
 
 void main() {
@@ -54,6 +58,62 @@ void main() {
 
   BuildContext screenContext(WidgetTester tester) =>
       tester.element(find.byType(Scaffold));
+
+  for (final signedIn in [false, true]) {
+    testWidgets('an outdated build blocks launch, signed in $signedIn', (
+      tester,
+    ) async {
+      session.isAuthenticated = signedIn;
+      final api = RecordingApiClient(
+        (call) => <String, Object?>{
+          'featureFlags': <String, Object?>{},
+          'minAppVersion': '999.0.0',
+          'disclosures': <String, Object?>{
+            'version': 'v1',
+            'howContractsWork': 'How',
+            'riskDisclosure': 'Risk',
+          },
+        },
+      );
+      await tester.pumpWidget(
+        ForesightApp(
+          initialBinding: TestInitialBinding(session: session, api: api),
+        ),
+      );
+      await tester.pump();
+      await expectAccessibleScreen(tester);
+      expect(api.calls.single.path, ApiEndpoints.config);
+      expect(api.calls.single.authenticated, isFalse);
+      expect(Get.currentRoute, Routes.launch);
+      expect(find.text('Please update Foresight to continue.'), findsOneWidget);
+      expect(find.text('Get started'), findsNothing);
+    });
+  }
+
+  testWidgets('a device warning allows practice and appears only once', (
+    tester,
+  ) async {
+    final rasp = FakeRaspService()..emit(SecuritySignal.hooks);
+    await tester.pumpWidget(
+      ForesightApp(
+        initialBinding: TestInitialBinding(
+          session: session,
+          api: RecordingApiClient(onboardedServer),
+          rasp: rasp,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectAccessibleScreen(tester);
+    expect(find.textContaining('security risk'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    rasp.emit(SecuritySignal.debugger);
+    await tester.pump();
+    expect(find.textContaining('security risk'), findsNothing);
+    expect(find.text('Get started'), findsOneWidget);
+    await rasp.close();
+  });
 
   testWidgets('signed out, it boots through Launch to Welcome', (tester) async {
     await boot(tester);

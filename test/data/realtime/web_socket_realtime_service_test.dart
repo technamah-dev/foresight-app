@@ -14,6 +14,7 @@ import 'package:foresight/data/models/price.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/realtime/web_socket_realtime_service.dart';
 
+import '../../helpers/app_lifecycle.dart';
 import '../../helpers/fake_app_check_service.dart';
 import '../../helpers/fake_session_manager.dart';
 import '../../helpers/recording_logger.dart';
@@ -110,16 +111,19 @@ void main() {
     logger = RecordingLogger();
   });
 
-  WebSocketRealtimeService build({Backoff? backoff}) =>
-      WebSocketRealtimeService(
-        url: _url,
-        connect: server.connect,
-        tokens: session,
-        sessionEvents: session.events,
-        appCheck: appCheck,
-        logger: logger,
-        backoff: backoff ?? Backoff(random: _Zero()),
-      );
+  WebSocketRealtimeService build({
+    Backoff? backoff,
+    bool requireAppCheck = false,
+  }) => WebSocketRealtimeService(
+    url: _url,
+    connect: server.connect,
+    tokens: session,
+    sessionEvents: session.events,
+    appCheck: appCheck,
+    requireAppCheck: requireAppCheck,
+    logger: logger,
+    backoff: backoff ?? Backoff(random: _Zero()),
+  );
 
   /// A service with 'A' wanted and its socket answering.
   ({WebSocketRealtimeService service, _FakeSocket socket}) live(
@@ -187,6 +191,17 @@ void main() {
       });
       expect(logger.lines.join('\n'), isNot(contains('access-1')));
       expect(logger.lines.join('\n'), isNot(contains('app-check-token')));
+    });
+  });
+
+  test('release policy skips the upgrade without attestation', () {
+    fakeAsync((async) {
+      appCheck.token = null;
+      final service = build(requireAppCheck: true);
+      service.ticker('A').listen(null);
+      async.flushMicrotasks();
+      expect(server.attempts, isEmpty);
+      unawaited(service.dispose());
     });
   });
 
@@ -603,6 +618,22 @@ void main() {
       expect(lateDone, isTrue);
       expect(server.attempts, hasLength(1));
     });
+  });
+
+  testWidgets('starting while paused defers connection until resume', (
+    tester,
+  ) async {
+    background(tester);
+    final service = build()..start();
+    final subscription = service.ticker('A').listen(null);
+    await tester.pump(const Duration(minutes: 1));
+    expect(server.attempts, isEmpty);
+    foreground(tester);
+    await tester.pump();
+    expect(server.attempts, hasLength(1));
+    unawaited(subscription.cancel());
+    unawaited(service.dispose());
+    await tester.pump();
   });
 
   testWidgets('follows the real app lifecycle', (tester) async {

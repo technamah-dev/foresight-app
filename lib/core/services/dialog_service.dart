@@ -169,6 +169,9 @@ class _PromptDialogState extends State<_PromptDialog> {
   Widget build(BuildContext context) => AlertDialog(
     title: Text(widget.titleKey.tr),
     content: TextField(
+      autocorrect: false,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
       controller: _text,
       autofocus: true,
       maxLength: widget.maxLength,

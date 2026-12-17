@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/theme/app_typography.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/failure_note.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
+import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/side_toggle.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
@@ -24,7 +26,10 @@ class ActivityView extends GetView<ActivityViewModel> {
     body: SafeArea(
       child: Obx(
         () => switch (controller.state.value) {
-          ViewData() => _History(controller: controller),
+          ViewData(:final data) => _History(
+            items: data,
+            controller: controller,
+          ),
           ViewEmpty() => const EmptyView(
             messageKey: 'activity.empty',
             icon: Icons.history,
@@ -41,39 +46,50 @@ class ActivityView extends GetView<ActivityViewModel> {
 }
 
 class _History extends StatelessWidget {
-  const _History({required this.controller});
+  const _History({required this.items, required this.controller});
 
+  final List<ActivityItem> items;
   final ActivityViewModel controller;
 
-  // The values are read inside Obx, so every change rebuilds the list.
   @override
   Widget build(BuildContext context) => Obx(() => _build(context));
 
   Widget _build(BuildContext context) {
     final theme = Theme.of(context);
     final error = controller.moreError.value;
-    return ListView(
+    return SectionList(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.screenHorizontal,
         vertical: AppSpacing.screenVertical,
       ),
-      children: <Widget>[
-        const _StatementsRow(),
-        const SizedBox(height: AppSpacing.sectionGap),
-        for (final day in controller.days) ...<Widget>[
-          Semantics(
-            header: true,
-            child: Text(
-              Formatters.date(day.date),
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+      header: const <Widget>[
+        _StatementsRow(),
+        SizedBox(height: AppSpacing.sectionGap),
+      ],
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final tile = _ActivityTile(item: items[index], controller: controller);
+        final date = ActivityViewModel.headingAt(items, index);
+        if (date == null) return tile;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (index > 0) const SizedBox(height: AppSpacing.s12),
+            Semantics(
+              header: true,
+              child: Text(
+                Formatters.date(date),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-          for (final item in day.items)
-            _ActivityTile(item: item, controller: controller),
-          const SizedBox(height: AppSpacing.s12),
-        ],
+            tile,
+          ],
+        );
+      },
+      footer: <Widget>[
+        const SizedBox(height: AppSpacing.s12),
         if (error != null) ...<Widget>[
           FailureNote(failure: error),
           const SizedBox(height: AppSpacing.s8),
@@ -110,9 +126,7 @@ class _StatementsRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          ExcludeSemantics(
-            child: Icon(Icons.description_outlined, color: muted),
-          ),
+          const IconTile(Icons.receipt_long_outlined),
           const SizedBox(width: AppSpacing.s12),
           Expanded(
             child: Column(
@@ -187,47 +201,69 @@ class _ActivityTile extends StatelessWidget {
     final ticker = item.ticker;
     final detail = _detail();
     return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(
-              flex: 3,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    _what(),
+      child: Card(
+        margin: const EdgeInsets.only(top: AppSpacing.s8),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (MediaQuery.textScalerOf(context).scale(14) < 20) ...[
+                IconTile(
+                  switch (item.type) {
+                    ActivityType.buy => Icons.north_east_rounded,
+                    ActivityType.sell => Icons.south_west_rounded,
+                    ActivityType.grant => Icons.redeem_rounded,
+                    ActivityType.payout => Icons.task_alt_rounded,
+                  },
+                  size: 30,
+                  color: item.amount.isNegative
+                      ? colors.onSurfaceVariant
+                      : colors.secondary,
+                ),
+                const SizedBox(width: AppSpacing.s8),
+              ],
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _what(),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurface,
+                        fontWeight: AppTypography.semiBold,
+                      ),
+                    ),
+                    if (ticker != null)
+                      Obx(
+                        () => Text(controller.titles.of(ticker), style: muted),
+                      ),
+                    if (detail != null) Text(detail, style: muted),
+                    Text(Formatters.time(item.occurredAt), style: muted),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              // Long amounts wrap at 200% text instead of overflowing.
+              Expanded(
+                flex: 2,
+                child: Align(
+                  alignment: AlignmentDirectional.topEnd,
+                  child: PointsText.change(
+                    item.amount,
+                    textAlign: TextAlign.end,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurface,
+                      color: item.amount.isNegative
+                          ? colors.onSurface
+                          : colors.secondary,
                       fontWeight: AppTypography.semiBold,
                     ),
                   ),
-                  if (ticker != null)
-                    Text(controller.titles.of(ticker), style: muted),
-                  if (detail != null) Text(detail, style: muted),
-                  Text(Formatters.time(item.occurredAt), style: muted),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.s12),
-            // Long amounts wrap at 200% text instead of overflowing.
-            Expanded(
-              flex: 2,
-              child: Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: PointsText.change(
-                  item.amount,
-                  textAlign: TextAlign.end,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: AppTypography.semiBold,
-                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

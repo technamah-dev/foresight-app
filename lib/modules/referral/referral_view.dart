@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
+import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/referrals.dart';
@@ -44,24 +46,45 @@ class _Invite extends StatelessWidget {
     final summary = data.summary;
     final note = summary.rewardNote;
     final board = data.board;
-    return ListView(
+    return SectionList(
       padding: const EdgeInsets.all(16),
-      children: <Widget>[
-        Text('referral.your_code'.tr, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(summary.code, style: theme.textTheme.headlineSmall),
-            ),
-            TextButton.icon(
-              onPressed: () => unawaited(controller.copyCode()),
-              icon: const Icon(Icons.copy),
-              label: Text('referral.copy'.tr),
-            ),
-          ],
+      header: <Widget>[
+        Spotlight(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'referral.your_code'.tr,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.secondaryContainer,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      summary.code,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: theme.colorScheme.onPrimary,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.onPrimary,
+                    ),
+                    onPressed: () => unawaited(controller.copyCode()),
+                    icon: const Icon(Icons.copy),
+                    label: Text('referral.copy'.tr),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Text(
           ReferralViewModel.joinedKey(summary.joinedCount).trParams(
             <String, String>{'count': Formatters.count(summary.joinedCount)},
@@ -76,6 +99,7 @@ class _Invite extends StatelessWidget {
           maxLength: ReferralCode.maxLength,
           autocorrect: false,
           enableSuggestions: false,
+          enableIMEPersonalizedLearning: false,
           textCapitalization: TextCapitalization.characters,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => unawaited(controller.redeem()),
@@ -93,11 +117,10 @@ class _Invite extends StatelessWidget {
         const Divider(height: 32),
         Text('referral.leaderboard'.tr, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
-        if (board.isAlone)
-          Text('referral.alone'.tr)
-        else
-          for (final entry in board.entries) _EntryRow(entry: entry),
+        if (board.isAlone) Text('referral.alone'.tr),
       ],
+      itemCount: board.isAlone ? 0 : board.entries.length,
+      itemBuilder: (context, index) => _EntryRow(entry: board.entries[index]),
     );
   }
 }

@@ -12,6 +12,9 @@ abstract interface class PushService {
   /// The device's push token, or null without permission or a provider.
   Future<String?> token();
 
+  /// Invalidate this installation's token when its session ends. Best effort.
+  Future<void> unregister();
+
   /// A new token, when the provider replaces the old one.
   Stream<String> get tokenRefreshes;
 
@@ -47,6 +50,9 @@ final class UnavailablePushService implements PushService {
 
   @override
   Future<String?> token() async => null;
+
+  @override
+  Future<void> unregister() async {}
 
   @override
   Stream<String> get tokenRefreshes => const Stream<String>.empty();

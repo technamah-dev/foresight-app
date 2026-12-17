@@ -12,7 +12,7 @@ import 'package:get/get.dart';
 
 /// Deletes the account after the user ticks "I understand", confirms, and
 /// passes the biometric or device-passcode check (build prompt §9).
-// TODO(sprint-5): server step-up (a fresh code) before deletion, together
+// TODO(backend): server step-up (a fresh code) before deletion, together
 // with contact-detail changes; it needs a backend contract.
 class AccountDeletionViewModel extends GetxController {
   AccountDeletionViewModel({
@@ -37,15 +37,21 @@ class AccountDeletionViewModel extends GetxController {
   bool get canDelete => understood.value && !deleting;
 
   Future<void> delete() async {
-    if (!canDelete) return;
+    if (isClosed || !canDelete) return;
+    // Reserve the action before either asynchronous confirmation.
+    state.value = const ViewLoading<void>();
     final confirmed = await _dialog.confirm(
       titleKey: 'account_deletion.confirm_title',
       messageKey: 'account_deletion.confirm_message',
       confirmKey: 'account_deletion.confirm',
       destructive: true,
     );
-    if (!confirmed || !await _verifyUser()) return;
-    state.value = const ViewLoading<void>();
+    if (isClosed) return;
+    if (!confirmed || !await _verifyUser()) {
+      state.value = const ViewIdle<void>();
+      return;
+    }
+    if (isClosed) return;
     switch (await _account.deleteAccount()) {
       case Ok():
         _analytics.track(const AccountDeleted());

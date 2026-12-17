@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
@@ -94,12 +95,9 @@ class _Payout extends StatelessWidget {
         vertical: AppSpacing.screenVertical,
       ),
       children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(
-            'payout.resolved'.trParams(<String, String>{'result': resultLabel}),
-            style: theme.textTheme.headlineSmall,
-          ),
+        ScreenHeading(
+          'payout.resolved'.trParams(<String, String>{'result': resultLabel}),
+          icon: Icons.fact_check_outlined,
         ),
         const SizedBox(height: AppSpacing.s8),
         Obx(

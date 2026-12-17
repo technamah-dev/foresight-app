@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/core/errors/app_failure.dart';
+import 'package:foresight/core/services/privacy_policy_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/otp_challenge.dart';
@@ -10,6 +11,7 @@ import 'package:foresight/data/repositories/auth_repository.dart';
 import 'package:foresight/modules/sign_up/sign_up_view_model.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/recording_analytics_service.dart';
 
@@ -35,6 +37,7 @@ void main() {
     viewModel = SignUpViewModel(
       auth: auth,
       navigation: navigation,
+      privacyPolicy: PrivacyPolicyService(dialog: FakeDialogService()),
       analytics: analytics,
     );
   });

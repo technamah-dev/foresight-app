@@ -100,10 +100,7 @@ void main() {
   ) async {
     await open(tester, fill: fill);
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await expectAccessibleScreen(tester);
   });
 
   testWidgets('each row reads out as one label and value', (tester) async {

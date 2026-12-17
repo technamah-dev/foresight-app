@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/services/purchases_service.dart';
@@ -65,17 +66,33 @@ class _Page extends StatelessWidget {
     children: <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-        child: Text(
-          'pro.adds'.tr,
-          style: Theme.of(context).textTheme.titleMedium,
+        child: Spotlight(
+          child: Row(
+            children: [
+              Icon(
+                Icons.workspace_premium_rounded,
+                color: Theme.of(context).colorScheme.onPrimary,
+                size: 36,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'pro.adds'.tr,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       const ListTile(
-        leading: Icon(Icons.article_outlined),
+        leading: IconTile(Icons.auto_awesome_outlined),
         title: _Translated('pro.ai_briefs'),
       ),
       const ListTile(
-        leading: Icon(Icons.notifications_active_outlined),
+        leading: IconTile(Icons.notifications_active_outlined),
         title: _Translated('pro.custom_alerts'),
       ),
       const Divider(),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/limits.dart';
@@ -44,6 +45,7 @@ class _Reminders extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 8),
     children: <Widget>[
       ListTile(
+        leading: const IconTile(Icons.timer_outlined),
         title: Text(
           'limits.reminders'.tr,
           style: Theme.of(context).textTheme.titleMedium,
@@ -60,6 +62,8 @@ class _Reminders extends StatelessWidget {
             children: <Widget>[
               for (final option in controller.options(limits))
                 RadioListTile<int>(
+                  tileColor: Theme.of(context).colorScheme.surface,
+                  activeColor: Theme.of(context).colorScheme.secondary,
                   value: option,
                   enabled: !controller.saving.value,
                   title: Text(
