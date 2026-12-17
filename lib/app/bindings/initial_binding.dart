@@ -9,6 +9,7 @@ import 'package:foresight/app/startup/session_reminder_service.dart';
 import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/network/connection_monitor.dart';
 import 'package:foresight/core/security/app_check_service.dart';
 import 'package:foresight/core/security/app_lock_service.dart';
 import 'package:foresight/core/security/biometric_service.dart';
@@ -25,9 +26,11 @@ import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/repositories/alerts_repository.dart';
+import 'package:foresight/data/repositories/config_repository.dart';
 import 'package:foresight/data/repositories/limits_repository.dart';
 import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
+import 'package:foresight/modules/offline/offline_banner_view_model.dart';
 import 'package:get/get.dart';
 
 /// App-wide services. Everything here is permanent and registered under its
@@ -53,6 +56,7 @@ class InitialBinding extends Bindings {
       ..put<SessionManager>(services.session, permanent: true)
       ..put<SessionService>(services.session, permanent: true)
       ..put<ApiClient>(services.api, permanent: true)
+      ..put<ConnectionMonitor>(services.connection, permanent: true)
       ..put<AppCheckService>(services.appCheck, permanent: true)
       ..put<RaspService>(services.rasp, permanent: true)
       ..put<RealMoneyGate>(
@@ -104,6 +108,13 @@ class InitialBinding extends Bindings {
       analytics: Get.find<AnalyticsService>(),
     );
     Get
+      ..put<OfflineBannerViewModel>(
+        OfflineBannerViewModel(
+          connection: services.connection,
+          config: Get.find<ConfigRepository>(),
+        ),
+        permanent: true,
+      )
       ..put<SessionReminderService>(reminders, permanent: true)
       ..put<DeviceRegistration>(
         DeviceRegistration(

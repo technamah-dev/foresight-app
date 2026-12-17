@@ -276,4 +276,51 @@ void main() {
 
     expect(trading.activityCalls, isEmpty);
   });
+
+  group('pull to refresh (Sprint 18)', () {
+    test('a failure keeps the items and marks them stale', () async {
+      final viewModel = await ready();
+      trading.onActivity = (_) => const Err<ActivityPage>(NetworkFailure());
+      final refresh = viewModel.reload();
+      expect(viewModel.state.value, isA<ViewData<List<ActivityItem>>>());
+      await refresh;
+
+      expect(ids(viewModel), <String>['act_6', 'act_5', 'act_4']);
+      expect(viewModel.stale.value, isTrue);
+
+      trading.onActivity = (cursor) => Ok<ActivityPage>(page(cursor));
+      await viewModel.reload();
+      expect(viewModel.stale.value, isFalse);
+    });
+
+    test('starts again from the first page', () async {
+      final viewModel = await ready();
+      await viewModel.loadMore();
+      expect(ids(viewModel), hasLength(6));
+
+      await viewModel.reload();
+      expect(trading.activityCalls, <String?>[null, 'page-2', null]);
+      expect(ids(viewModel), <String>['act_6', 'act_5', 'act_4']);
+      expect(viewModel.hasMore.value, isTrue);
+    });
+
+    test('with nothing on screen, a failure shows the error', () async {
+      trading.onActivity = (_) => const Err<ActivityPage>(NetworkFailure());
+      final viewModel = await ready();
+      await viewModel.reload();
+
+      expect(viewModel.state.value, isA<ViewFailure<List<ActivityItem>>>());
+      expect(viewModel.stale.value, isFalse);
+    });
+
+    test('Retry after a stale refresh clears the notice', () async {
+      final viewModel = await ready();
+      trading.onActivity = (_) => const Err<ActivityPage>(NetworkFailure());
+      await viewModel.reload();
+      await viewModel.load();
+
+      expect(viewModel.state.value, isA<ViewFailure<List<ActivityItem>>>());
+      expect(viewModel.stale.value, isFalse);
+    });
+  });
 }

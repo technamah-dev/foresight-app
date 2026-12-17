@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/widgets/brand.dart';
+import 'package:foresight/app/widgets/stale_data_banner.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/market_notice.dart';
@@ -63,6 +64,13 @@ class LibraryView extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.s16),
         children: [
+          if (controller.inboxStale.value) ...[
+            StaleDataBanner(
+              messageKey: 'common.stale',
+              onRetry: () => unawaited(controller.show(page)),
+            ),
+            const SizedBox(height: AppSpacing.s12),
+          ],
           Card(
             margin: EdgeInsets.zero,
             child: SwitchListTile.adaptive(
@@ -150,6 +158,7 @@ class LibraryView extends StatelessWidget {
     final visible = controller.visibleMarkets(data);
     final order = controller.order.value;
     final hasQuery = controller.query.value.isNotEmpty;
+    final stale = controller.savedStale.value;
     return RefreshIndicator(
       onRefresh: () => controller.show(page),
       child: ListView.builder(
@@ -161,6 +170,13 @@ class LibraryView extends StatelessWidget {
           if (index == 0) {
             return Column(
               children: [
+                if (stale) ...[
+                  StaleDataBanner(
+                    messageKey: 'common.stale',
+                    onRetry: () => unawaited(controller.show(page)),
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                ],
                 TextField(
                   controller: controller.search,
                   onChanged: (text) => controller.query.value = text,

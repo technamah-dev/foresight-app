@@ -359,4 +359,48 @@ void main() {
       expect(shown(viewModel).board.isAlone, isTrue);
     });
   });
+
+  group('refresh keeps what is on screen (Sprint 18)', () {
+    test('a failed refresh keeps the code and board, marked stale', () async {
+      final viewModel = await ready();
+      addTearDown(viewModel.onClose);
+      referrals.boardResult = const Err<Leaderboard>(NetworkFailure());
+      final refresh = viewModel.reload();
+      expect(viewModel.state.value, isA<ViewData<InviteData>>());
+      await refresh;
+
+      expect(shown(viewModel).summary.code, 'SAMPLE7');
+      expect(viewModel.stale.value, isTrue);
+
+      referrals.boardResult = Ok<Leaderboard>(friendsBoard());
+      await viewModel.reload();
+      expect(viewModel.stale.value, isFalse);
+      expect(shown(viewModel).board.entries, hasLength(3));
+    });
+
+    test(
+      'a failed read-back after a failed write still replaces the screen',
+      () async {
+        final viewModel = await ready();
+        addTearDown(viewModel.onClose);
+        referrals
+          ..sharingFailure = const NetworkFailure()
+          ..boardResult = const Err<Leaderboard>(NetworkFailure());
+        await viewModel.changeSharing(sharing: true);
+
+        expect(viewModel.state.value, isA<ViewFailure<InviteData>>());
+        expect(viewModel.stale.value, isFalse);
+      },
+    );
+
+    test('with nothing loaded yet, a failed refresh shows the error', () async {
+      referrals.summaryResult = const Err<ReferralSummary>(NetworkFailure());
+      final viewModel = await ready();
+      addTearDown(viewModel.onClose);
+      await viewModel.reload();
+
+      expect(viewModel.state.value, isA<ViewFailure<InviteData>>());
+      expect(viewModel.stale.value, isFalse);
+    });
+  });
 }

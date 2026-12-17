@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/app/widgets/section_list.dart';
+import 'package:foresight/app/widgets/stale_data_banner.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/alert.dart';
@@ -44,66 +45,81 @@ class _Alerts extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final alerts = controller.customAlerts;
-    return SectionList(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      header: <Widget>[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: Obx(
-            () => ScreenHeading(
-              controller.title,
-              icon: Icons.notifications_active_outlined,
-            ),
-          ),
-        ),
-        Obx(
-          () => controller.showNotificationsNote
-              ? NotificationsOffNote(
-                  onTurnOn: () => unawaited(controller.turnOnNotifications()),
-                )
-              : const SizedBox.shrink(),
-        ),
-        for (final type in AlertType.standard)
+    return RefreshIndicator(
+      onRefresh: controller.reload,
+      child: SectionList(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        header: <Widget>[
           Obx(
-            () => SwitchListTile(
-              activeTrackColor: Theme.of(context).colorScheme.secondary,
-              title: Text(alertLabel(type)),
-              value: controller.isOn(type),
-              onChanged: controller.saving.containsKey(type)
-                  ? null
-                  : (on) => unawaited(controller.setAlert(type, on: on)),
-            ),
+            () => controller.stale.value
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: StaleDataBanner(
+                      messageKey: 'common.stale',
+                      onRetry: () => unawaited(controller.reload()),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Text('market_alerts.custom'.tr, style: textTheme.titleSmall),
-        ),
-        Obx(
-          () => controller.pro.value
-              ? _CustomForm(controller: controller)
-              : _ProNote(controller: controller),
-        ),
-      ],
-      itemCount: alerts.length,
-      itemBuilder: (context, index) {
-        final alert = alerts[index];
-        return Obx(
-          () => ListTile(
-            title: Text(alertLabel(alert.type, threshold: alert.threshold)),
-            trailing: IconButton(
-              tooltip: 'alerts.delete'.tr,
-              icon: Icon(
-                Icons.delete_outline,
-                color: Theme.of(context).colorScheme.error,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Obx(
+              () => ScreenHeading(
+                controller.title,
+                icon: Icons.notifications_active_outlined,
               ),
-              onPressed: controller.deleting.contains(alert.id)
-                  ? null
-                  : () => unawaited(controller.delete(alert)),
             ),
           ),
-        );
-      },
+          Obx(
+            () => controller.showNotificationsNote
+                ? NotificationsOffNote(
+                    onTurnOn: () => unawaited(controller.turnOnNotifications()),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          for (final type in AlertType.standard)
+            Obx(
+              () => SwitchListTile(
+                activeTrackColor: Theme.of(context).colorScheme.secondary,
+                title: Text(alertLabel(type)),
+                value: controller.isOn(type),
+                onChanged: controller.saving.containsKey(type)
+                    ? null
+                    : (on) => unawaited(controller.setAlert(type, on: on)),
+              ),
+            ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text('market_alerts.custom'.tr, style: textTheme.titleSmall),
+          ),
+          Obx(
+            () => controller.pro.value
+                ? _CustomForm(controller: controller)
+                : _ProNote(controller: controller),
+          ),
+        ],
+        itemCount: alerts.length,
+        itemBuilder: (context, index) {
+          final alert = alerts[index];
+          return Obx(
+            () => ListTile(
+              title: Text(alertLabel(alert.type, threshold: alert.threshold)),
+              trailing: IconButton(
+                tooltip: 'alerts.delete'.tr,
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                onPressed: controller.deleting.contains(alert.id)
+                    ? null
+                    : () => unawaited(controller.delete(alert)),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

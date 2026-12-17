@@ -10,6 +10,7 @@ import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
 import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/side_toggle.dart';
+import 'package:foresight/app/widgets/stale_data_banner.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/practice.dart';
@@ -57,59 +58,73 @@ class _History extends StatelessWidget {
   Widget _build(BuildContext context) {
     final theme = Theme.of(context);
     final error = controller.moreError.value;
-    return SectionList(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.screenHorizontal,
-        vertical: AppSpacing.screenVertical,
-      ),
-      header: const <Widget>[
-        _StatementsRow(),
-        SizedBox(height: AppSpacing.sectionGap),
-      ],
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final tile = _ActivityTile(item: items[index], controller: controller);
-        final date = ActivityViewModel.headingAt(items, index);
-        if (date == null) return tile;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (index > 0) const SizedBox(height: AppSpacing.s12),
-            Semantics(
-              header: true,
-              child: Text(
-                Formatters.date(date),
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
+    return RefreshIndicator(
+      onRefresh: controller.reload,
+      child: SectionList(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenHorizontal,
+          vertical: AppSpacing.screenVertical,
+        ),
+        header: <Widget>[
+          if (controller.stale.value) ...<Widget>[
+            StaleDataBanner(
+              messageKey: 'common.stale',
+              onRetry: () => unawaited(controller.reload()),
             ),
-            tile,
+            const SizedBox(height: AppSpacing.sectionGap),
           ],
-        );
-      },
-      footer: <Widget>[
-        const SizedBox(height: AppSpacing.s12),
-        if (error != null) ...<Widget>[
-          FailureNote(failure: error),
-          const SizedBox(height: AppSpacing.s8),
-        ],
-        if (controller.hasMore.value) ...<Widget>[
-          OutlinedButton(
-            onPressed: controller.loadingMore.value
-                ? null
-                : () => unawaited(controller.loadMore()),
-            child: Text(
-              (controller.loadingMore.value
-                      ? 'common.loading'
-                      : 'activity.load_more')
-                  .tr,
-            ),
-          ),
+          const _StatementsRow(),
           const SizedBox(height: AppSpacing.sectionGap),
         ],
-        const PracticeDisclaimer(),
-      ],
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final tile = _ActivityTile(
+            item: items[index],
+            controller: controller,
+          );
+          final date = ActivityViewModel.headingAt(items, index);
+          if (date == null) return tile;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (index > 0) const SizedBox(height: AppSpacing.s12),
+              Semantics(
+                header: true,
+                child: Text(
+                  Formatters.date(date),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              tile,
+            ],
+          );
+        },
+        footer: <Widget>[
+          const SizedBox(height: AppSpacing.s12),
+          if (error != null) ...<Widget>[
+            FailureNote(failure: error),
+            const SizedBox(height: AppSpacing.s8),
+          ],
+          if (controller.hasMore.value) ...<Widget>[
+            OutlinedButton(
+              onPressed: controller.loadingMore.value
+                  ? null
+                  : () => unawaited(controller.loadMore()),
+              child: Text(
+                (controller.loadingMore.value
+                        ? 'common.loading'
+                        : 'activity.load_more')
+                    .tr,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sectionGap),
+          ],
+          const PracticeDisclaimer(),
+        ],
+      ),
     );
   }
 }

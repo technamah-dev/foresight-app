@@ -80,6 +80,10 @@ class AlertsViewModel extends GetxController {
         const ViewLoading<List<MarketNotice>>(),
       );
   final RxSet<String> pending = <String>{}.obs;
+
+  /// A refresh of the watchlist or the inbox failed; what shows may be old.
+  final RxBool savedStale = false.obs;
+  final RxBool inboxStale = false.obs;
   final RxBool unreadOnly = false.obs;
   final RxBool pushPaused = false.obs;
   final RxBool updatingInbox = false.obs;
@@ -133,30 +137,38 @@ class AlertsViewModel extends GetxController {
       return;
     }
     final generation = ++_generation;
+    // A list already on screen stays while it reloads, and stays marked
+    // stale if the reload fails (Sprint 18 spec T2).
     if (next == LibraryPage.saved) {
-      saved.value = const ViewLoading<List<String>>();
+      final keeping = saved.value is ViewData<List<String>>;
+      if (!keeping) saved.value = const ViewLoading<List<String>>();
       final result = await repo.saved();
       if (_closed || generation != _generation) return;
       switch (result) {
         case Ok(:final value):
+          savedStale.value = false;
           saved.value = value.isEmpty
               ? const ViewEmpty<List<String>>()
               : ViewData(value);
           titles.load(value);
         case Err(:final failure):
-          saved.value = ViewFailure(failure);
+          savedStale.value = keeping;
+          if (!keeping) saved.value = ViewFailure(failure);
       }
     } else {
-      inbox.value = const ViewLoading<List<MarketNotice>>();
+      final keeping = inbox.value is ViewData<List<MarketNotice>>;
+      if (!keeping) inbox.value = const ViewLoading<List<MarketNotice>>();
       final result = await repo.notices();
       if (_closed || generation != _generation) return;
       switch (result) {
         case Ok(:final value):
+          inboxStale.value = false;
           pushPaused.value = value.pushPaused;
           inbox.value = ViewData(value.items);
           titles.load(value.items.map((n) => n.event.ticker));
         case Err(:final failure):
-          inbox.value = ViewFailure(failure);
+          inboxStale.value = keeping;
+          if (!keeping) inbox.value = ViewFailure(failure);
       }
     }
   }
@@ -253,17 +265,25 @@ class AlertsViewModel extends GetxController {
     _ => const <Alert>[],
   };
 
+  /// A refresh of the alert rules failed; the rules shown may be old.
+  final RxBool stale = false.obs;
+
+  /// The alert rules. Rules already on screen stay while they reload, and
+  /// stay marked stale if the reload fails.
   Future<void> load() async {
     final generation = ++_generation;
-    state.value = const ViewLoading<List<Alert>>();
+    final keeping = state.value is ViewData<List<Alert>>;
+    if (!keeping) state.value = const ViewLoading<List<Alert>>();
     final result = await _alerts.alerts();
     if (_closed || generation != _generation) return;
     switch (result) {
       case Ok(:final value):
+        stale.value = false;
         _show(value);
         titles.load(value.map((alert) => alert.ticker));
       case Err(:final failure):
-        state.value = ViewFailure<List<Alert>>(failure);
+        stale.value = keeping;
+        if (!keeping) state.value = ViewFailure<List<Alert>>(failure);
     }
   }
 

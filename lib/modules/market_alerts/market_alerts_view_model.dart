@@ -112,23 +112,38 @@ class MarketAlertsViewModel extends GetxController {
     super.onClose();
   }
 
-  Future<void> load() async {
+  /// A refresh failed: the switches and custom alerts may be out of date.
+  final RxBool stale = false.obs;
+
+  /// This market's alerts, replacing the screen. Retry calls it again.
+  Future<void> load() => _load(keep: false);
+
+  /// Pull to refresh: a failure keeps the alerts on screen and marks them
+  /// stale (Sprint 18 spec T2, T3).
+  Future<void> reload() => _load(keep: true);
+
+  Future<void> _load({required bool keep}) async {
     final ticker = this.ticker;
     if (ticker == null) {
       state.value = const ViewFailure<List<Alert>>(NotFoundFailure());
       return;
     }
     final generation = ++_generation;
-    state.value = const ViewLoading<List<Alert>>();
+    final keeping = keep && state.value is ViewData<List<Alert>>;
+    if (!keeping) state.value = const ViewLoading<List<Alert>>();
     final result = await _alerts.alerts();
     if (_closed || generation != _generation) return;
-    state.value = switch (result) {
-      Ok(:final value) => ViewData<List<Alert>>(<Alert>[
-        for (final alert in value)
-          if (alert.ticker == ticker) alert,
-      ]),
-      Err(:final failure) => ViewFailure<List<Alert>>(failure),
-    };
+    switch (result) {
+      case Ok(:final value):
+        stale.value = false;
+        state.value = ViewData<List<Alert>>(<Alert>[
+          for (final alert in value)
+            if (alert.ticker == ticker) alert,
+        ]);
+      case Err(:final failure):
+        stale.value = keeping;
+        if (!keeping) state.value = ViewFailure<List<Alert>>(failure);
+    }
   }
 
   Future<void> _readPermission() async {

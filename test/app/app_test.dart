@@ -9,10 +9,12 @@ import 'package:foresight/app/theme/semantic_colors.dart';
 import 'package:foresight/app/translations/app_translations.dart';
 import 'package:foresight/app/translations/en_us.dart';
 import 'package:foresight/core/network/api_endpoints.dart';
+import 'package:foresight/core/network/connection_monitor.dart';
 import 'package:foresight/core/security/privacy_cover.dart';
 import 'package:foresight/core/security/rasp_service.dart';
 import 'package:foresight/modules/app_lock/app_lock_view.dart';
 import 'package:foresight/modules/home/home_view.dart';
+import 'package:foresight/modules/offline/offline_banner_view_model.dart';
 import 'package:get/get.dart';
 
 import '../helpers/fake_app_lock_service.dart';
@@ -259,5 +261,66 @@ void main() {
     await tester.pumpAndSettle();
     expect(screen.acquireCalls, 3);
     expect(screen.isProtected, isFalse);
+  });
+
+  group('offline banner (Sprint 18)', () {
+    const banner = "You're offline. Some information may be out of date.";
+
+    Future<ConnectionMonitor> bootWith(
+      WidgetTester tester, {
+      FakeAppLockService? appLock,
+    }) async {
+      onboard();
+      final connection = ConnectionMonitor();
+      addTearDown(connection.close);
+      await tester.pumpWidget(
+        ForesightApp(
+          initialBinding: TestInitialBinding(
+            session: session,
+            api: RecordingApiClient(onboardedServer),
+            connection: connection,
+            appLock: appLock,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return connection;
+    }
+
+    testWidgets('shows over Home while the backend cannot be reached', (
+      tester,
+    ) async {
+      final connection = await bootWith(tester);
+      expect(find.byType(HomeView), findsOneWidget);
+      expect(find.text(banner), findsNothing);
+
+      connection.reportUnreachable();
+      await tester.pump();
+      expect(find.text(banner), findsOneWidget);
+      expect(find.byType(HomeView), findsOneWidget);
+
+      connection.reportReachable();
+      await tester.pump();
+      expect(find.text(banner), findsNothing);
+    });
+
+    testWidgets('the app lock hides it from touch and screen readers', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final connection = await bootWith(
+        tester,
+        appLock: FakeAppLockService(locked: true),
+      );
+      connection.reportUnreachable();
+      await tester.pump();
+
+      expect(find.bySemanticsLabel(banner), findsNothing);
+      await tester.tap(find.text('Try again').first, warnIfMissed: false);
+      await tester.pump();
+      expect(Get.find<OfflineBannerViewModel>().checking.value, isFalse);
+      handle.dispose();
+      connection.reportReachable();
+    });
   });
 }

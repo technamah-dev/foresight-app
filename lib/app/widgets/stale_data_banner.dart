@@ -4,11 +4,17 @@ import 'package:foresight/app/theme/semantic_colors.dart';
 import 'package:get/get.dart';
 
 /// Shown above data that a refresh could not update: the data stays, and
-/// this says it may be out of date. Announced when it appears.
+/// this says it may be out of date. Announced when it appears. Market
+/// screens say prices; other screens pass `common.stale`.
 class StaleDataBanner extends StatelessWidget {
-  const StaleDataBanner({this.onRetry, super.key});
+  const StaleDataBanner({
+    this.onRetry,
+    this.messageKey = 'market.stale',
+    super.key,
+  });
 
   final VoidCallback? onRetry;
+  final String messageKey;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +51,7 @@ class StaleDataBanner extends StatelessWidget {
                         vertical: AppSpacing.s8,
                       ),
                       child: Text(
-                        'market.stale'.tr,
+                        messageKey.tr,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.warning,
                         ),

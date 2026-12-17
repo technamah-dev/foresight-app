@@ -47,16 +47,27 @@ class ActivityViewModel extends GetxController {
     unawaited(load());
   }
 
+  /// A refresh failed: the items shown may be out of date.
+  final RxBool stale = false.obs;
+
   /// The first page. Retry calls this again.
-  Future<void> load() async {
+  Future<void> load() => _load(keep: false);
+
+  /// Pull to refresh: starts again from the first page. A failure keeps the
+  /// items on screen and marks them stale (Sprint 18 spec T2, T3).
+  Future<void> reload() => _load(keep: true);
+
+  Future<void> _load({required bool keep}) async {
     final generation = ++_generation;
-    state.value = const ViewLoading<List<ActivityItem>>();
+    final keeping = keep && state.value is ViewData<List<ActivityItem>>;
+    if (!keeping) state.value = const ViewLoading<List<ActivityItem>>();
     loadingMore.value = false;
     moreError.value = null;
     final result = await _trading.activity();
     if (_closed || generation != _generation) return;
     switch (result) {
       case Ok(:final value):
+        stale.value = false;
         _cursor = value.cursor;
         hasMore.value = value.hasMore;
         state.value = value.items.isEmpty
@@ -64,7 +75,12 @@ class ActivityViewModel extends GetxController {
             : ViewData<List<ActivityItem>>(value.items);
         titles.load(_tickers(value.items));
       case Err(:final failure):
-        state.value = ViewFailure<List<ActivityItem>>(failure);
+        if (keeping) {
+          stale.value = true;
+        } else {
+          stale.value = false;
+          state.value = ViewFailure<List<ActivityItem>>(failure);
+        }
     }
   }
 

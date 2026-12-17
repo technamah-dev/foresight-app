@@ -5,6 +5,7 @@ import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/primary_button.dart';
 import 'package:foresight/app/widgets/section_list.dart';
+import 'package:foresight/app/widgets/stale_data_banner.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/referrals.dart';
@@ -29,7 +30,7 @@ class ReferralView extends GetView<ReferralViewModel> {
                 controller.busy ||
                     controller.state.value is ViewLoading<InviteData>
                 ? null
-                : () => unawaited(controller.load()),
+                : () => unawaited(controller.reload()),
           ),
         ),
       ],
@@ -61,118 +62,133 @@ class _Invite extends StatelessWidget {
     final summary = data.summary;
     final note = summary.rewardNote;
     final board = data.board;
-    return SectionList(
-      padding: const EdgeInsets.all(16),
-      header: <Widget>[
-        Spotlight(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'referral.your_code'.tr,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.secondaryContainer,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                summary.code,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: theme.colorScheme.onPrimary,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Obx(
-                () => Wrap(
-                  spacing: 8,
-                  children: [
-                    TextButton.icon(
-                      style: TextButton.styleFrom(
-                        foregroundColor: theme.colorScheme.onPrimary,
-                      ),
-                      onPressed: controller.replacing.value
-                          ? null
-                          : () => unawaited(controller.copyCode()),
-                      icon: const Icon(Icons.copy),
-                      label: Text('referral.copy'.tr),
+    return RefreshIndicator(
+      onRefresh: controller.reload,
+      child: SectionList(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        header: <Widget>[
+          Obx(
+            () => controller.stale.value
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: StaleDataBanner(
+                      messageKey: 'common.stale',
+                      onRetry: () => unawaited(controller.reload()),
                     ),
-                    TextButton.icon(
-                      style: TextButton.styleFrom(
-                        foregroundColor: theme.colorScheme.onPrimary,
-                      ),
-                      onPressed: controller.busy
-                          ? null
-                          : () => unawaited(controller.replaceCode()),
-                      icon: const Icon(Icons.autorenew_rounded),
-                      label: Text('referral.replace'.tr),
-                    ),
-                  ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+          Spotlight(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'referral.your_code'.tr,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.secondaryContainer,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          ReferralViewModel.joinedKey(summary.joinedCount).trParams(
-            <String, String>{'count': Formatters.count(summary.joinedCount)},
-          ),
-        ),
-        if (note != null) ...<Widget>[const SizedBox(height: 8), Text(note)],
-        const Divider(height: 32),
-        Text('referral.friend_code'.tr, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 6),
-        Text('referral.link_hint'.tr, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
-        TextField(
-          controller: controller.friendCode,
-          maxLength: ReferralCode.maxLength,
-          autocorrect: false,
-          enableSuggestions: false,
-          enableIMEPersonalizedLearning: false,
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => unawaited(controller.redeem()),
-          decoration: InputDecoration(
-            labelText: 'referral.friend_code_label'.tr,
-          ),
-        ),
-        Obx(
-          () => PrimaryButton(
-            label: 'referral.redeem'.tr,
-            loading: controller.redeeming.value,
-            onPressed:
-                controller.replacing.value || controller.savingSharing.value
-                ? null
-                : () => unawaited(controller.redeem()),
-          ),
-        ),
-        const Divider(height: 32),
-        Text('referral.leaderboard'.tr, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Obx(
-          () => Card(
-            margin: EdgeInsets.zero,
-            child: SwitchListTile.adaptive(
-              title: Text('referral.share'.tr),
-              subtitle: Text('referral.share_hint'.tr),
-              value: board.sharing,
-              onChanged: controller.busy
-                  ? null
-                  : (value) =>
-                        unawaited(controller.changeSharing(sharing: value)),
+                const SizedBox(height: 8),
+                Text(
+                  summary.code,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: theme.colorScheme.onPrimary,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Obx(
+                  () => Wrap(
+                    spacing: 8,
+                    children: [
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          foregroundColor: theme.colorScheme.onPrimary,
+                        ),
+                        onPressed: controller.replacing.value
+                            ? null
+                            : () => unawaited(controller.copyCode()),
+                        icon: const Icon(Icons.copy),
+                        label: Text('referral.copy'.tr),
+                      ),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          foregroundColor: theme.colorScheme.onPrimary,
+                        ),
+                        onPressed: controller.busy
+                            ? null
+                            : () => unawaited(controller.replaceCode()),
+                        icon: const Icon(Icons.autorenew_rounded),
+                        label: Text('referral.replace'.tr),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        if (!board.sharing)
-          Text('referral.private'.tr)
-        else if (board.isAlone)
-          Text('referral.alone'.tr),
-      ],
-      itemCount: !board.sharing || board.isAlone ? 0 : board.entries.length,
-      itemBuilder: (context, index) => _EntryRow(entry: board.entries[index]),
+          const SizedBox(height: 12),
+          Text(
+            ReferralViewModel.joinedKey(summary.joinedCount).trParams(
+              <String, String>{'count': Formatters.count(summary.joinedCount)},
+            ),
+          ),
+          if (note != null) ...<Widget>[const SizedBox(height: 8), Text(note)],
+          const Divider(height: 32),
+          Text('referral.friend_code'.tr, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 6),
+          Text('referral.link_hint'.tr, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 8),
+          TextField(
+            controller: controller.friendCode,
+            maxLength: ReferralCode.maxLength,
+            autocorrect: false,
+            enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => unawaited(controller.redeem()),
+            decoration: InputDecoration(
+              labelText: 'referral.friend_code_label'.tr,
+            ),
+          ),
+          Obx(
+            () => PrimaryButton(
+              label: 'referral.redeem'.tr,
+              loading: controller.redeeming.value,
+              onPressed:
+                  controller.replacing.value || controller.savingSharing.value
+                  ? null
+                  : () => unawaited(controller.redeem()),
+            ),
+          ),
+          const Divider(height: 32),
+          Text('referral.leaderboard'.tr, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Obx(
+            () => Card(
+              margin: EdgeInsets.zero,
+              child: SwitchListTile.adaptive(
+                title: Text('referral.share'.tr),
+                subtitle: Text('referral.share_hint'.tr),
+                value: board.sharing,
+                onChanged: controller.busy
+                    ? null
+                    : (value) =>
+                          unawaited(controller.changeSharing(sharing: value)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (!board.sharing)
+            Text('referral.private'.tr)
+          else if (board.isAlone)
+            Text('referral.alone'.tr),
+        ],
+        itemCount: !board.sharing || board.isAlone ? 0 : board.entries.length,
+        itemBuilder: (context, index) => _EntryRow(entry: board.entries[index]),
+      ),
     );
   }
 }

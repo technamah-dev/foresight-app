@@ -6,6 +6,7 @@ import 'package:foresight/core/config/env.dart';
 import 'package:foresight/core/config/feature_flags.dart';
 import 'package:foresight/core/config/flavor.dart';
 import 'package:foresight/core/network/api_client.dart';
+import 'package:foresight/core/network/connection_monitor.dart';
 import 'package:foresight/core/security/app_check_service.dart';
 import 'package:foresight/core/security/app_lock_service.dart';
 import 'package:foresight/core/security/biometric_service.dart';
@@ -22,8 +23,10 @@ import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 import 'package:foresight/data/repositories/alerts_repository.dart';
+import 'package:foresight/data/repositories/config_repository.dart';
 import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/app_lock/app_lock_view_model.dart';
+import 'package:foresight/modules/offline/offline_banner_view_model.dart';
 import 'package:get/get.dart';
 
 import 'fake_app_check_service.dart';
@@ -56,6 +59,7 @@ class TestInitialBinding extends Bindings {
     AppLogger? logger,
     SecureStorageService? storage,
     ApiClient? api,
+    ConnectionMonitor? connection,
     AppCheckService? appCheck,
     RaspService? rasp,
     ScreenProtectionService? screenProtection,
@@ -74,6 +78,7 @@ class TestInitialBinding extends Bindings {
        logger = logger ?? const SilentLogger(),
        storage = storage ?? FakeSecureStorageService(),
        api = api ?? const UnusedApiClient(),
+       connection = connection ?? ConnectionMonitor(),
        appCheck = appCheck ?? FakeAppCheckService(),
        rasp = rasp ?? FakeRaspService(),
        screenProtection = screenProtection ?? FakeScreenProtectionService(),
@@ -93,6 +98,7 @@ class TestInitialBinding extends Bindings {
   final AppLogger logger;
   final SecureStorageService storage;
   final ApiClient api;
+  final ConnectionMonitor connection;
   final AppCheckService appCheck;
   final RaspService rasp;
   final ScreenProtectionService screenProtection;
@@ -121,6 +127,7 @@ class TestInitialBinding extends Bindings {
       ..put<SessionManager>(sessionManager)
       ..put<SessionService>(session)
       ..put<ApiClient>(api)
+      ..put<ConnectionMonitor>(connection)
       ..put<AppCheckService>(appCheck)
       ..put<RaspService>(rasp)
       ..put<RealMoneyGate>(
@@ -156,6 +163,12 @@ class TestInitialBinding extends Bindings {
       logger: logger,
     );
     Get
+      ..put<OfflineBannerViewModel>(
+        OfflineBannerViewModel(
+          connection: connection,
+          config: Get.find<ConfigRepository>(),
+        ),
+      )
       ..put<DeviceRegistration>(
         DeviceRegistration(
           session: sessionManager,

@@ -11,11 +11,15 @@ import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/utils/result.dart';
+import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/datasources/mock/mock_library.dart';
+import 'package:foresight/data/datasources/remote/notices_remote_data_source.dart';
+import 'package:foresight/data/datasources/remote/watchlist_remote_data_source.dart';
 import 'package:foresight/data/models/alert.dart';
 import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/repositories/alerts_repository.dart';
+import 'package:foresight/data/repositories/impl/library_repository_impl.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
 import 'package:foresight/modules/alerts/alerts_binding.dart';
 import 'package:foresight/modules/alerts/alerts_view.dart';
@@ -30,6 +34,7 @@ import '../../helpers/fake_navigation_service.dart';
 import '../../helpers/fake_push_service.dart';
 import '../../helpers/fake_session_manager.dart';
 import '../../helpers/recording_analytics_service.dart';
+import '../../helpers/recording_api_client.dart';
 import '../../helpers/screen_harness.dart';
 import '../market_detail/market_detail_view_model_test.dart'
     show detail, ticker;
@@ -188,6 +193,75 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(detail().market.title), findsWidgets);
         await expectAccessibleScreen(tester);
+      });
+    }
+  }
+
+  for (final page in [LibraryPage.inbox, LibraryPage.saved]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('$page keeps its list after a failed refresh at $scale', (
+        tester,
+      ) async {
+        var offline = false;
+        final api = RecordingApiClient((call) {
+          if (offline) throw const FormatException();
+          return call.path.contains('watchlist')
+              ? {
+                  'tickers': [ticker],
+                }
+              : {
+                  'pushPaused': false,
+                  'items': [
+                    {
+                      'id': 'n1',
+                      'ticker': ticker,
+                      'type': 'result',
+                      'read': true,
+                      'createdAt': '2026-12-16T00:00:00Z',
+                    },
+                  ],
+                };
+        });
+        Get.put<AlertsViewModel>(
+          AlertsViewModel(
+            alerts: alerts,
+            markets: FakeMarketRepository()
+              ..onDetail = ((_) => Ok<MarketDetail>(detail())),
+            push: push,
+            registerDevice: () async {},
+            navigation: navigation,
+            dialog: dialog,
+            analytics: RecordingAnalyticsService(),
+            library: LibraryRepositoryImpl(
+              WatchlistRemoteDataSource(api),
+              NoticesRemoteDataSource(api),
+            ),
+            initial: page,
+          ),
+        );
+        await pumpScreen(tester, const AlertsView(), textScale: scale);
+        await tester.pumpAndSettle();
+
+        offline = true;
+        await tester.fling(
+          find.byType(Scrollable).first,
+          const Offset(0, 400),
+          1000,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('This may be out of date.'), findsOneWidget);
+        final kept = Get.find<AlertsViewModel>();
+        expect(
+          page == LibraryPage.saved ? kept.saved.value : kept.inbox.value,
+          isA<ViewData<Object>>(),
+        );
+        expect(tester.takeException(), isNull);
+        await expectAccessibleScreen(tester);
+
+        offline = false;
+        await tester.tap(find.text('Try again'));
+        await tester.pumpAndSettle();
+        expect(find.text('This may be out of date.'), findsNothing);
       });
     }
   }

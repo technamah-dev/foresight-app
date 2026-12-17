@@ -97,6 +97,7 @@ const Map<String, String> enUs = {
   'common.retry': 'Try again',
   'common.save': 'Save',
   'common.sign_out': 'Sign out',
+  'common.stale': 'This may be out of date.',
   'failure.alert_exists': 'You already have this alert.',
   'failure.alert_limit':
       'You have as many alerts as you can. Delete one to add another.',
@@ -234,6 +235,7 @@ const Map<String, String> enUs = {
   'not_found.body': "We couldn't find that page.",
   'not_found.go_home': 'Go to home',
   'not_found.title': 'Page not found',
+  'offline.banner': "You're offline. Some information may be out of date.",
   'order_result.bought_many': 'You bought @count @side shares',
   'order_result.bought_one': 'You bought 1 @side share',
   'order_result.filled_at': 'Filled',

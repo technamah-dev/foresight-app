@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/section_list.dart';
+import 'package:foresight/app/widgets/stale_data_banner.dart';
 import 'package:foresight/app/widgets/state_views.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/alert.dart';
@@ -66,40 +67,55 @@ class _Alerts extends StatelessWidget {
   final AlertsViewModel controller;
 
   @override
-  Widget build(BuildContext context) => SectionList(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    header: <Widget>[
-      Obx(
-        () => controller.notificationsOn.value
-            ? const SizedBox.shrink()
-            : NotificationsOffNote(
-                onTurnOn: () => unawaited(controller.turnOnNotifications()),
-              ),
-      ),
-    ],
-    itemCount: alerts.length,
-    itemBuilder: (context, index) {
-      final alert = alerts[index];
-      return Obx(
-        () => ListTile(
-          tileColor: Theme.of(context).colorScheme.surface,
-          leading: const IconTile(Icons.notifications_active_outlined),
-          title: Text(controller.titles.of(alert.ticker)),
-          subtitle: Text(alertLabel(alert.type, threshold: alert.threshold)),
-          onTap: () => controller.openMarket(alert),
-          trailing: IconButton(
-            tooltip: 'alerts.delete'.tr,
-            icon: Icon(
-              Icons.delete_outline,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            onPressed: controller.deleting.contains(alert.id)
-                ? null
-                : () => unawaited(controller.delete(alert)),
-          ),
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: controller.load,
+    child: SectionList(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      header: <Widget>[
+        Obx(
+          () => controller.stale.value
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: StaleDataBanner(
+                    messageKey: 'common.stale',
+                    onRetry: () => unawaited(controller.load()),
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
-      );
-    },
+        Obx(
+          () => controller.notificationsOn.value
+              ? const SizedBox.shrink()
+              : NotificationsOffNote(
+                  onTurnOn: () => unawaited(controller.turnOnNotifications()),
+                ),
+        ),
+      ],
+      itemCount: alerts.length,
+      itemBuilder: (context, index) {
+        final alert = alerts[index];
+        return Obx(
+          () => ListTile(
+            tileColor: Theme.of(context).colorScheme.surface,
+            leading: const IconTile(Icons.notifications_active_outlined),
+            title: Text(controller.titles.of(alert.ticker)),
+            subtitle: Text(alertLabel(alert.type, threshold: alert.threshold)),
+            onTap: () => controller.openMarket(alert),
+            trailing: IconButton(
+              tooltip: 'alerts.delete'.tr,
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              onPressed: controller.deleting.contains(alert.id)
+                  ? null
+                  : () => unawaited(controller.delete(alert)),
+            ),
+          ),
+        );
+      },
+    ),
   );
 }
 

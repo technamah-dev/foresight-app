@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:foresight/core/errors/app_exception.dart';
 import 'package:foresight/core/errors/error_mapper.dart';
+import 'package:foresight/core/network/connection_monitor.dart';
 
 /// The only way feature code talks to our backend (never to a partner).
 ///
@@ -59,9 +60,12 @@ abstract final class ApiExtras {
 
 /// [ApiClient] over a Dio instance built by `DioFactory.createApiDio`.
 final class DioApiClient implements ApiClient {
-  DioApiClient(this._dio);
+  DioApiClient(this._dio, {this._connection});
 
   final Dio _dio;
+
+  /// Told whether each request reached the backend (Sprint 18 spec T0).
+  final ConnectionMonitor? _connection;
 
   @override
   Future<Object?> get(
@@ -134,8 +138,15 @@ final class DioApiClient implements ApiClient {
     try {
       response = await request();
     } on DioException catch (error) {
-      throw ErrorMapper.fromDio(error);
+      final mapped = ErrorMapper.fromDio(error);
+      if (error.response != null) {
+        _connection?.reportReachable();
+      } else if (mapped is NetworkException) {
+        _connection?.reportUnreachable();
+      }
+      throw mapped;
     }
+    _connection?.reportReachable();
     return switch (response.data) {
       null || '' => null,
       final Map<Object?, Object?> map => map,
