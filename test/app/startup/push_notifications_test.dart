@@ -5,6 +5,7 @@ import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/startup/push_notifications.dart';
 import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/data/models/device.dart';
 
 import '../../helpers/fake_dialog_service.dart';
@@ -14,6 +15,20 @@ import '../../helpers/fake_push_service.dart';
 import '../../helpers/fake_session_manager.dart';
 
 const _ticker = 'SAMPLE-CPI-27JAN';
+
+class _DelayedDevices extends FakeAlertsRepository {
+  final Completer<void> gate = Completer<void>();
+  final List<String> started = [];
+  @override
+  Future<Result<void>> registerDevice({
+    required String token,
+    required DevicePlatform platform,
+  }) async {
+    started.add(token);
+    await gate.future;
+    return await super.registerDevice(token: token, platform: platform);
+  }
+}
 
 void main() {
   late FakeSessionManager session;
@@ -117,6 +132,74 @@ void main() {
         registration.dispose();
       });
     }
+
+    test(
+      'overlapping refreshes send the latest token after the pending write',
+      () async {
+        final slow = _DelayedDevices();
+        alerts = slow;
+        final registration = make()..start();
+        addTearDown(registration.dispose);
+        await pumpEventQueue();
+        push.currentToken = 'intermediate-token';
+        push.refreshes.add('intermediate-token');
+        await pumpEventQueue();
+        push.currentToken = 'final-token';
+        final done = registration.register();
+        await pumpEventQueue();
+        expect(slow.started, ['fake-push-token']);
+        slow.gate.complete();
+        await done;
+        expect(slow.started, ['fake-push-token', 'final-token']);
+        expect(slow.devices.last.token, 'final-token');
+      },
+    );
+
+    test('a queued registration rechecks permission', () async {
+      final slow = _DelayedDevices();
+      alerts = slow;
+      final registration = make()..start();
+      addTearDown(registration.dispose);
+      await pumpEventQueue();
+      push.currentToken = 'replacement-token';
+      final done = registration.register();
+      push.permitted = false;
+      slow.gate.complete();
+      await done;
+      expect(slow.started, ['fake-push-token']);
+    });
+
+    test('disposal cancels a queued token refresh', () async {
+      final slow = _DelayedDevices();
+      alerts = slow;
+      final registration = make()..start();
+      await pumpEventQueue();
+      push.currentToken = 'replacement-token';
+      final done = registration.register();
+      registration.dispose();
+      slow.gate.complete();
+      await done;
+      expect(slow.started, ['fake-push-token']);
+    });
+
+    test(
+      'a late send does not suppress registration for a new session',
+      () async {
+        final slow = _DelayedDevices();
+        alerts = slow;
+        final registration = make()..start();
+        addTearDown(registration.dispose);
+        await pumpEventQueue();
+        session.controller
+          ..add(SessionEvent.signedOut)
+          ..add(SessionEvent.signedIn);
+        await pumpEventQueue();
+        expect(slow.started, hasLength(1));
+        slow.gate.complete();
+        await pumpEventQueue();
+        expect(slow.started, hasLength(2));
+      },
+    );
 
     test('a failed send is tried again', () async {
       alerts.registerFailure = const NetworkFailure();
