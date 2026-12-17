@@ -188,6 +188,10 @@ void main() {
       final notice = (await notices.list()).items.single;
       expect(notice.read, isFalse);
       expect(notice.event.ticker, ticker);
+      await command('retry-alert');
+      final retried = (await notices.list()).items.single;
+      expect(retried.event.id, notice.event.id);
+      expect(retried.read, isFalse);
       expect((await notices.list()).pushPaused, isFalse);
       await notices.setPushPaused(paused: true);
       expect((await notices.list()).pushPaused, isTrue);

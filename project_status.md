@@ -1,8 +1,8 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-16. **Sprint 15 implementation is complete and in draft review.** Both repositories are on `sprint-15-session-controls`. [App PR #16](https://github.com/technamah-dev/foresight-app/pull/16) and [backend PR #8](https://github.com/technamah-dev/foresight-backend/pull/8) target Sprint 14. See [the review queue](#4-current-state) and [the Sprint 15 plan](docs/sprints/SPRINT15_SPEC.md).
+Last updated 2026-12-17. **Sprint 16 implementation is complete and in draft review.** Both repositories are on `sprint-16-alert-retries`. [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-16-alert-retries) and [backend PR #9](https://github.com/technamah-dev/foresight-backend/pull/9) target Sprint 15. See [the review queue](#4-current-state) and [Sprint 16 plan](docs/sprints/SPRINT16_SPEC.md).
 
-**Next checkpoint.** Review the stacked branches in order. Sprint 16 has no agreed scope yet. The local account features use synthetic sessions and temporary SQLite. No Sprint 15 deployment, release or merge took place.
+**Next checkpoint.** Review the stacked branches in order. Delivery outcomes and retry timing are synthetic. No scheduler, provider, deployment or merge was enabled.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -158,7 +158,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 
 ### Review queue
 
-Checked against GitHub on 2026-12-16. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
+Sprints 0–15 checked against GitHub on 2026-12-16. Sprint 16 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
 
 | Sprint and plan | Review status | App PR | Backend PR |
 | --- | --- | --- | --- |
@@ -178,6 +178,13 @@ Checked against GitHub on 2026-12-16. The app and backend reviews are separate. 
 | [13 · Leaderboard privacy](docs/sprints/SPRINT13_SPEC.md) | Draft | [#14](https://github.com/technamah-dev/foresight-app/pull/14) | [#6](https://github.com/technamah-dev/foresight-backend/pull/6) |
 | [14 · Invite controls](docs/sprints/SPRINT14_SPEC.md) | Draft | [#15](https://github.com/technamah-dev/foresight-app/pull/15) | [#7](https://github.com/technamah-dev/foresight-backend/pull/7) |
 | [15 · Session controls](docs/sprints/SPRINT15_SPEC.md) | Draft | [#16](https://github.com/technamah-dev/foresight-app/pull/16) | [#8](https://github.com/technamah-dev/foresight-backend/pull/8) |
+| [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-16-alert-retries) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) |
+
+### Sprint 16 handover
+
+- Flutter serializes overlapping registration requests. A token refresh during a pending write triggers another permission and token check before sending the latest token.
+- Backend [dcecd0b](https://github.com/technamah-dev/foresight-backend/commit/dcecd0b) stores the next attempt time and failure count in temporary SQLite. The [test delivery contract](https://github.com/technamah-dev/foresight-backend/blob/sprint-16-alert-retries/ENGAGEMENT.md#synthetic-delivery-retries-sprint-16) uses a fake clock and three attempts. Production limits and provider integration remain open.
+- Run `tool/check.sh` in both sibling checkouts, then `flutter test --no-pub tool/accounts_loopback_test.dart` in the app. See list R for results.
 
 ### Sprint 15 handover
 
@@ -322,7 +329,9 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-**Resume here (2026-12-16).** Review [app PR #16](https://github.com/technamah-dev/foresight-app/pull/16) and [backend PR #8](https://github.com/technamah-dev/foresight-backend/pull/8) after Sprint 14. Both target `sprint-14-invite-controls`. Profile → Other sessions checks the count and offers to end all other sign-ins. See list Q. Synthetic sessions only. Production authorization and session policy remain open.
+**Resume here (2026-12-17).** Review [Sprint 16 app changes](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-16-alert-retries) and [backend PR #9](https://github.com/technamah-dev/foresight-backend/pull/9) after Sprint 15. Both target `sprint-15-session-controls`. See list R for the local retry and registration checks.
+
+Review [app PR #16](https://github.com/technamah-dev/foresight-app/pull/16) and [backend PR #8](https://github.com/technamah-dev/foresight-backend/pull/8) after Sprint 14. Both target `sprint-14-invite-controls`. Profile → Other sessions checks the count and offers to end all other sign-ins. See list Q. Synthetic sessions only. Production authorization and session policy remain open.
 
 Review [Sprint 14 app changes](https://github.com/technamah-dev/foresight-app/pull/15) and [backend PR #7](https://github.com/technamah-dev/foresight-backend/pull/7) after Sprint 13. Both target `sprint-13-leaderboard-privacy`. Portfolio → Invite friends → Replace code invalidates the old code after confirmation. Existing links and score sharing stay unchanged. See list P. Only synthetic local accounts were tested.
 
@@ -506,6 +515,15 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **Q4.** Verified expiry, rollback, restart, isolation, cancellation, failed requests, session changes, accessibility, double text size and both Flutter to Fastify journeys.
 - [x] **Q5.** Both full gates ended with `All checks passed.` Flutter passed 2,086 tests, Android debug and iOS simulator builds, privacy manifest and OSV checks. The existing `freerasp` Kotlin migration warning remains. Backend passed 127 tests with 96.54% line coverage. Both draft reviews target Sprint 14.
 
+### R. Sprint 16 tasks (alert retries)
+
+- [x] **R0.** [Scope and checks](docs/sprints/SPRINT16_SPEC.md). Continued open item 21 using synthetic outcomes only.
+- [x] **R1.** Schema 8 preserves pending messages across upgrade. Temporary failures retry after one and two seconds. Permanent failures discard the message and invalid devices lose their registration and queued messages.
+- [x] **R2.** Tested permission and entitlement changes, expired sessions, token replacement, account deletion, logout and push pause. In-app history remains independent of push retries.
+- [x] **R3.** Flutter sends registration writes one at a time and rechecks the latest token. Tested disposal, permission loss and account changes during pending writes.
+- [x] **R4.** Both email and phone loopback journeys verified that a delayed push keeps the same single unread notice. Backend passed 137 tests with 96.6% line coverage.
+- [x] **R5.** Both full gates ended with `All checks passed.` Flutter passed 2,090 tests, Android debug and iOS simulator builds, privacy manifest and OSV checks. The existing `freerasp` Kotlin migration warning remains. Both draft reviews target Sprint 15.
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -523,6 +541,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 13, leaderboard privacy.** Local integration in review (list O).
 - [x] **Sprint 14, invite controls.** Local integration in review (list P).
 - [x] **Sprint 15, session controls.** Local integration in review (list Q).
+- [x] **Sprint 16, alert retries.** Local integration in review (list R).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.

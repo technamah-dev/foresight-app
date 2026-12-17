@@ -32,6 +32,8 @@ final class DeviceRegistration {
   String? _sent;
   int _generation = 0;
   Future<void>? _unregistering;
+  Future<void>? _running;
+  bool _again = false;
 
   /// Starts listening, and registers a restored session. A second call does
   /// nothing more.
@@ -39,6 +41,7 @@ final class DeviceRegistration {
     if (_events != null) return;
     _events = _session.events.listen((event) {
       _generation++;
+      _again = false;
       _sent = null;
       if (event == SessionEvent.signedIn) {
         unawaited(register());
@@ -51,7 +54,29 @@ final class DeviceRegistration {
   }
 
   /// Sends the token when signed in and allowed. Never throws.
-  Future<void> register() async {
+  Future<void> register() {
+    final running = _running;
+    if (running != null) {
+      _again = true;
+      return running;
+    }
+    return _running = _registerLatest();
+  }
+
+  // At most one write at a time. A burst of token refreshes schedules
+  // one more read of the current token after the previous write finishes.
+  Future<void> _registerLatest() async {
+    try {
+      do {
+        _again = false;
+        await _registerOnce();
+      } while (_again);
+    } finally {
+      _running = null;
+    }
+  }
+
+  Future<void> _registerOnce() async {
     final generation = _generation;
     bool stale() => generation != _generation || !_session.isAuthenticated;
     if (stale()) return;
@@ -76,6 +101,7 @@ final class DeviceRegistration {
 
   void dispose() {
     _generation++;
+    _again = false;
     _sent = null;
     unawaited(_events?.cancel());
     unawaited(_tokens?.cancel());
