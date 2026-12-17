@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:foresight/core/network/api_client.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
+import 'package:foresight/data/datasources/mock/mock_rejection.dart';
 import 'package:foresight/data/datasources/mock/mock_routes.dart';
 
 /// Answers every request from the JSON fixtures under `assets/mocks` in the
@@ -63,6 +65,9 @@ final class MockApiInterceptor extends Interceptor {
     final query = _queryOf(options);
     final fixture = _fixtureFor(route, match, query);
     if (fixture == null) {
+      if (!await _respond(route, null, match, query, options, handler)) {
+        return;
+      }
       handler.resolve(
         Response<Object?>(requestOptions: options, statusCode: route.status),
         true,
@@ -107,18 +112,62 @@ final class MockApiInterceptor extends Interceptor {
       }
     }
     final transformed = route.transform?.call(body, query) ?? body;
+    final answer = _Answer();
+    if (!await _respond(
+      route,
+      transformed,
+      match,
+      query,
+      options,
+      handler,
+      answer,
+    )) {
+      return;
+    }
     // true: the response interceptors see it, as they would a network answer.
     handler.resolve(
       Response<Object?>(
         requestOptions: options,
         statusCode: route.status,
-        data: transformed,
+        data: route.respond == null ? transformed : answer.body,
         headers: Headers.fromMap(<String, List<String>>{
           Headers.contentTypeHeader: <String>[Headers.jsonContentType],
         }),
       ),
       true,
     );
+  }
+
+  /// Runs the route's [MockRoute.respond], if any, into [answer]. False
+  /// when it rejected the request, which has then been answered.
+  static Future<bool> _respond(
+    MockRoute route,
+    Object? body,
+    RegExpMatch match,
+    Map<String, Object?> query,
+    RequestOptions options,
+    RequestInterceptorHandler handler, [
+    _Answer? answer,
+  ]) async {
+    final respond = route.respond;
+    if (respond == null) return true;
+    final key = options.headers[ApiHeaders.idempotencyKey];
+    try {
+      final result = await respond(
+        body,
+        MockCall(
+          match: match,
+          query: query,
+          data: options.data,
+          idempotencyKey: key is String ? key : null,
+        ),
+      );
+      answer?.body = result;
+      return true;
+    } on MockRejection catch (rejection) {
+      handler.reject(_failure(options, rejection.status, rejection.code), true);
+      return false;
+    }
   }
 
   static String? _fixtureFor(
@@ -168,4 +217,8 @@ final class MockApiInterceptor extends Interceptor {
       },
     ),
   );
+}
+
+final class _Answer {
+  Object? body;
 }

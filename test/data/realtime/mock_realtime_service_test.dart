@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
+import 'package:foresight/data/datasources/mock/mock_market_prices.dart';
 import 'package:foresight/data/models/market_tick.dart';
 import 'package:foresight/data/models/price.dart';
 import 'package:foresight/data/realtime/mock_realtime_service.dart';
@@ -174,6 +175,42 @@ void main() {
       unawaited(service.dispose());
       async.flushMicrotasks();
       expect(lateDone, isTrue);
+    });
+  });
+
+  test('with shared prices, every tick is recorded and a walk resumes', () {
+    fakeAsync((async) {
+      final fixtures = FixtureLoader(bundle: DiskAssetBundle());
+      final prices = MockMarketPrices(fixtures);
+      final service = MockRealtimeService(
+        fixtures: fixtures,
+        prices: prices,
+        now: () => _now,
+      );
+      final ticks = <MarketTick>[];
+      var subscription = service.ticker(_cpi).listen(ticks.add);
+      async.elapse(const Duration(seconds: 7));
+      expect(ticks, hasLength(3));
+      expect(
+        prices.recorded(_cpi),
+        ticks.last.lastPrice!.tenThousandths ~/ 100,
+      );
+      unawaited(subscription.cancel());
+      async.flushMicrotasks();
+
+      // Watched again: the walk goes on from where it stopped.
+      prices.record(_cpi, 80);
+      ticks.clear();
+      subscription = service.ticker(_cpi).listen(ticks.add);
+      async.elapse(const Duration(seconds: 3));
+      expect(ticks, hasLength(1));
+      expect(
+        (ticks.single.lastPrice!.tenThousandths ~/ 100 - 80).abs(),
+        lessThanOrEqualTo(2),
+      );
+      unawaited(subscription.cancel());
+      unawaited(service.dispose());
+      async.flushMicrotasks();
     });
   });
 

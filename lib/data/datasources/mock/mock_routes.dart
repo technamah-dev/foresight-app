@@ -1,4 +1,28 @@
+import 'dart:async';
+
 import 'package:foresight/data/datasources/mock/mock_account_state.dart';
+import 'package:foresight/data/datasources/mock/mock_market_prices.dart';
+import 'package:foresight/data/datasources/mock/mock_practice_state.dart';
+import 'package:foresight/data/datasources/mock/mock_rejection.dart';
+import 'package:foresight/data/models/candle.dart';
+
+/// The parts of a request a [MockRoute.respond] reads.
+final class MockCall {
+  const MockCall({
+    required this.match,
+    required this.query,
+    this.data,
+    this.idempotencyKey,
+  });
+
+  /// Group 1 is the ticker or alert id, where the path has one.
+  final RegExpMatch match;
+  final Map<String, Object?> query;
+
+  /// The JSON request body.
+  final Object? data;
+  final String? idempotencyKey;
+}
 
 /// One endpoint answered by `MockApiInterceptor` in the dev flavour.
 final class MockRoute {
@@ -13,6 +37,7 @@ final class MockRoute {
     this.substituteQuery = const <String>{},
     this.echoRequest = const <String>{},
     this.transform,
+    this.respond,
   });
 
   /// Upper-case HTTP method.
@@ -49,6 +74,10 @@ final class MockRoute {
 
   /// Changes the answer for the request's query, after the substitutions.
   final Object? Function(Object? body, Map<String, Object?> query)? transform;
+
+  /// Answers from the run's state, given the answer so far (null when the
+  /// route has no fixture). Throws [MockRejection] for an error answer.
+  final FutureOr<Object?> Function(Object? body, MockCall call)? respond;
 
   bool matches(String method, String path) =>
       this.method == method.toUpperCase() && pattern.hasMatch(path);
@@ -97,7 +126,7 @@ abstract final class MockRoutes {
   }
 
   static String marketDetailFixture(String ticker) =>
-      'markets/detail/$ticker.json';
+      MockMarketPrices.detailFixture(ticker);
 
   /// Fixture of `GET /practice/positions/<ticker>` for the markets whose
   /// sample position has settled, as the portfolio lists it.
@@ -120,9 +149,55 @@ abstract final class MockRoutes {
     MockAccountState? account,
   ) => account == null ? null : (body, _) => account.apply(body);
 
-  /// Every route; with [account], the `/me` answers carry what the dev
-  /// flavour changed during the run, such as a mock purchase.
-  static List<MockRoute> build({MockAccountState? account}) => <MockRoute>[
+  /// A market's current price, or 404 when it doesn't exist.
+  static Future<int> _cents(MockMarketPrices prices, String ticker) async =>
+      await prices.current(ticker) ?? (throw const MockRejection.notFound());
+
+  /// A market page with each market at its current price.
+  static Object? _livePage(MockMarketPrices prices, Object? body) {
+    final markets = body is Map<String, Object?> ? body['markets'] : null;
+    if (body is! Map<String, Object?> || markets is! List<Object?>) {
+      return body;
+    }
+    return <String, Object?>{
+      ...body,
+      'markets': <Object?>[
+        for (final market in markets)
+          if (market is Map<String, Object?>) prices.live(market) else market,
+      ],
+    };
+  }
+
+  static Future<Object?> _candles(
+    MockMarketPrices prices,
+    MockCall call,
+  ) async {
+    final ticker = call.match[1]!;
+    final cents = await _cents(prices, ticker);
+    final market = (await prices.detail(ticker))!;
+    final rawRange = call.query['range'];
+    final range = CandleRange.values.firstWhere(
+      (range) => range.apiValue == rawRange,
+      orElse: () => CandleRange.day,
+    );
+    final interest = market['openInterest'];
+    return prices.candles(
+      ticker,
+      cents,
+      range,
+      openInterest: interest is String ? double.parse(interest).round() : 0,
+    );
+  }
+
+  /// Every route. With [account], the `/me` answers carry what the dev
+  /// flavour changed during the run, such as a mock purchase. With [prices]
+  /// and [practice], markets, trading, alerts and limits answer from the
+  /// run's state instead of the fixtures (Sprint 21 spec).
+  static List<MockRoute> build({
+    MockAccountState? account,
+    MockMarketPrices? prices,
+    MockPracticeState? practice,
+  }) => <MockRoute>[
     MockRoute(
       method: 'POST',
       pattern: _path('/auth/otp/request'),
@@ -185,17 +260,31 @@ abstract final class MockRoutes {
       fixture: 'markets/list.json',
       pages: marketPages,
       transform: filterMarkets,
+      respond: prices == null ? null : (body, _) => _livePage(prices, body),
     ),
     MockRoute(
       method: 'GET',
       pattern: _path('/markets/$ticker'),
       fixtureForMatch: (match) => marketDetailFixture(match[1]!),
+      respond: prices == null
+          ? null
+          : (body, _) =>
+                body is Map<String, Object?> ? prices.live(body) : body,
     ),
     MockRoute(
       method: 'GET',
       pattern: _path('/markets/$ticker/orderbook'),
       fixture: 'markets/orderbook.json',
       substituteTicker: true,
+      respond: prices == null
+          ? null
+          : (_, call) async {
+              final ticker = call.match[1]!;
+              return MockMarketPrices.orderbook(
+                ticker,
+                await _cents(prices, ticker),
+              );
+            },
     ),
     MockRoute(
       method: 'GET',
@@ -203,6 +292,7 @@ abstract final class MockRoutes {
       fixture: 'markets/candles.json',
       substituteTicker: true,
       substituteQuery: <String>{'range'},
+      respond: prices == null ? null : (_, call) => _candles(prices, call),
     ),
     MockRoute(
       method: 'POST',
@@ -210,33 +300,45 @@ abstract final class MockRoutes {
       fixture: 'practice/order_filled.json',
       status: 201,
       echoRequest: <String>{'ticker', 'side'},
+      respond: practice == null
+          ? null
+          : (_, call) => practice.placeOrder(call.data, call.idempotencyKey),
     ),
     MockRoute(
       method: 'GET',
       pattern: _path('/practice/portfolio'),
       fixture: 'practice/portfolio.json',
+      respond: practice == null ? null : (_, _) => practice.portfolio(),
     ),
     MockRoute(
       method: 'GET',
       pattern: _path('/practice/positions/$ticker'),
       fixtureForMatch: (match) => practicePositionFixture(match[1]!),
       substituteTicker: true,
+      respond: practice == null
+          ? null
+          : (_, call) => practice.position(call.match[1]!),
     ),
     MockRoute(
       method: 'POST',
       pattern: _path('/practice/positions/$ticker/close'),
       fixture: 'practice/position_closed.json',
       substituteTicker: true,
+      respond: practice == null
+          ? null
+          : (_, call) => practice.close(call.match[1]!, call.idempotencyKey),
     ),
     MockRoute(
       method: 'GET',
       pattern: _path('/practice/activity'),
       fixture: 'practice/activity.json',
+      respond: practice == null ? null : (_, _) => practice.activity(),
     ),
     MockRoute(
       method: 'GET',
       pattern: _path('/alerts'),
       fixture: 'alerts/list.json',
+      respond: practice == null ? null : (_, _) => practice.alerts(),
     ),
     MockRoute(
       method: 'POST',
@@ -244,11 +346,20 @@ abstract final class MockRoutes {
       fixture: 'alerts/created.json',
       status: 201,
       echoRequest: <String>{'ticker', 'type', 'threshold'},
+      respond: practice == null
+          ? null
+          : (_, call) => practice.createAlert(call.data),
     ),
     MockRoute(
       method: 'DELETE',
       pattern: _path('/alerts/$alertId'),
       status: 204,
+      respond: practice == null
+          ? null
+          : (_, call) async {
+              await practice.deleteAlert(call.match[1]!);
+              return null;
+            },
     ),
     MockRoute(method: 'POST', pattern: _path('/devices'), status: 204),
     MockRoute(
@@ -272,12 +383,16 @@ abstract final class MockRoutes {
       method: 'GET',
       pattern: _path('/limits'),
       fixture: 'limits/limits.json',
+      respond: practice == null ? null : (_, _) => practice.limits(),
     ),
     MockRoute(
       method: 'PUT',
       pattern: _path('/limits'),
       fixture: 'limits/limits.json',
       echoRequest: <String>{'sessionReminderMinutes'},
+      respond: practice == null
+          ? null
+          : (_, call) => practice.setLimits(call.data),
     ),
   ];
 }
