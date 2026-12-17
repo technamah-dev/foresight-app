@@ -21,6 +21,7 @@ final List<(String, String)> _examples = <(String, String)>[
   ('POST', ApiEndpoints.logoutAll),
   ('GET', ApiEndpoints.me),
   ('PATCH', ApiEndpoints.me),
+  ('POST', ApiEndpoints.deletionCode),
   ('DELETE', ApiEndpoints.me),
   ('POST', ApiEndpoints.consents),
   ('GET', ApiEndpoints.config),

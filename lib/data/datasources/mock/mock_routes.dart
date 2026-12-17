@@ -158,6 +158,11 @@ abstract final class MockRoutes {
       echoRequest: <String>{'displayName'},
       transform: _accountState(account),
     ),
+    MockRoute(
+      method: 'POST',
+      pattern: _path('/me/deletion-code'),
+      fixture: 'auth/otp_request.json',
+    ),
     MockRoute(method: 'DELETE', pattern: _path('/me'), status: 204),
     MockRoute(
       method: 'POST',

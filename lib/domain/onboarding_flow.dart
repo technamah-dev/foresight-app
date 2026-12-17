@@ -1,3 +1,4 @@
+import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/services/session_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/data/models/account.dart';
@@ -32,6 +33,7 @@ final class OnboardingFlow {
   final SessionManager _session;
 
   Future<Result<OnboardingStep>> next() async {
+    final generation = _session.sessionGeneration;
     final Eligibility eligibility;
     switch (await _eligibility.check()) {
       case Ok(:final value):
@@ -39,10 +41,14 @@ final class OnboardingFlow {
       case Err(:final failure):
         return Err<OnboardingStep>(failure);
     }
+    if (_session.sessionGeneration != generation) {
+      return const Err<OnboardingStep>(UnauthorizedFailure());
+    }
     _session.applyServerState(
       isRealMoneyEligible: eligibility.realMoneyAllowed,
     );
     if (!eligibility.practiceAllowed) {
+      _session.applyServerState(hasAcceptedCurrentDisclosures: false);
       return const Ok<OnboardingStep>(OnboardingStep.regionCheck);
     }
 
@@ -52,6 +58,9 @@ final class OnboardingFlow {
         account = value;
       case Err(:final failure):
         return Err<OnboardingStep>(failure);
+    }
+    if (_session.sessionGeneration != generation) {
+      return const Err<OnboardingStep>(UnauthorizedFailure());
     }
     final accepted = account.disclosures.acceptedCurrent;
     _session.applyServerState(

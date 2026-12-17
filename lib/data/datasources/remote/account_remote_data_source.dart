@@ -35,7 +35,10 @@ final class AccountRemoteDataSource {
     return Disclosures.fromJson(JsonReader.of(json, 'consents')['disclosures']);
   }
 
-  Future<void> deleteAccount() => _api.delete(ApiEndpoints.me);
+  Future<void> requestDeletionCode() =>
+      _api.post(ApiEndpoints.deletionCode, body: const <String, Object?>{});
+  Future<void> deleteAccount(String code) =>
+      _api.delete(ApiEndpoints.me, body: <String, Object?>{'code': code});
 
   /// Sends the name as [DisplayName.normalize] leaves it; the server may
   /// still refuse it (`invalid_display_name`).

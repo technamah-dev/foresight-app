@@ -190,7 +190,7 @@ void main() {
     });
 
     test('deletes the account', () async {
-      await source.deleteAccount();
+      await source.deleteAccount('123456');
 
       expect(api.calls.single.method, 'DELETE');
       expect(api.calls.single.path, ApiEndpoints.me);

@@ -60,6 +60,17 @@ void main() {
     Err(:final failure) => failure,
   };
 
+  test('a late profile cannot admit a replacement session', () async {
+    eligible();
+    when(() => account.me()).thenAnswer((_) async {
+      session.sessionGeneration++;
+      return Ok<Account>(_accountWith(accepted: true, isPro: true));
+    });
+    expect(await next(), isA<UnauthorizedFailure>());
+    expect(session.isPro, isFalse);
+    expect(session.hasAcceptedCurrentDisclosures, isFalse);
+  });
+
   test('an eligibility failure stops the flow', () async {
     when(() => eligibility.check())
         .thenAnswer((_) async => const Err<Eligibility>(NetworkFailure()));

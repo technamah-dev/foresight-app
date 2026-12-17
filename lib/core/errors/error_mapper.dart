@@ -10,8 +10,13 @@ import 'package:foresight/core/utils/result.dart';
 /// Turns transport errors into [AppException] and [AppException] into
 /// [AppFailure]. Nothing it returns carries server text.
 abstract final class ErrorMapper {
-  // TODO(backend): confirm the error envelope and codes
-  // (`{"error": {"code": "...", "fields": ["..."]}}`).
+  // Older services use 401 app_check_failed for the same integrity error.
+  static bool isIntegrityFailure(Response<Object?>? response) =>
+      (response?.statusCode == 401 || response?.statusCode == 403) &&
+      const {
+        'app_check_failed',
+        integrityCheckFailedCode,
+      }.contains(_errorCode(response?.data));
   static const regionNotAllowedCode = 'region_not_allowed';
   static const integrityCheckFailedCode = 'integrity_check_failed';
   static const proRequiredCode = 'pro_required';
@@ -88,11 +93,11 @@ abstract final class ErrorMapper {
   static AppException _fromResponse(Response<Object?>? response) {
     final status = response?.statusCode;
     if (status == null) return const UnknownException();
+    if (isIntegrityFailure(response)) return const IntegrityException();
     if (status == 401) return const UnauthorizedException();
     if (status == 403) {
       return switch (_errorCode(response?.data)) {
         regionNotAllowedCode => const ForbiddenRegionException(),
-        integrityCheckFailedCode => const IntegrityException(),
         proRequiredCode => const ProRequiredException(),
         _ => const ServerException(statusCode: 403),
       };

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:foresight/core/errors/app_exception.dart';
+import 'package:foresight/core/errors/error_mapper.dart';
 import 'package:foresight/core/network/api_client.dart';
 import 'package:foresight/core/services/session_service.dart';
 
@@ -79,6 +80,7 @@ final class AuthInterceptor extends Interceptor {
     if (_stale(options)) return handler.reject(_ended(options));
     final sent = options.headers[ApiHeaders.authorization];
     if (err.response?.statusCode != 401 ||
+        ErrorMapper.isIntegrityFailure(err.response) ||
         _skipsAuth(options) ||
         sent is! String) {
       handler.next(err);

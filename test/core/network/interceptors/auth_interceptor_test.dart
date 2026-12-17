@@ -96,6 +96,26 @@ void main() {
       );
     }
 
+    for (final (status, code) in [
+      (401, 'app_check_failed'),
+      (403, 'integrity_check_failed'),
+    ]) {
+      test('device rejection $status does not rotate tokens', () async {
+        final session = FakeSessionManager(
+          isAuthenticated: true,
+          accessToken: 'access',
+        );
+        adapter.handler = (_) async => FakeHttpAdapter.json(status, {
+          'error': {'code': code},
+        });
+        await expectLater(
+          build(session).client.get('/me'),
+          throwsA(isA<IntegrityException>()),
+        );
+        expect(session.refreshCalls, 0);
+      });
+    }
+
     test('attaches the access token as a Bearer header', () async {
       final session = FakeSessionManager(
         isAuthenticated: true,
