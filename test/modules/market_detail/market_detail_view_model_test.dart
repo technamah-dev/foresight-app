@@ -345,7 +345,17 @@ void main() {
       expect(navigation.calls, <NavigationCall>[
         (method: 'toNamed', route: Routes.aiBriefOf(ticker), arguments: null),
         (method: 'toNamed', route: Routes.pro, arguments: null),
+        (method: 'backTo', route: Routes.markets, arguments: null),
         (method: 'offAllNamed', route: Routes.markets, arguments: null),
+      ]);
+    });
+
+    test('Markets open below: back to it, nothing new', () {
+      navigation.openRoutes.add(Routes.markets);
+      make().openMarkets();
+
+      expect(navigation.calls, <NavigationCall>[
+        (method: 'backTo', route: Routes.markets, arguments: null),
       ]);
     });
   });

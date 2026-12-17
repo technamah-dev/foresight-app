@@ -1,0 +1,36 @@
+{
+  "ticker": "SAMPLE-GDP-26Q3",
+  "eventTicker": "SAMPLE-GDP-26Q3",
+  "seriesTicker": "SAMPLE-GDP",
+  "title": "[Sample] Will real GDP growth be above 2% in the third quarter?",
+  "eventTitle": "[Sample] Real GDP growth, Q3 2026 second estimate",
+  "yesSubTitle": "[Sample] Above 2%",
+  "noSubTitle": "[Sample] 2% or below",
+  "category": "economy",
+  "status": "settled",
+  "openTime": "2026-11-01T14:00:00Z",
+  "closeTime": "2026-11-26T13:25:00Z",
+  "expectedExpirationTime": "2026-11-26T15:00:00Z",
+  "yesBid": null,
+  "yesAsk": null,
+  "noBid": null,
+  "noAsk": null,
+  "lastPrice": "0.9900",
+  "previousPrice": "0.9700",
+  "volume": "9640.00",
+  "volume24h": "0.00",
+  "openInterest": "0.00",
+  "result": "yes",
+  "eventSubtitle": "[Sample] Sample event details",
+  "rulesPrimary": "[Sample rules] Resolves Yes if the sample real GDP growth figure for the third quarter of 2026 is above 2%.",
+  "rulesSecondary": "[Sample rules] Sample text only. The real rules come from the market data provider.",
+  "settlementSources": [
+    {
+      "name": "[Sample] Sample statistics release",
+      "url": "https://example.com/sample-statistics"
+    }
+  ],
+  "canCloseEarly": false,
+  "latestExpirationTime": "2026-12-03T15:00:00Z",
+  "source": "kalshi"
+}

@@ -1,12 +1,11 @@
 // An onboarded user over the dev mock API (assets/mocks), which filters by
 // category and search text as the BFF does: Home, the Markets list (search,
 // filter), Market detail (a range, a live tick), then Buy Yes opens the
-// trade sheet route.
+// trade sheet. The trading flow goes on from there.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:foresight/app/app.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/app/widgets/app_navigation_bar.dart';
 import 'package:foresight/data/models/market.dart';
@@ -20,15 +19,11 @@ import '../helpers/fake_biometric_service.dart';
 import '../helpers/fake_dialog_service.dart';
 import '../helpers/fake_realtime_service.dart';
 import '../helpers/fake_session_manager.dart';
+import '../helpers/flow_harness.dart';
 import '../helpers/mock_api_client.dart';
 import '../helpers/recording_analytics_service.dart';
 import '../helpers/test_initial_binding.dart';
 
-const bitcoin = 'SAMPLE-BTC-27JAN-100K';
-const bitcoinTitle =
-    r'[Sample] Will Bitcoin be above $100,000 at the end of January 27?';
-const inflationTitle =
-    '[Sample] Will monthly CPI inflation be above 0.3% in December?';
 const filmTitle = "[Sample] Will 'Paper Lanterns' win Best Picture?";
 const snowTitle =
     '[Sample] Will New York City get 6 inches of snow in January?';
@@ -53,51 +48,20 @@ void main() {
     await session.close();
   });
 
-  Future<void> tap(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
-    await tester.pumpAndSettle();
-  }
+  Future<void> tap(WidgetTester tester, Finder finder) =>
+      tapAndSettle(tester, finder);
 
-  Future<void> bootToHome(WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(400, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      ForesightApp(
-        initialBinding: TestInitialBinding(
-          session: session,
-          api: mockApiClient(),
-          biometrics: FakeBiometricService(),
-          dialog: FakeDialogService(),
-          analytics: analytics,
-          realtime: realtime,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(Get.currentRoute, Routes.regionCheck);
-
-    await tap(tester, find.text('Continue'));
-    await tap(
-      tester,
-      find.ancestor(
-        of: find.text('Date of birth'),
-        matching: find.byType(InputDecorator),
-      ),
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.byType(TextField),
-      ),
-      '01/31/1990',
-    );
-    await tap(tester, find.text('OK'));
-    await tap(tester, find.byType(Checkbox));
-    await tap(tester, find.text('Continue'));
-    expect(Get.currentRoute, Routes.home);
-  }
+  Future<void> boot(WidgetTester tester) => bootToHome(
+    tester,
+    TestInitialBinding(
+      session: session,
+      api: mockApiClient(),
+      biometrics: FakeBiometricService(),
+      dialog: FakeDialogService(),
+      analytics: analytics,
+      realtime: realtime,
+    ),
+  );
 
   /// Every event since onboarding ended.
   List<String> marketEvents() => analytics.names
@@ -107,7 +71,7 @@ void main() {
 
   testWidgets('Home, then Markets (search, filter), then Market detail (a '
       'range, a live tick), then Buy Yes', (tester) async {
-    await bootToHome(tester);
+    await boot(tester);
 
     // Home: Bitcoin trades the most in 24 hours, so it is featured.
     expect(find.text('Featured'), findsOneWidget);
@@ -174,7 +138,8 @@ void main() {
     await tap(tester, find.text('Buy Yes'));
     expect(Get.currentRoute, Routes.tradeSheetOf(bitcoin));
     expect(Get.arguments, MarketSide.yes);
-    expect(find.text('This screen arrives in Sprint 4.'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Trade'), findsOneWidget);
+    expect(find.text(bitcoinTitle), findsOneWidget);
 
     // Back on Market detail, the live price is still there.
     Get.back<Object?>();
@@ -187,13 +152,14 @@ void main() {
       'markets_filtered',
       'market_viewed',
       'chart_range_selected',
+      'trade_sheet_opened',
     ]);
   });
 
   testWidgets("Home's category shortcut opens Markets filtered", (
     tester,
   ) async {
-    await bootToHome(tester);
+    await boot(tester);
 
     await tap(tester, find.widgetWithText(ChoiceChip, 'Economy'));
 
@@ -211,7 +177,7 @@ void main() {
   });
 
   testWidgets('a link to a ticker that is not one says so', (tester) async {
-    await bootToHome(tester);
+    await boot(tester);
 
     unawaited(Get.toNamed<Object?>(Routes.marketDetailOf('not-a-ticker')));
     await tester.pumpAndSettle();

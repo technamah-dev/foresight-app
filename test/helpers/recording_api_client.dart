@@ -7,6 +7,7 @@ typedef ApiCall = ({
   Object? body,
   Map<String, Object?> query,
   bool authenticated,
+  String? idempotencyKey,
 });
 
 /// An [ApiClient] that records every call and answers with [respond], which
@@ -24,6 +25,7 @@ class RecordingApiClient implements ApiClient {
     Object? body,
     Map<String, Object?> query = const <String, Object?>{},
     bool authenticated = true,
+    String? idempotencyKey,
   }) async {
     final call = (
       method: method,
@@ -31,6 +33,7 @@ class RecordingApiClient implements ApiClient {
       body: body,
       query: query,
       authenticated: authenticated,
+      idempotencyKey: idempotencyKey,
     );
     calls.add(call);
     return respond(call);
@@ -49,7 +52,13 @@ class RecordingApiClient implements ApiClient {
     Object? body,
     String? idempotencyKey,
     bool authenticated = true,
-  }) => _record('POST', path, body: body, authenticated: authenticated);
+  }) => _record(
+    'POST',
+    path,
+    body: body,
+    authenticated: authenticated,
+    idempotencyKey: idempotencyKey,
+  );
 
   @override
   Future<Object?> put(String path, {Object? body, bool authenticated = true}) =>

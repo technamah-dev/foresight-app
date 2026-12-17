@@ -13,6 +13,7 @@ class FakeDialogService implements DialogService {
       String confirmKey,
       String cancelKey,
       bool destructive,
+      Map<String, String> messageParams,
     })
   >
   confirms = [];
@@ -25,6 +26,7 @@ class FakeDialogService implements DialogService {
     required String confirmKey,
     String cancelKey = 'common.cancel',
     bool destructive = false,
+    Map<String, String> messageParams = const <String, String>{},
   }) async {
     confirms.add((
       titleKey: titleKey,
@@ -32,6 +34,7 @@ class FakeDialogService implements DialogService {
       confirmKey: confirmKey,
       cancelKey: cancelKey,
       destructive: destructive,
+      messageParams: messageParams,
     ));
     return confirmAnswer;
   }

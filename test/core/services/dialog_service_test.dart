@@ -41,6 +41,22 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
+  testWidgets('the message fills its placeholders', (tester) async {
+    await pumpApp(tester);
+    final answer = service.confirm(
+      titleKey: 'title.key',
+      messageKey: 'Sell for @points?',
+      confirmKey: 'confirm.key',
+      messageParams: const <String, String>{'points': '21.50 points'},
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sell for 21.50 points?'), findsOneWidget);
+    await tester.tap(find.text('common.cancel'));
+    await tester.pumpAndSettle();
+    expect(await answer, isFalse);
+  });
+
   testWidgets('cancel is false', (tester) async {
     await pumpApp(tester);
     final answer = ask(tester);

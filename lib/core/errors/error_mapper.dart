@@ -52,6 +52,13 @@ abstract final class ErrorMapper {
       RateLimitedException() => const RateLimitedFailure(),
       ValidationException() => const ValidationFailure(),
       NotFoundException() => const NotFoundFailure(),
+      TradeRejectedException(:final reason) => switch (reason) {
+        TradeRejection.insufficientBalance =>
+          const TradeRejectedFailure.insufficientBalance(),
+        TradeRejection.marketClosed =>
+          const TradeRejectedFailure.marketClosed(),
+        TradeRejection.noLiquidity => const TradeRejectedFailure.noLiquidity(),
+      },
       ServerException() => const ServerFailure(),
       UnknownException() => const UnknownFailure(),
     };
@@ -87,6 +94,12 @@ abstract final class ErrorMapper {
       };
     }
     if (status == 404) return const NotFoundException();
+    if (status == 409) {
+      final rejection = TradeRejection.fromCode(_errorCode(response?.data));
+      return rejection == null
+          ? const UnknownException()
+          : TradeRejectedException(rejection);
+    }
     if (status == 400 || status == 422) {
       return ValidationException(fields: _errorFields(response?.data));
     }

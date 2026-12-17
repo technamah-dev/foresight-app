@@ -8,6 +8,7 @@ import 'package:foresight/data/models/candle.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/market_page.dart';
 import 'package:foresight/data/models/market_query.dart';
+import 'package:foresight/data/models/orderbook.dart';
 import 'package:foresight/data/repositories/config_repository.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
 
@@ -75,6 +76,27 @@ class FakeMarketRepository implements MarketRepository {
     }
     return Future<Result<MarketDetail>>.value(
       onDetail?.call(ticker) ?? const Err<MarketDetail>(NotFoundFailure()),
+    );
+  }
+
+  Result<Orderbook> Function(String ticker)? onOrderbook;
+  final List<String> orderbookCalls = <String>[];
+
+  /// With [holdOrderbook] on, orderbook calls wait in [heldOrderbooks].
+  bool holdOrderbook = false;
+  final List<Completer<Result<Orderbook>>> heldOrderbooks =
+      <Completer<Result<Orderbook>>>[];
+
+  @override
+  Future<Result<Orderbook>> orderbook(String ticker) {
+    orderbookCalls.add(ticker);
+    if (holdOrderbook) {
+      final answer = Completer<Result<Orderbook>>();
+      heldOrderbooks.add(answer);
+      return answer.future;
+    }
+    return Future<Result<Orderbook>>.value(
+      onOrderbook?.call(ticker) ?? const Err<Orderbook>(NotFoundFailure()),
     );
   }
 

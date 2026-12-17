@@ -189,7 +189,12 @@ class MarketDetailViewModel extends GetxController {
     );
   }
 
-  void openMarkets() => unawaited(_navigation.offAllNamed(Routes.markets));
+  /// Back to Markets when it is open below, else Markets alone.
+  void openMarkets() {
+    if (!_navigation.backTo(Routes.markets)) {
+      unawaited(_navigation.offAllNamed(Routes.markets));
+    }
+  }
 
   @override
   void onClose() {

@@ -150,6 +150,7 @@ void main() {
       expect(find.byType(FilledButton), findsNothing);
       await tap(tester, find.text('Browse markets'));
       expect(navigation.calls, <NavigationCall>[
+        (method: 'backTo', route: Routes.markets, arguments: null),
         (method: 'offAllNamed', route: Routes.markets, arguments: null),
       ]);
       expect(markets.detailCalls, isEmpty);

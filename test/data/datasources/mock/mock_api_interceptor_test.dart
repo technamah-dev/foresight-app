@@ -162,6 +162,35 @@ void main() {
     }
   });
 
+  test("a practice fill echoes the order's ticker and side", () async {
+    final dio = build();
+
+    final response = await dio.post<Object?>(
+      ApiEndpoints.practiceOrders,
+      data: <String, Object?>{
+        'ticker': 'SAMPLE-BTC-27JAN-100K',
+        'side': 'no',
+        'amount': '25.00',
+        'contracts': 1,
+      },
+    );
+
+    expect(response.statusCode, 201);
+    expect(
+      response.data,
+      _fixtureWith('practice/order_filled.json', <String, Object?>{
+        'ticker': 'SAMPLE-BTC-27JAN-100K',
+        'side': 'no',
+      }),
+    );
+    // Only the named keys, and only strings, are echoed.
+    final odd = await dio.post<Object?>(
+      ApiEndpoints.practiceOrders,
+      data: <String, Object?>{'side': 3},
+    );
+    expect(odd.data, _fixture('practice/order_filled.json'));
+  });
+
   test('each market has its own detail fixture', () async {
     final dio = build();
 
@@ -194,6 +223,21 @@ void main() {
         _fixtureWith(fixture, <String, Object?>{'ticker': ticker}),
         reason: path,
       );
+    }
+  });
+
+  test('a settled sample position answers as the portfolio lists it', () async {
+    final dio = build();
+
+    for (final MapEntry(key: ticker, value: fixture)
+        in MockRoutes.settledPositions.entries) {
+      final response = await send(
+        dio,
+        'GET',
+        ApiEndpoints.practicePosition(ticker),
+      );
+
+      expect(response.data, _fixture(fixture), reason: ticker);
     }
   });
 

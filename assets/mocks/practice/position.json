@@ -7,7 +7,10 @@
   "cost": "42.00",
   "marketValue": "43.00",
   "unrealizedPnl": "1.00",
+  "realizedPnl": null,
   "maxPayout": "100.00",
   "status": "open",
+  "result": null,
+  "payout": null,
   "openedAt": "2026-12-09T15:20:00Z"
 }

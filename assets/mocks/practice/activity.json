@@ -1,8 +1,8 @@
 {
   "items": [
     {
-      "id": "act_sample_4",
-      "type": "position_closed",
+      "id": "act_sample_6",
+      "type": "sell",
       "ticker": "SAMPLE-BTC-27JAN-100K",
       "side": "no",
       "contracts": 40,
@@ -11,8 +11,8 @@
       "occurredAt": "2026-12-11T08:30:00Z"
     },
     {
-      "id": "act_sample_3",
-      "type": "order_filled",
+      "id": "act_sample_5",
+      "type": "buy",
       "ticker": "SAMPLE-CPI-27JAN",
       "side": "yes",
       "contracts": 100,
@@ -21,8 +21,8 @@
       "occurredAt": "2026-12-09T15:20:00Z"
     },
     {
-      "id": "act_sample_2",
-      "type": "order_filled",
+      "id": "act_sample_4",
+      "type": "buy",
       "ticker": "SAMPLE-BTC-27JAN-100K",
       "side": "no",
       "contracts": 40,
@@ -31,7 +31,7 @@
       "occurredAt": "2026-12-06T11:00:00Z"
     },
     {
-      "id": "act_sample_1",
+      "id": "act_sample_3",
       "type": "payout",
       "ticker": "SAMPLE-GDP-26Q3",
       "side": "yes",
@@ -39,6 +39,26 @@
       "price": "1.00",
       "amount": "50.00",
       "occurredAt": "2026-11-28T21:00:00Z"
+    },
+    {
+      "id": "act_sample_2",
+      "type": "buy",
+      "ticker": "SAMPLE-GDP-26Q3",
+      "side": "yes",
+      "contracts": 50,
+      "price": "0.60",
+      "amount": "-30.00",
+      "occurredAt": "2026-11-20T10:00:00Z"
+    },
+    {
+      "id": "act_sample_1",
+      "type": "grant",
+      "ticker": null,
+      "side": null,
+      "contracts": null,
+      "price": null,
+      "amount": "10000.00",
+      "occurredAt": "2026-11-15T09:00:00Z"
     }
   ],
   "cursor": null

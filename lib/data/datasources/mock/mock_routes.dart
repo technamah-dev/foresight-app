@@ -9,6 +9,7 @@ final class MockRoute {
     this.substituteTicker = false,
     this.pages = const <String, String>{},
     this.substituteQuery = const <String>{},
+    this.echoRequest = const <String>{},
     this.transform,
   });
 
@@ -38,6 +39,10 @@ final class MockRoute {
   /// Query parameters written into the body's top-level keys of the same
   /// name when the request carries them, e.g. the candles `range`.
   final Set<String> substituteQuery;
+
+  /// Top-level keys of a JSON request body written into the answer, e.g. the
+  /// order's ticker and side, so a fill matches its order.
+  final Set<String> echoRequest;
 
   /// Changes the answer for the request's query, after the substitutions.
   final Object? Function(Object? body, Map<String, Object?> query)? transform;
@@ -87,6 +92,17 @@ abstract final class MockRoutes {
 
   static String marketDetailFixture(String ticker) =>
       'markets/detail/$ticker.json';
+
+  /// Fixture of `GET /practice/positions/<ticker>` for the markets whose
+  /// sample position has settled, as the portfolio lists it.
+  static const Map<String, String> settledPositions = <String, String>{
+    'SAMPLE-GDP-26Q3': 'practice/position_settled.json',
+  };
+
+  /// The settled sample where the portfolio has one, else the open sample,
+  /// which carries the requested ticker.
+  static String practicePositionFixture(String ticker) =>
+      settledPositions[ticker] ?? 'practice/position.json';
 
   static RegExp _path(String pattern) => RegExp('^$pattern\$');
 
@@ -165,6 +181,7 @@ abstract final class MockRoutes {
       pattern: _path('/practice/orders'),
       fixture: 'practice/order_filled.json',
       status: 201,
+      echoRequest: <String>{'ticker', 'side'},
     ),
     MockRoute(
       method: 'GET',
@@ -174,7 +191,7 @@ abstract final class MockRoutes {
     MockRoute(
       method: 'GET',
       pattern: _path('/practice/positions/$ticker'),
-      fixture: 'practice/position.json',
+      fixtureForMatch: (match) => practicePositionFixture(match[1]!),
       substituteTicker: true,
     ),
     MockRoute(

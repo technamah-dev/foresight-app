@@ -5,6 +5,8 @@ import 'package:foresight/app/middlewares/screen_protection_middleware.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_binding.dart';
 import 'package:foresight/modules/account_deletion/account_deletion_view.dart';
+import 'package:foresight/modules/activity/activity_binding.dart';
+import 'package:foresight/modules/activity/activity_view.dart';
 import 'package:foresight/modules/age_risk/age_risk_binding.dart';
 import 'package:foresight/modules/age_risk/age_risk_view.dart';
 import 'package:foresight/modules/home/home_binding.dart';
@@ -17,13 +19,23 @@ import 'package:foresight/modules/markets/markets_binding.dart';
 import 'package:foresight/modules/markets/markets_view.dart';
 import 'package:foresight/modules/not_found/not_found_binding.dart';
 import 'package:foresight/modules/not_found/not_found_view.dart';
+import 'package:foresight/modules/order_result/order_result_binding.dart';
+import 'package:foresight/modules/order_result/order_result_view.dart';
 import 'package:foresight/modules/otp/otp_binding.dart';
 import 'package:foresight/modules/otp/otp_view.dart';
+import 'package:foresight/modules/payout/payout_binding.dart';
+import 'package:foresight/modules/payout/payout_view.dart';
 import 'package:foresight/modules/placeholder/sprint_placeholder_view.dart';
+import 'package:foresight/modules/portfolio/portfolio_binding.dart';
+import 'package:foresight/modules/portfolio/portfolio_view.dart';
+import 'package:foresight/modules/position/position_binding.dart';
+import 'package:foresight/modules/position/position_view.dart';
 import 'package:foresight/modules/region_check/region_check_binding.dart';
 import 'package:foresight/modules/region_check/region_check_view.dart';
 import 'package:foresight/modules/sign_up/sign_up_binding.dart';
 import 'package:foresight/modules/sign_up/sign_up_view.dart';
+import 'package:foresight/modules/trade_sheet/trade_sheet_binding.dart';
+import 'package:foresight/modules/trade_sheet/trade_sheet_view.dart';
 import 'package:foresight/modules/welcome/welcome_binding.dart';
 import 'package:foresight/modules/welcome/welcome_view.dart';
 import 'package:get/get.dart';
@@ -90,18 +102,43 @@ abstract final class AppPages {
       binding: MarketDetailBinding(),
       middlewares: _onboarded(),
     ),
-    _page(
-      Routes.tradeSheet,
-      'trade_sheet.title',
-      4,
-      _noScreenshots(_onboarded()),
+    GetPage<dynamic>(
+      name: Routes.tradeSheet,
+      page: () => const TradeSheetView(),
+      binding: TradeSheetBinding(),
+      middlewares: _noScreenshots(_onboarded()),
     ),
     _page(Routes.aiBrief, 'ai_brief.title', 5, _pro()),
-    _page(Routes.orderResult, 'order_result.title', 4, _onboarded()),
-    _page(Routes.portfolio, 'portfolio.title', 4, _onboarded()),
-    _page(Routes.position, 'position.title', 4, _onboarded()),
-    _page(Routes.payout, 'payout.title', 4, _onboarded()),
-    _page(Routes.activity, 'activity.title', 4, _onboarded()),
+    GetPage<dynamic>(
+      name: Routes.orderResult,
+      page: () => const OrderResultView(),
+      binding: OrderResultBinding(),
+      middlewares: _onboarded(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.portfolio,
+      page: () => const PortfolioView(),
+      binding: PortfolioBinding(),
+      middlewares: _onboarded(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.position,
+      page: () => const PositionView(),
+      binding: PositionBinding(),
+      middlewares: _onboarded(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.payout,
+      page: () => const PayoutView(),
+      binding: PayoutBinding(),
+      middlewares: _onboarded(),
+    ),
+    GetPage<dynamic>(
+      name: Routes.activity,
+      page: () => const ActivityView(),
+      binding: ActivityBinding(),
+      middlewares: _onboarded(),
+    ),
     _page(Routes.alerts, 'alerts.title', 5, _onboarded()),
     _page(Routes.pro, 'pro.title', 5, _onboarded()),
     _page(Routes.referral, 'referral.title', 5, _onboarded()),

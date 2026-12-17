@@ -15,6 +15,7 @@ String _name(AppException exception) => switch (exception) {
   RateLimitedException() => 'rate limited',
   ValidationException() => 'validation',
   NotFoundException() => 'not found',
+  TradeRejectedException() => 'trade rejected',
   ServerException() => 'server',
   UnknownException() => 'unknown',
 };
@@ -23,7 +24,7 @@ void main() {
   group('AppException', () {
     test('every case constructs and is an Exception', () {
       final names = allAppExceptions.map(_name).toSet();
-      expect(names, hasLength(11));
+      expect(names, hasLength(12));
       expect(allAppExceptions, everyElement(isA<Exception>()));
     });
 
@@ -40,6 +41,18 @@ void main() {
       expect(
         const ValidationException(fields: <String>{'email'}).fields,
         <String>{'email'},
+      );
+    });
+
+    test('TradeRejection reads only the codes it knows', () {
+      for (final rejection in TradeRejection.values) {
+        expect(TradeRejection.fromCode(rejection.code), rejection);
+      }
+      expect(TradeRejection.fromCode('other'), isNull);
+      expect(TradeRejection.fromCode(null), isNull);
+      expect(
+        const TradeRejectedException(TradeRejection.marketClosed).reason,
+        TradeRejection.marketClosed,
       );
     });
 

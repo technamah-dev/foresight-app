@@ -1,10 +1,10 @@
 {
-  "balance": "10000.00",
+  "balance": "9979.60",
   "unit": "practice_points",
   "openPositionsValue": "43.00",
   "forecastScore": {
-    "brier": "0.21",
-    "resolvedCount": 3
+    "brier": "0.16",
+    "resolvedCount": 1
   },
   "positions": [
     {
@@ -16,9 +16,28 @@
       "cost": "42.00",
       "marketValue": "43.00",
       "unrealizedPnl": "1.00",
+      "realizedPnl": null,
       "maxPayout": "100.00",
       "status": "open",
+      "result": null,
+      "payout": null,
       "openedAt": "2026-12-09T15:20:00Z"
+    },
+    {
+      "ticker": "SAMPLE-GDP-26Q3",
+      "side": "yes",
+      "contracts": 50,
+      "averagePrice": "0.60",
+      "currentPrice": null,
+      "cost": "30.00",
+      "marketValue": null,
+      "unrealizedPnl": null,
+      "realizedPnl": "20.00",
+      "maxPayout": "50.00",
+      "status": "settled",
+      "result": "yes",
+      "payout": "50.00",
+      "openedAt": "2026-11-20T10:00:00Z"
     }
   ]
 }

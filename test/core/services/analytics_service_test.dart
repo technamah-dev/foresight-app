@@ -19,6 +19,10 @@ void main() {
     MarketsFiltered(category: 'all'),
     MarketsSearched(),
     ChartRangeSelected(range: '1W'),
+    TradeSheetOpened(ticker: 'SAMPLE-CPI-27JAN', side: 'yes'),
+    PracticeOrderPlaced(ticker: 'SAMPLE-CPI-27JAN', side: 'no'),
+    PositionClosed(ticker: 'SAMPLE-CPI-27JAN'),
+    PortfolioViewed(),
   ];
 
   test('every event has a snake_case name', () {
@@ -57,7 +61,22 @@ void main() {
     expect(const ChartRangeSelected(range: 'ALL').parameters, <String, Object>{
       'range': 'ALL',
     });
+    expect(
+      const TradeSheetOpened(ticker: 'SAMPLE-X', side: 'yes').parameters,
+      <String, Object>{'ticker': 'SAMPLE-X', 'side': 'yes'},
+    );
+    expect(
+      const PracticeOrderPlaced(ticker: 'SAMPLE-X', side: 'no').parameters,
+      <String, Object>{'ticker': 'SAMPLE-X', 'side': 'no'},
+    );
+    expect(
+      const PositionClosed(ticker: 'SAMPLE-X').parameters,
+      <String, Object>{'ticker': 'SAMPLE-X'},
+    );
+    expect(const PortfolioViewed().parameters, isEmpty);
     const words = <String>[
+      'yes',
+      'no',
       'phone',
       'email',
       'all',

@@ -6,14 +6,16 @@ only phase being built, is practice mode: users trade with free practice points 
 value and cannot be bought, sold, transferred or cashed out. Real-money trading is a later phase,
 hidden behind a server feature flag and a compile-time guard, and it is never offered in India.
 
-Status: Sprint 3 (markets). Sprint 0 built the project structure, flavours, theme, routing
+Status: Sprint 4 (practice trading). Sprint 0 built the project structure, flavours, theme, routing
 stubs, translations and the local check script. Sprint 1 added the API client (interceptors,
 certificate pinning, token refresh), secure storage, the session, App Check, RASP, screen
 protection, the biometric app lock, the redacting logger and the mock API with its fixtures.
 Sprint 2 added the first screens: launch, welcome, sign-in with a one-time code, the region check,
 age and risk disclosures, and account deletion. Sprint 3 added Home, the Markets list and Market
-detail, with live prices and the probability chart. Trading, the portfolio and the rest of the app
-follow in Sprints 4 to 7.
+detail, with live prices and the probability chart. Sprint 4 added practice trading: the trade
+sheet, the order result, positions (sell early, buy more), the resolved payout, the portfolio with
+its forecast score, and the activity list. Alerts, Pro, the profile and the rest of the app follow
+in Sprints 5 to 7.
 
 ## Requirements
 
@@ -102,7 +104,7 @@ Check each one locally with `tool/check.sh` before merging.
 ## Folder structure
 
 MVVM with GetX. The full target layout is in section 5 of the build spec; this is what exists
-after Sprint 3.
+after Sprint 4.
 
 ```
 lib/
@@ -117,7 +119,8 @@ lib/
     translations/                 every user-visible string (en_US only)
     widgets/                      shared widgets: buttons, the practice disclaimer, loading,
                                   error and empty views, the one-time code field, market cards,
-                                  price pills, category chips, the probability chart, the tab bar
+                                  price pills, category chips, the probability chart, the tab bar,
+                                  the trade summary, points, the Yes/No toggle, detail cards
   core/
     config/                       Flavor, Env, feature flags
     realtime/                     the latest-value throttle and reconnect backoff
@@ -130,7 +133,7 @@ lib/
   data/
     models/                       API models with strict JSON parsing
     datasources/remote/           one class per API area (auth, account, eligibility, config,
-                                  markets)
+                                  markets, practice)
     datasources/mock/             mock API interceptor, routes and fixture loader
     realtime/                     live prices over the BFF's WebSocket, the dev mock, and
                                   LivePrices (live ticks, or a quiet refresh while offline)
@@ -146,6 +149,10 @@ lib/
     home/                         the featured and trending markets, category shortcuts, Pro
     markets/                      search, category chips, sort, infinite scroll
     market_detail/                one market: live prices, the chart, rules, Buy Yes and Buy No
+    trade_sheet/                  a practice order: side, amount, the estimate, confirm
+    order_result/, position/      the fill, then the position: sell early or buy more
+    payout/                       a settled position: the result and the payout
+    portfolio/, activity/         the balance, forecast score and positions; the history
 assets/mocks/                     JSON fixtures, bundled in the dev flavour only
 test/                             mirrors lib/; flows/ walks whole journeys over the mock API
 tool/ios_flavors.rb               generates the iOS flavours
@@ -241,7 +248,7 @@ The backend contract these screens need is section 3 of `docs/sprints/SPRINT2_SP
 ## Markets
 
 - Home, Markets, Portfolio and Profile are tabs. Switching tabs replaces the stack; Market detail
-  opens on top. Portfolio and Profile are placeholders until Sprints 4 and 5.
+  opens on top. Profile is a placeholder until Sprint 5.
 - Home shows the market with the most 24-hour volume as featured, then the next five as trending,
   with category shortcuts that open Markets filtered.
 - Markets searches after a 300 ms pause (two characters at least), filters by category, and loads
@@ -249,7 +256,7 @@ The backend contract these screens need is section 3 of `docs/sprints/SPRINT2_SP
   can be empty while more pages remain: the list loads up to five of those by itself, then offers
   "Load more".
 - Market detail keeps its prices live and shows the chart for 1D, 1W, 1M or All. Buy Yes and Buy
-  No open the trade sheet route (a placeholder until Sprint 4), and only while the market is open.
+  No open the trade sheet, and only while the market is open.
 - Prices are live over the BFF's WebSocket. While it is not connected (the staging BFF answers
   `realtime_disabled` until Kalshi keys are set), Home and Market detail refresh every 15 s, and
   a failed refresh keeps what is on screen under a banner that prices may be out of date. In the
@@ -258,6 +265,33 @@ The backend contract these screens need is section 3 of `docs/sprints/SPRINT2_SP
   range, a live tick) over the mock API, then Buy Yes.
 
 The contract with the BFF is in `docs/sprints/SPRINT3_SPEC.md`.
+
+## Practice trading
+
+- The trade sheet shows the side, its ask from the orderbook (read again every 15 s), the
+  practice balance, an amount in whole points with quick amounts (10, 50, 100, 500), and the
+  estimated shares, max payout and max loss: the fill decides. Confirm sends one order per
+  intent, with an idempotency key that a retry after a network failure reuses.
+- The order result shows the fill and leads to the position. A position shows its value and
+  profit or loss, refreshes every 15 s, and can be sold early (after a confirmation) or added
+  to. A settled position shows its payout: the result, the payout and the realized profit or
+  loss.
+- The Portfolio tab shows the balance, the open positions' value and the forecast score (the
+  Brier score, lower is better, "—" until a forecast resolves), with Open and Settled tabs, pull
+  to refresh and a refresh every 15 s. Activity lists the buys, sales, payouts and starting
+  points by day, a page at a time.
+- Every trading screen says that practice points have no cash value. Points are exact
+  hundredths, never floating point, and the server decides balances, fills and settlement.
+- In the dev flavour the mock API fills every order alike (100 shares at 0.42, in the order's
+  market and side), holds the same open position in every market except the settled sample
+  (`SAMPLE-GDP-26Q3`), and lists a fixed portfolio and activity.
+- `test/flows/trading_flow_test.dart` walks Market detail, Buy Yes, a quick amount, the order
+  result, the position and a sale, then the Portfolio tab, a payout and Activity over the mock
+  API.
+
+The contract with the BFF is section 3 of `docs/sprints/SPRINT4_SPEC.md`. The staging BFF only
+stubs `/practice/*`, so practice trading works in the dev flavour until the backend's practice
+engine exists (open question S4-1).
 
 ## App lock and screen protection
 

@@ -100,6 +100,54 @@ final class ChartRangeSelected extends AnalyticsEvent {
   Map<String, Object> get parameters => <String, Object>{'range': range};
 }
 
+/// The trade sheet opened on [side] of [ticker]. No amounts or balances.
+final class TradeSheetOpened extends AnalyticsEvent {
+  const TradeSheetOpened({required this.ticker, required this.side})
+    : super('trade_sheet_opened');
+
+  final String ticker;
+
+  /// `yes` or `no`.
+  final String side;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{
+    'ticker': ticker,
+    'side': side,
+  };
+}
+
+/// A practice order filled. No amounts or balances.
+final class PracticeOrderPlaced extends AnalyticsEvent {
+  const PracticeOrderPlaced({required this.ticker, required this.side})
+    : super('practice_order_placed');
+
+  final String ticker;
+
+  /// `yes` or `no`.
+  final String side;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{
+    'ticker': ticker,
+    'side': side,
+  };
+}
+
+/// A practice position was sold early.
+final class PositionClosed extends AnalyticsEvent {
+  const PositionClosed({required this.ticker}) : super('position_closed');
+
+  final String ticker;
+
+  @override
+  Map<String, Object> get parameters => <String, Object>{'ticker': ticker};
+}
+
+final class PortfolioViewed extends AnalyticsEvent {
+  const PortfolioViewed() : super('portfolio_viewed');
+}
+
 abstract interface class AnalyticsService {
   void track(AnalyticsEvent event);
 }

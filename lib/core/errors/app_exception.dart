@@ -64,6 +64,33 @@ final class NotFoundException extends AppException {
   const NotFoundException();
 }
 
+/// Why the server refused a practice trade (HTTP 409, Sprint 4 spec §3).
+enum TradeRejection {
+  insufficientBalance('insufficient_balance'),
+  marketClosed('market_closed'),
+  noLiquidity('no_liquidity');
+
+  TradeRejection(this.code);
+
+  /// The error code in the server's error body.
+  final String code;
+
+  /// Null for a code the app does not know.
+  static TradeRejection? fromCode(String? code) {
+    for (final rejection in values) {
+      if (rejection.code == code) return rejection;
+    }
+    return null;
+  }
+}
+
+/// HTTP 409 with a [TradeRejection] code.
+final class TradeRejectedException extends AppException {
+  const TradeRejectedException(this.reason);
+
+  final TradeRejection reason;
+}
+
 /// Anything else, including an unreadable response body.
 final class UnknownException extends AppException {
   const UnknownException();

@@ -10,6 +10,7 @@ import 'package:foresight/data/models/candle.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/market_page.dart';
 import 'package:foresight/data/models/market_query.dart';
+import 'package:foresight/data/models/orderbook.dart';
 import 'package:foresight/data/repositories/market_repository.dart';
 
 final class MarketRepositoryImpl implements MarketRepository {
@@ -78,6 +79,10 @@ final class MarketRepositoryImpl implements MarketRepository {
       range,
     ), () => _remote.candles(ticker, range));
   }, logger: _logger);
+
+  @override
+  Future<Result<Orderbook>> orderbook(String ticker) =>
+      ErrorMapper.guard(() => _remote.orderbook(ticker), logger: _logger);
 
   void _clear() {
     _pages.clear();
