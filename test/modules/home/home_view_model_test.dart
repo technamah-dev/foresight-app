@@ -185,6 +185,26 @@ void main() {
     },
   );
 
+  test(
+    'covered by another page: listens to nothing, then refreshes once',
+    () async {
+      final viewModel = make()..onReady();
+      addTearDown(viewModel.onClose);
+      await pumpEventQueue();
+      final tickers = shown(viewModel).tickers.toSet();
+      final reads = markets.listCalls.length;
+
+      viewModel.pauseUpdates();
+      expect(realtime.listening, isEmpty);
+
+      viewModel.resumeUpdates();
+      await pumpEventQueue();
+      expect(realtime.listening, tickers);
+      expect(markets.listCalls, hasLength(reads + 1));
+      expect(markets.listCalls.last.refresh, isTrue);
+    },
+  );
+
   test('a tick with nothing on screen changes nothing', () async {
     markets.onList = (_) => const Err<MarketPage>(NetworkFailure());
     final viewModel = make()..onReady();

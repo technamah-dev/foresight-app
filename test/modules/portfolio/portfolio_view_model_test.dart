@@ -90,6 +90,23 @@ void main() {
     );
   });
 
+  testWidgets('refresh pauses while another page covers it', (tester) async {
+    await expectCoveredPause(
+      tester,
+      reads: () => trading.portfolioCalls,
+      open: ({required coveredFirst}) {
+        final viewModel = make();
+        if (coveredFirst) viewModel.pauseUpdates();
+        viewModel.onReady();
+        return (
+          pause: viewModel.pauseUpdates,
+          resume: viewModel.resumeUpdates,
+          close: viewModel.onClose,
+        );
+      },
+    );
+  });
+
   test('loads the portfolio and its titles, and tracks the view', () async {
     final viewModel = make()..onReady();
     expect(viewModel.state.value, isA<ViewLoading<Portfolio>>());

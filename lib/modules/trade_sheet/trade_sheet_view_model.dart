@@ -93,6 +93,7 @@ class TradeSheetViewModel extends GetxController {
   String? _intentKey;
 
   ForegroundTimer? _timer;
+  bool _paused = false;
   int _marketGeneration = 0;
   int _bookGeneration = 0;
   int _balanceGeneration = 0;
@@ -158,6 +159,7 @@ class TradeSheetViewModel extends GetxController {
     unawaited(_loadBalance());
     unawaited(_loadBook());
     _timer = ForegroundTimer(_refreshInterval, () => unawaited(_loadBook()));
+    if (_paused) _timer?.pause();
   }
 
   /// The market's title and status. A failure with nothing on screen shows
@@ -288,6 +290,20 @@ class TradeSheetViewModel extends GetxController {
     if (!_navigation.backTo(Routes.markets)) {
       unawaited(_navigation.offAllNamed(Routes.markets));
     }
+  }
+
+  /// Another page covers this screen: the refresh timer pauses (Sprint 19
+  /// spec U3).
+  void pauseUpdates() {
+    _paused = true;
+    _timer?.pause();
+  }
+
+  /// The screen shows again: the timer resumes, with one refresh if a full
+  /// interval passed.
+  void resumeUpdates() {
+    _paused = false;
+    _timer?.resume();
   }
 
   @override

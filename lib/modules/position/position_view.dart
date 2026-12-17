@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/widgets/brand.dart';
+import 'package:foresight/app/widgets/cover_listener.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
 import 'package:foresight/app/widgets/failure_note.dart';
 import 'package:foresight/app/widgets/points_text.dart';
@@ -25,38 +26,42 @@ class PositionView extends GetView<PositionViewModel> {
   const PositionView({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('position.title'.tr)),
-    body: SafeArea(
-      child: Obx(() {
-        final sale = controller.sold.value;
-        if (sale != null) return _Sold(sale: sale, controller: controller);
-        return switch (controller.state.value) {
-          ViewData(data: final position) => _Position(
-            position: position,
-            controller: controller,
-          ),
-          ViewEmpty() => EmptyView(
-            titleKey: 'position.none_title',
-            messageKey: 'position.none',
-            icon: Icons.pie_chart_outline,
-            actionLabelKey: 'position.view_market',
-            onAction: controller.openMarket,
-          ),
-          ViewFailure(failure: NotFoundFailure()) => EmptyView(
-            titleKey: 'market_detail.not_found_title',
-            messageKey: 'market_detail.not_found',
-            icon: Icons.search_off,
-            actionLabelKey: 'market_detail.browse',
-            onAction: controller.openMarkets,
-          ),
-          ViewFailure(:final failure) => ErrorView(
-            failure: failure,
-            onRetry: () => unawaited(controller.load()),
-          ),
-          _ => const LoadingView(),
-        };
-      }),
+  Widget build(BuildContext context) => CoverListener(
+    onCovered: controller.pauseUpdates,
+    onUncovered: controller.resumeUpdates,
+    child: Scaffold(
+      appBar: AppBar(title: Text('position.title'.tr)),
+      body: SafeArea(
+        child: Obx(() {
+          final sale = controller.sold.value;
+          if (sale != null) return _Sold(sale: sale, controller: controller);
+          return switch (controller.state.value) {
+            ViewData(data: final position) => _Position(
+              position: position,
+              controller: controller,
+            ),
+            ViewEmpty() => EmptyView(
+              titleKey: 'position.none_title',
+              messageKey: 'position.none',
+              icon: Icons.pie_chart_outline,
+              actionLabelKey: 'position.view_market',
+              onAction: controller.openMarket,
+            ),
+            ViewFailure(failure: NotFoundFailure()) => EmptyView(
+              titleKey: 'market_detail.not_found_title',
+              messageKey: 'market_detail.not_found',
+              icon: Icons.search_off,
+              actionLabelKey: 'market_detail.browse',
+              onAction: controller.openMarkets,
+            ),
+            ViewFailure(:final failure) => ErrorView(
+              failure: failure,
+              onRetry: () => unawaited(controller.load()),
+            ),
+            _ => const LoadingView(),
+          };
+        }),
+      ),
     ),
   );
 }

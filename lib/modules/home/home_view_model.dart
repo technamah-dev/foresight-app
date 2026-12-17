@@ -134,6 +134,13 @@ class HomeViewModel extends GetxController {
 
   void selectTab(AppTab tab) => unawaited(_navigation.offAllNamed(tab.route));
 
+  /// Another page covers this screen: live prices pause, so the socket
+  /// carries nothing for it (Sprint 19 spec U3).
+  void pauseUpdates() => _live.pause();
+
+  /// The screen shows again: live prices resume and refresh once.
+  void resumeUpdates() => _live.resume();
+
   @override
   void onClose() {
     _generation++;

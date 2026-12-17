@@ -70,6 +70,7 @@ class PositionViewModel extends GetxController {
   String? _sellKey;
 
   ForegroundTimer? _timer;
+  bool _paused = false;
   int _generation = 0;
   bool _closed = false;
 
@@ -94,6 +95,7 @@ class PositionViewModel extends GetxController {
     unawaited(load());
     unawaited(_loadTitle(ticker));
     _timer = ForegroundTimer(_refreshInterval, _tick);
+    if (_paused) _timer?.pause();
   }
 
   /// The position. A failure with nothing on screen shows the error; Retry
@@ -222,6 +224,20 @@ class PositionViewModel extends GetxController {
 
   /// After a sale: back to where the user came from.
   void done() => _navigation.back();
+
+  /// Another page covers this screen: the refresh timer pauses (Sprint 19
+  /// spec U3).
+  void pauseUpdates() {
+    _paused = true;
+    _timer?.pause();
+  }
+
+  /// The screen shows again: the timer resumes, with one refresh if a full
+  /// interval passed.
+  void resumeUpdates() {
+    _paused = false;
+    _timer?.resume();
+  }
 
   @override
   void onClose() {

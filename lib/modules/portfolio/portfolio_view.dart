@@ -5,6 +5,7 @@ import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/widgets/app_navigation_bar.dart';
 import 'package:foresight/app/widgets/brand.dart';
+import 'package:foresight/app/widgets/cover_listener.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
@@ -22,25 +23,29 @@ class PortfolioView extends GetView<PortfolioViewModel> {
   const PortfolioView({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('portfolio.title'.tr)),
-    bottomNavigationBar: AppNavigationBar(
-      current: AppTab.portfolio,
-      onSelected: controller.selectTab,
-    ),
-    body: SafeArea(
-      child: Obx(
-        () => switch (controller.state.value) {
-          ViewData(data: final portfolio) => _Portfolio(
-            portfolio: portfolio,
-            controller: controller,
-          ),
-          ViewFailure(:final failure) => ErrorView(
-            failure: failure,
-            onRetry: () => unawaited(controller.load()),
-          ),
-          _ => const LoadingView(),
-        },
+  Widget build(BuildContext context) => CoverListener(
+    onCovered: controller.pauseUpdates,
+    onUncovered: controller.resumeUpdates,
+    child: Scaffold(
+      appBar: AppBar(title: Text('portfolio.title'.tr)),
+      bottomNavigationBar: AppNavigationBar(
+        current: AppTab.portfolio,
+        onSelected: controller.selectTab,
+      ),
+      body: SafeArea(
+        child: Obx(
+          () => switch (controller.state.value) {
+            ViewData(data: final portfolio) => _Portfolio(
+              portfolio: portfolio,
+              controller: controller,
+            ),
+            ViewFailure(:final failure) => ErrorView(
+              failure: failure,
+              onRetry: () => unawaited(controller.load()),
+            ),
+            _ => const LoadingView(),
+          },
+        ),
       ),
     ),
   );

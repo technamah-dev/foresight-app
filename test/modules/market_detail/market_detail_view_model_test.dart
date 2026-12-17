@@ -100,6 +100,40 @@ void main() {
     analytics = RecordingAnalyticsService();
   });
 
+  test(
+    'covered by another page: listens to nothing, then refreshes once',
+    () async {
+      final viewModel = make()..onReady();
+      addTearDown(viewModel.onClose);
+      await pumpEventQueue();
+      expect(realtime.listening, <String>{ticker});
+      final reads = markets.detailCalls.length;
+
+      viewModel.pauseUpdates();
+      expect(realtime.listening, isEmpty);
+
+      viewModel.resumeUpdates();
+      await pumpEventQueue();
+      expect(realtime.listening, <String>{ticker});
+      expect(markets.detailCalls, hasLength(reads + 1));
+      expect(markets.detailCalls.last, (ticker, true));
+    },
+  );
+
+  test('covered before it loads: starts paused', () async {
+    final viewModel = make()
+      ..pauseUpdates()
+      ..onReady();
+    addTearDown(viewModel.onClose);
+    await pumpEventQueue();
+    expect(viewModel.state.value, isA<ViewData<MarketDetail>>());
+    expect(realtime.listening, isEmpty);
+
+    viewModel.resumeUpdates();
+    await pumpEventQueue();
+    expect(realtime.listening, <String>{ticker});
+  });
+
   test('a ticker that is not one is "not found", with nothing sent', () async {
     final viewModel = make(id: null)..onReady();
     await pumpEventQueue();

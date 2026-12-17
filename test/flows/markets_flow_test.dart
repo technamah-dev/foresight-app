@@ -135,17 +135,24 @@ void main() {
     );
     expect(find.text('35% chance'), findsOneWidget);
 
+    expect(realtime.listening, contains(bitcoin));
     await tap(tester, find.text('Buy Yes'));
     expect(Get.currentRoute, Routes.tradeSheetOf(bitcoin));
+    // Covered pages listen to nothing (Sprint 19).
+    expect(realtime.listening, isEmpty);
     expect(Get.arguments, MarketSide.yes);
     expect(find.widgetWithText(AppBar, 'Trade'), findsOneWidget);
     expect(find.text(bitcoinTitle), findsOneWidget);
 
-    // Back on Market detail, the live price is still there.
+    // Back on Market detail, the market is read again (Sprint 19): no ticks
+    // reached it while the trade sheet covered it, so the server's price
+    // replaces the last tick.
     Get.back<Object?>();
     await tester.pumpAndSettle();
     expect(Get.currentRoute, Routes.marketDetailOf(bitcoin));
-    expect(find.text('35% chance'), findsOneWidget);
+    expect(find.text('28% chance'), findsOneWidget);
+    expect(find.text('35% chance'), findsNothing);
+    expect(realtime.listening, <String>{bitcoin});
 
     expect(marketEvents(), <String>[
       'markets_searched',

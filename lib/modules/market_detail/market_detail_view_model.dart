@@ -286,6 +286,13 @@ class MarketDetailViewModel extends GetxController {
     }
   }
 
+  /// Another page covers this screen: live prices pause, so the socket
+  /// carries nothing for it (Sprint 19 spec U3).
+  void pauseUpdates() => _live.pause();
+
+  /// The screen shows again: live prices resume and refresh once.
+  void resumeUpdates() => _live.resume();
+
   @override
   void onClose() {
     _closed = true;
