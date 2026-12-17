@@ -91,6 +91,23 @@ void main() {
     );
   });
 
+  testWidgets('refresh pauses while another page covers it', (tester) async {
+    await expectCoveredPause(
+      tester,
+      reads: () => markets.orderbookCalls.length,
+      open: ({required coveredFirst}) {
+        final viewModel = make();
+        if (coveredFirst) viewModel.pauseUpdates();
+        viewModel.onReady();
+        return (
+          pause: viewModel.pauseUpdates,
+          resume: viewModel.resumeUpdates,
+          close: viewModel.onClose,
+        );
+      },
+    );
+  });
+
   test('a ticker that is not one is "not found", with nothing sent', () async {
     final viewModel = make(id: null)..onReady();
     await pumpEventQueue();

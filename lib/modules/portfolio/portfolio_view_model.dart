@@ -50,6 +50,7 @@ class PortfolioViewModel extends GetxController {
   final RxBool stale = false.obs;
 
   ForegroundTimer? _timer;
+  bool _paused = false;
   int _generation = 0;
   bool _closed = false;
   bool _viewed = false;
@@ -61,6 +62,7 @@ class PortfolioViewModel extends GetxController {
     if (_closed) return;
     unawaited(load());
     _timer = ForegroundTimer(_refreshInterval, _tick);
+    if (_paused) _timer?.pause();
   }
 
   /// The portfolio. A failure with nothing on screen shows the error; Retry
@@ -124,6 +126,20 @@ class PortfolioViewModel extends GetxController {
 
   /// From an empty list.
   void browseMarkets() => selectTab(AppTab.markets);
+
+  /// Another page covers this screen: the refresh timer pauses (Sprint 19
+  /// spec U3).
+  void pauseUpdates() {
+    _paused = true;
+    _timer?.pause();
+  }
+
+  /// The screen shows again: the timer resumes, with one refresh if a full
+  /// interval passed.
+  void resumeUpdates() {
+    _paused = false;
+    _timer?.resume();
+  }
 
   @override
   void onClose() {

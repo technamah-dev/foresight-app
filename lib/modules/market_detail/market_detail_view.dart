@@ -6,6 +6,7 @@ import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/theme/app_typography.dart';
 import 'package:foresight/app/theme/semantic_colors.dart';
 import 'package:foresight/app/widgets/attribution_note.dart';
+import 'package:foresight/app/widgets/cover_listener.dart';
 import 'package:foresight/app/widgets/market_card.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
 import 'package:foresight/app/widgets/price_pill.dart';
@@ -24,73 +25,77 @@ class MarketDetailView extends GetView<MarketDetailViewModel> {
   const MarketDetailView({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text('market_detail.title'.tr),
-      actions: <Widget>[
-        if (controller.supportsSaving)
-          Obx(
-            () => IconButton(
-              tooltip:
-                  (controller.saved.value == true
-                          ? 'library.remove'
-                          : 'library.save')
-                      .tr,
-              onPressed: controller.saving.value
-                  ? null
-                  : () => unawaited(controller.toggleSaved()),
-              icon: Icon(
-                controller.saved.value == true
-                    ? Icons.bookmark_rounded
-                    : Icons.bookmark_border_rounded,
-                color: controller.saved.value == true
-                    ? Theme.of(context).colorScheme.primary
-                    : null,
+  Widget build(BuildContext context) => CoverListener(
+    onCovered: controller.pauseUpdates,
+    onUncovered: controller.resumeUpdates,
+    child: Scaffold(
+      appBar: AppBar(
+        title: Text('market_detail.title'.tr),
+        actions: <Widget>[
+          if (controller.supportsSaving)
+            Obx(
+              () => IconButton(
+                tooltip:
+                    (controller.saved.value == true
+                            ? 'library.remove'
+                            : 'library.save')
+                        .tr,
+                onPressed: controller.saving.value
+                    ? null
+                    : () => unawaited(controller.toggleSaved()),
+                icon: Icon(
+                  controller.saved.value == true
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  color: controller.saved.value == true
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
+                ),
               ),
             ),
-          ),
-        if (controller.hasMarket)
-          IconButton(
-            tooltip: 'market_detail.alerts'.tr,
-            icon: const Icon(Icons.notifications_none_outlined),
-            onPressed: controller.openAlerts,
-          ),
-      ],
-    ),
-    bottomNavigationBar: Obx(
-      () => switch (controller.state.value) {
-        ViewData(data: final detail) => _BuyBar(
-          open: detail.market.isOpen,
-          onBuy: controller.buy,
-          realMoney: controller.showsRealMoney,
-          onRealMoney: controller.tradeWithRealMoney,
-        ),
-        _ => const SizedBox.shrink(),
-      },
-    ),
-    body: SafeArea(
-      child: Obx(
+          if (controller.hasMarket)
+            IconButton(
+              tooltip: 'market_detail.alerts'.tr,
+              icon: const Icon(Icons.notifications_none_outlined),
+              onPressed: controller.openAlerts,
+            ),
+        ],
+      ),
+      bottomNavigationBar: Obx(
         () => switch (controller.state.value) {
-          ViewData(data: final detail) => _Detail(
-            detail: detail,
-            stale: controller.stale.value,
-            attribution: controller.attribution.value,
-            isPro: controller.pro.value,
-            controller: controller,
+          ViewData(data: final detail) => _BuyBar(
+            open: detail.market.isOpen,
+            onBuy: controller.buy,
+            realMoney: controller.showsRealMoney,
+            onRealMoney: controller.tradeWithRealMoney,
           ),
-          ViewFailure(failure: NotFoundFailure()) => EmptyView(
-            titleKey: 'market_detail.not_found_title',
-            messageKey: 'market_detail.not_found',
-            icon: Icons.search_off,
-            actionLabelKey: 'market_detail.browse',
-            onAction: controller.openMarkets,
-          ),
-          ViewFailure(:final failure) => ErrorView(
-            failure: failure,
-            onRetry: () => unawaited(controller.load()),
-          ),
-          _ => const LoadingView(),
+          _ => const SizedBox.shrink(),
         },
+      ),
+      body: SafeArea(
+        child: Obx(
+          () => switch (controller.state.value) {
+            ViewData(data: final detail) => _Detail(
+              detail: detail,
+              stale: controller.stale.value,
+              attribution: controller.attribution.value,
+              isPro: controller.pro.value,
+              controller: controller,
+            ),
+            ViewFailure(failure: NotFoundFailure()) => EmptyView(
+              titleKey: 'market_detail.not_found_title',
+              messageKey: 'market_detail.not_found',
+              icon: Icons.search_off,
+              actionLabelKey: 'market_detail.browse',
+              onAction: controller.openMarkets,
+            ),
+            ViewFailure(:final failure) => ErrorView(
+              failure: failure,
+              onRetry: () => unawaited(controller.load()),
+            ),
+            _ => const LoadingView(),
+          },
+        ),
       ),
     ),
   );

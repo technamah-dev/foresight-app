@@ -1,8 +1,8 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-17. **Sprint 18 adds an offline banner and keeps loaded data when a refresh fails.** The [Flutter branch](https://github.com/technamah-dev/foresight-app/tree/sprint-18-offline-banner) targets `sprint-17-watchlist-search`. See the [app review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-18-offline-banner), [review queue](#4-current-state) and [Sprint 18 plan](docs/sprints/SPRINT18_SPEC.md).
+Last updated 2026-12-17. **Sprint 19 pauses live prices and refresh timers while another page covers a screen.** The [Flutter branch](https://github.com/technamah-dev/foresight-app/tree/sprint-19-pause-hidden) targets `sprint-18-offline-banner`. See the [app review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-19-pause-hidden), [review queue](#4-current-state) and [Sprint 19 plan](docs/sprints/SPRINT19_SPEC.md).
 
-**Next checkpoint.** Review the stacked branches in order. Sprints 17 and 18 change only the app. The backend remains on Sprint 16. No production deployment, merge, new package or external service was needed.
+**Next checkpoint.** Review the stacked branches in order. Sprints 17 to 19 change only the app. The backend remains on Sprint 16. No production deployment, merge, new package or external service was needed.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -158,7 +158,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 
 ### Review queue
 
-Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 18 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
+Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 19 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
 
 | Sprint and plan | Review status | App PR | Backend PR |
 | --- | --- | --- | --- |
@@ -180,7 +180,15 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 18 added on 2
 | [15 · Session controls](docs/sprints/SPRINT15_SPEC.md) | Draft | [#16](https://github.com/technamah-dev/foresight-app/pull/16) | [#8](https://github.com/technamah-dev/foresight-backend/pull/8) |
 | [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [#17](https://github.com/technamah-dev/foresight-app/pull/17) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) |
 | [17 · Watchlist search and sorting](docs/sprints/SPRINT17_SPEC.md) | Draft | [#18](https://github.com/technamah-dev/foresight-app/pull/18) | — |
-| [18 · Offline banner and kept data](docs/sprints/SPRINT18_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-18-offline-banner) | — |
+| [18 · Offline banner and kept data](docs/sprints/SPRINT18_SPEC.md) | Draft | [#19](https://github.com/technamah-dev/foresight-app/pull/19) | — |
+| [19 · Pause updates on covered screens](docs/sprints/SPRINT19_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-19-pause-hidden) | — |
+
+### Sprint 19 handover
+
+- When another page is pushed over Home or Market detail, their live prices drop every ticker, so the socket unsubscribes, and polling stops. Going back subscribes again and reads the market once, so prices are current straight away.
+- Portfolio, Position and the Trade sheet pause their refresh timers while covered. Going back reads once only if a full 15-second interval passed, so a quick look at another page costs no request.
+- Dialogs, bottom sheets and snackbars don't count as covering. A `RouteObserver` for pages sits on the app's navigator, and `CoverListener` passes the events to each screen's view model.
+- To repeat the focused checks, run `flutter test --no-pub test/core/utils test/data/realtime test/app/widgets/cover_listener_test.dart test/modules/home test/modules/market_detail test/modules/portfolio test/modules/position test/modules/trade_sheet test/flows/markets_flow_test.dart`. See list U for results.
 
 ### Sprint 18 handover
 
@@ -560,6 +568,14 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **T4.** Nothing is saved between launches. Saving Kalshi market data on the device waits for the owner (open question 23).
 - [x] **T5.** 2,129 tests passed, including the monitor, the banner at normal and double text size, each screen's refresh paths and the app shell under the app lock. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.`
 
+### U. Sprint 19 tasks (pause updates on covered screens)
+
+- [x] **U0.** [Scope and checks](docs/sprints/SPRINT19_SPEC.md). Build prompt §8 says realtime should subscribe only while a screen is visible. Only a pushed page counts as covering; dialogs and sheets don't.
+- [x] **U1.** `ForegroundTimer` can pause. On resume it restarts the interval and ticks at once only if a full interval passed while paused.
+- [x] **U2.** `LivePrices` drops its subscriptions and polling while paused, then subscribes again and refreshes once on resume.
+- [x] **U3.** Home and Market detail pause live prices. Portfolio, Position and the Trade sheet pause their timers. A screen covered before its first load starts paused.
+- [x] **U4.** 2,150 tests passed, including the timer, live prices, the listener with pages, dialogs, sheets and back navigation, each screen's pause and resume, and the markets journey, which checks that the socket unsubscribes under the Trade sheet. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.`
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -580,6 +596,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 16, alert retries.** Local integration in review (list R).
 - [x] **Sprint 17, watchlist search and sorting.** App only (list S).
 - [x] **Sprint 18, offline banner and kept data.** App only (list T).
+- [x] **Sprint 19, pause updates on covered screens.** App only (list U).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.

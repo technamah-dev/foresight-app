@@ -7,6 +7,7 @@ import 'package:foresight/app/widgets/app_navigation_bar.dart';
 import 'package:foresight/app/widgets/attribution_note.dart';
 import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/category_chips.dart';
+import 'package:foresight/app/widgets/cover_listener.dart';
 import 'package:foresight/app/widgets/market_card.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
 import 'package:foresight/app/widgets/stale_data_banner.dart';
@@ -21,79 +22,84 @@ class HomeView extends GetView<HomeViewModel> {
   const HomeView({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: LayoutBuilder(
-        builder: (context, constraints) => Row(
-          children: [
-            const ForesightMark(size: 34),
-            const SizedBox(width: AppSpacing.s10),
-            Flexible(child: Text('home.title'.tr)),
-            if (MediaQuery.textScalerOf(context).scale(16) <= 22 &&
-                constraints.maxWidth >= 245)
-              Padding(
-                padding: const EdgeInsets.only(left: AppSpacing.s10),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+  Widget build(BuildContext context) => CoverListener(
+    onCovered: controller.pauseUpdates,
+    onUncovered: controller.resumeUpdates,
+    child: Scaffold(
+      appBar: AppBar(
+        title: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              const ForesightMark(size: 34),
+              const SizedBox(width: AppSpacing.s10),
+              Flexible(child: Text('home.title'.tr)),
+              if (MediaQuery.textScalerOf(context).scale(16) <= 22 &&
+                  constraints.maxWidth >= 245)
+                Padding(
+                  padding: const EdgeInsets.only(left: AppSpacing.s10),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
-                    child: Text(
-                      'home.practice'.tr,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.secondary,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        'home.practice'.tr,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: Theme.of(context).colorScheme.secondary,
+                            ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'library.saved'.tr,
+            icon: const Icon(Icons.bookmarks_outlined),
+            onPressed: () => controller.openLibrary(LibraryPage.saved),
+          ),
+          IconButton(
+            tooltip: 'library.inbox'.tr,
+            icon: const Icon(Icons.notifications_none_rounded),
+            onPressed: () => controller.openLibrary(LibraryPage.inbox),
+          ),
+        ],
       ),
-      actions: [
-        IconButton(
-          tooltip: 'library.saved'.tr,
-          icon: const Icon(Icons.bookmarks_outlined),
-          onPressed: () => controller.openLibrary(LibraryPage.saved),
+      bottomNavigationBar: AppNavigationBar(
+        current: AppTab.home,
+        onSelected: controller.selectTab,
+      ),
+      body: SafeArea(
+        child: Obx(
+          () => switch (controller.state.value) {
+            ViewData(data: final discover) => _Discover(
+              discover: discover,
+              stale: controller.stale.value,
+              attribution: controller.attribution.value,
+              showProBanner: controller.showProBanner,
+              controller: controller,
+            ),
+            ViewEmpty() => EmptyView(
+              messageKey: 'home.empty',
+              icon: Icons.storefront_outlined,
+              actionLabelKey: 'common.retry',
+              onAction: () => unawaited(controller.load(refresh: true)),
+            ),
+            ViewFailure(:final failure) => ErrorView(
+              failure: failure,
+              onRetry: () => unawaited(controller.load()),
+            ),
+            _ => const LoadingView(),
+          },
         ),
-        IconButton(
-          tooltip: 'library.inbox'.tr,
-          icon: const Icon(Icons.notifications_none_rounded),
-          onPressed: () => controller.openLibrary(LibraryPage.inbox),
-        ),
-      ],
-    ),
-    bottomNavigationBar: AppNavigationBar(
-      current: AppTab.home,
-      onSelected: controller.selectTab,
-    ),
-    body: SafeArea(
-      child: Obx(
-        () => switch (controller.state.value) {
-          ViewData(data: final discover) => _Discover(
-            discover: discover,
-            stale: controller.stale.value,
-            attribution: controller.attribution.value,
-            showProBanner: controller.showProBanner,
-            controller: controller,
-          ),
-          ViewEmpty() => EmptyView(
-            messageKey: 'home.empty',
-            icon: Icons.storefront_outlined,
-            actionLabelKey: 'common.retry',
-            onAction: () => unawaited(controller.load(refresh: true)),
-          ),
-          ViewFailure(:final failure) => ErrorView(
-            failure: failure,
-            onRetry: () => unawaited(controller.load()),
-          ),
-          _ => const LoadingView(),
-        },
       ),
     ),
   );

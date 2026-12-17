@@ -206,4 +206,94 @@ void main() {
       });
     },
   );
+
+  group('pause (Sprint 19)', () {
+    testWidgets('drops every ticker, then subscribes again and refreshes', (
+      tester,
+    ) async {
+      realtime = FakeRealtimeService(status: RealtimeStatus.live);
+      final live = make()..watch(['A', 'B']);
+      expect(realtime.listening, {'A', 'B'});
+
+      live.pause();
+      expect(live.isPaused, isTrue);
+      expect(realtime.listening, isEmpty);
+      expect(live.watching, isEmpty);
+      realtime.emit(MarketTick(ticker: 'A', lastPrice: Price(5000)));
+      await tester.pump();
+      expect(ticks, isEmpty);
+
+      live.resume();
+      expect(realtime.listening, {'A', 'B'});
+      expect(polls, 1);
+      realtime.emit(MarketTick(ticker: 'A', lastPrice: Price(5100)));
+      await tester.pump();
+      expect(ticks, hasLength(1));
+      live.dispose();
+    });
+
+    testWidgets('no polling while paused, even when the socket drops', (
+      tester,
+    ) async {
+      realtime = FakeRealtimeService(status: RealtimeStatus.live);
+      final live = make()
+        ..watch(['A'])
+        ..pause();
+      realtime.setStatus(RealtimeStatus.offline);
+      expect(live.isPolling, isFalse);
+      await tester.pump(const Duration(minutes: 2));
+      expect(polls, 0);
+
+      live.resume();
+      expect(polls, 1);
+      expect(live.isPolling, isTrue);
+      await tester.pump(LivePrices.defaultPollInterval);
+      expect(polls, 2);
+      live.dispose();
+    });
+
+    testWidgets('a watch while paused waits for resume', (tester) async {
+      final live = make()
+        ..pause()
+        ..watch(['A']);
+      expect(realtime.listening, isEmpty);
+      await tester.pump(const Duration(minutes: 1));
+      expect(polls, 0);
+
+      live.resume();
+      expect(realtime.listening, {'A'});
+      expect(polls, 1);
+      live.dispose();
+    });
+
+    testWidgets('resume before anything was watched refreshes nothing', (
+      tester,
+    ) async {
+      final live = make()
+        ..pause()
+        ..resume();
+      expect(polls, 0);
+      expect(realtime.listening, isEmpty);
+      live.dispose();
+    });
+
+    testWidgets('pause and resume twice, or after dispose, change nothing', (
+      tester,
+    ) async {
+      final live = make()
+        ..watch(['A'])
+        ..pause()
+        ..pause()
+        ..resume()
+        ..resume();
+      expect(polls, 1);
+
+      live
+        ..dispose()
+        ..pause()
+        ..resume();
+      expect(polls, 1);
+      expect(realtime.listening, isEmpty);
+    });
+  });
 }

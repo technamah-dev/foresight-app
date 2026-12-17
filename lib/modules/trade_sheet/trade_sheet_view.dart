@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/widgets/brand.dart';
+import 'package:foresight/app/widgets/cover_listener.dart';
 import 'package:foresight/app/widgets/failure_note.dart';
 import 'package:foresight/app/widgets/points_text.dart';
 import 'package:foresight/app/widgets/practice_disclaimer.dart';
@@ -25,53 +26,57 @@ class TradeSheetView extends GetView<TradeSheetViewModel> {
   const TradeSheetView({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('trade_sheet.title'.tr)),
-    bottomNavigationBar: Obx(
-      () => switch (controller.market.value) {
-        ViewData() => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenHorizontal,
-              AppSpacing.s8,
-              AppSpacing.screenHorizontal,
-              AppSpacing.s12,
-            ),
-            child: PrimaryButton(
-              label: switch (controller.side.value) {
-                MarketSide.yes => 'trade_sheet.buy_yes'.tr,
-                MarketSide.no => 'trade_sheet.buy_no'.tr,
-              },
-              loading: controller.submitting.value,
-              onPressed: controller.canConfirm
-                  ? () => unawaited(controller.confirm())
-                  : null,
-            ),
-          ),
-        ),
-        _ => const SizedBox.shrink(),
-      },
-    ),
-    body: SafeArea(
-      child: Obx(
+  Widget build(BuildContext context) => CoverListener(
+    onCovered: controller.pauseUpdates,
+    onUncovered: controller.resumeUpdates,
+    child: Scaffold(
+      appBar: AppBar(title: Text('trade_sheet.title'.tr)),
+      bottomNavigationBar: Obx(
         () => switch (controller.market.value) {
-          ViewData(data: final detail) => _Sheet(
-            detail: detail,
-            controller: controller,
+          ViewData() => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontal,
+                AppSpacing.s8,
+                AppSpacing.screenHorizontal,
+                AppSpacing.s12,
+              ),
+              child: PrimaryButton(
+                label: switch (controller.side.value) {
+                  MarketSide.yes => 'trade_sheet.buy_yes'.tr,
+                  MarketSide.no => 'trade_sheet.buy_no'.tr,
+                },
+                loading: controller.submitting.value,
+                onPressed: controller.canConfirm
+                    ? () => unawaited(controller.confirm())
+                    : null,
+              ),
+            ),
           ),
-          ViewFailure(failure: NotFoundFailure()) => EmptyView(
-            titleKey: 'market_detail.not_found_title',
-            messageKey: 'market_detail.not_found',
-            icon: Icons.search_off,
-            actionLabelKey: 'market_detail.browse',
-            onAction: controller.openMarkets,
-          ),
-          ViewFailure(:final failure) => ErrorView(
-            failure: failure,
-            onRetry: () => unawaited(controller.load()),
-          ),
-          _ => const LoadingView(),
+          _ => const SizedBox.shrink(),
         },
+      ),
+      body: SafeArea(
+        child: Obx(
+          () => switch (controller.market.value) {
+            ViewData(data: final detail) => _Sheet(
+              detail: detail,
+              controller: controller,
+            ),
+            ViewFailure(failure: NotFoundFailure()) => EmptyView(
+              titleKey: 'market_detail.not_found_title',
+              messageKey: 'market_detail.not_found',
+              icon: Icons.search_off,
+              actionLabelKey: 'market_detail.browse',
+              onAction: controller.openMarkets,
+            ),
+            ViewFailure(:final failure) => ErrorView(
+              failure: failure,
+              onRetry: () => unawaited(controller.load()),
+            ),
+            _ => const LoadingView(),
+          },
+        ),
       ),
     ),
   );
