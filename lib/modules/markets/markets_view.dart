@@ -132,6 +132,9 @@ class _SearchFieldState extends State<_SearchField> {
       onChanged: widget.controller.search,
       onSubmitted: (_) => widget.controller.searchNow(),
       textInputAction: TextInputAction.search,
+      autocorrect: false,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
       inputFormatters: <TextInputFormatter>[
         LengthLimitingTextInputFormatter(MarketQuery.maxSearchLength),
       ],

@@ -1,8 +1,8 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-17. **Sprint 19 pauses live prices and refresh timers while another page covers a screen.** The [Flutter branch](https://github.com/technamah-dev/foresight-app/tree/sprint-19-pause-hidden) targets `sprint-18-offline-banner`. See the [app review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-19-pause-hidden), [review queue](#4-current-state) and [Sprint 19 plan](docs/sprints/SPRINT19_SPEC.md).
+Last updated 2026-12-17. **Sprint 20 makes the local checks fail when view models or repositories drop below 80% line coverage.** The [Flutter branch](https://github.com/technamah-dev/foresight-app/tree/sprint-20-quality-gates) targets `sprint-19-pause-hidden`. See the [app review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-20-quality-gates), [review queue](#4-current-state) and [Sprint 20 plan](docs/sprints/SPRINT20_SPEC.md).
 
-**Next checkpoint.** Review the stacked branches in order. Sprints 17 to 19 change only the app. The backend remains on Sprint 16. No production deployment, merge, new package or external service was needed.
+**Next checkpoint.** Review the stacked branches in order. Sprints 17 to 20 change only the app. The backend remains on Sprint 16. No production deployment, merge, new package or external service was needed. Little app-only work remains in the build prompt; most of what is left needs an owner decision (section 7) or a physical phone.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -138,7 +138,7 @@ Checks:
 
 ```bash
 tool/check.sh           # app: everything
-tool/check.sh --quick   # app: format, analyze and tests only
+tool/check.sh --quick   # app: format, analyze, tests and the coverage floor
 ```
 
 The backend also has its own `tool/check.sh`. Both scripts run the OSV vulnerability scan when `osv-scanner` is installed (`brew install osv-scanner`, free; installed on the owner's Mac on 2026-12-12).
@@ -158,7 +158,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 
 ### Review queue
 
-Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 19 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
+Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 20 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
 
 | Sprint and plan | Review status | App PR | Backend PR |
 | --- | --- | --- | --- |
@@ -181,7 +181,14 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 19 added on 2
 | [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [#17](https://github.com/technamah-dev/foresight-app/pull/17) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) |
 | [17 · Watchlist search and sorting](docs/sprints/SPRINT17_SPEC.md) | Draft | [#18](https://github.com/technamah-dev/foresight-app/pull/18) | — |
 | [18 · Offline banner and kept data](docs/sprints/SPRINT18_SPEC.md) | Draft | [#19](https://github.com/technamah-dev/foresight-app/pull/19) | — |
-| [19 · Pause updates on covered screens](docs/sprints/SPRINT19_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-19-pause-hidden) | — |
+| [19 · Pause updates on covered screens](docs/sprints/SPRINT19_SPEC.md) | Draft | [#20](https://github.com/technamah-dev/foresight-app/pull/20) | — |
+| [20 · Quality gates](docs/sprints/SPRINT20_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-20-quality-gates) | — |
+
+### Sprint 20 handover
+
+- `tool/check.sh`, quick and full, now fails if view models or repositories fall below 80% line coverage, as a group or file by file. So does the pre-push hook. The script is `tool/coverage_floor.dart`; it reads `coverage/lcov.info` and names each file below the floor.
+- Before this sprint the referral repository was at 76.5%; its code replacement and sharing calls are now tested. Markets search no longer offers keyboard suggestions, like the other search fields.
+- To repeat the focused checks, run `flutter test --no-pub test/tool test/data/repositories test/modules/markets`, then `dart run tool/coverage_floor.dart` after a full `flutter test --coverage`. See list V for results.
 
 ### Sprint 19 handover
 
@@ -576,6 +583,14 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **U3.** Home and Market detail pause live prices. Portfolio, Position and the Trade sheet pause their timers. A screen covered before its first load starts paused.
 - [x] **U4.** 2,150 tests passed, including the timer, live prices, the listener with pages, dialogs, sheets and back navigation, each screen's pause and resume, and the markets journey, which checks that the socket unsubscribes under the Trade sheet. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.`
 
+### V. Sprint 20 tasks (quality gates)
+
+- [x] **V0.** [Scope and checks](docs/sprints/SPRINT20_SPEC.md). Build prompt §11 sets at least 80% for view models and repositories. The floor applies to files ending `_view_model.dart` and files under `lib/data/repositories/`.
+- [x] **V1.** `tool/coverage_floor.dart` fails when a group or a file in it is below 80%, or when the report has no files for a group. `tool/check.sh` runs it after the tests in both modes and now also checks the formatting of `tool/`.
+- [x] **V2.** Tested the referral repository's code replacement and sharing calls, including a code that didn't change and sharing the server didn't confirm.
+- [x] **V3.** Markets search turns off autocorrect, suggestions and personalised learning.
+- [x] **V4.** 2,160 tests passed, including seven for the floor script with sample reports. The floor step reported view models at 99.4% and repositories at 100%. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.`
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -597,6 +612,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 17, watchlist search and sorting.** App only (list S).
 - [x] **Sprint 18, offline banner and kept data.** App only (list T).
 - [x] **Sprint 19, pause updates on covered screens.** App only (list U).
+- [x] **Sprint 20, quality gates.** App only (list V).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.
