@@ -208,6 +208,24 @@ void main() {
       },
     );
 
+    test(
+      'replacement sends the expected code in an authenticated body',
+      () async {
+        api.respond = (_) => _fixture('referrals/summary.json');
+        await expectLater(
+          source.replaceCode('../me'),
+          throwsA(isA<ValidationException>()),
+        );
+        expect(api.calls, isEmpty);
+        expect((await source.replaceCode('PREVIOUS')).code, 'SAMPLE7');
+        expect(api.calls.single.method, 'PUT');
+        expect(api.calls.single.path, '/referrals/code');
+        expect(api.calls.single.body, {'currentCode': 'PREVIOUS'});
+        expect(api.calls.single.authenticated, isTrue);
+        await expectLater(source.replaceCode('SAMPLE7'), throwsFormatException);
+      },
+    );
+
     test('reads the code and the leaderboard', () async {
       api.respond = (call) => switch (call.path) {
         ApiEndpoints.referrals => _fixture('referrals/summary.json'),

@@ -12,6 +12,22 @@ final class ReferralsRemoteDataSource {
   Future<ReferralSummary> summary() async =>
       ReferralSummary.fromJson(await _api.get(ApiEndpoints.referrals));
 
+  Future<ReferralSummary> replaceCode(String currentCode) async {
+    if (!ReferralCode.isValid(currentCode)) {
+      throw const ValidationException(fields: {'currentCode'});
+    }
+    final result = ReferralSummary.fromJson(
+      await _api.put(
+        ApiEndpoints.replaceInvite,
+        body: {'currentCode': currentCode},
+      ),
+    );
+    if (result.code == currentCode) {
+      throw const FormatException('Invite code did not change');
+    }
+    return result;
+  }
+
   Future<Leaderboard> leaderboard() async =>
       Leaderboard.fromJson(await _api.get(ApiEndpoints.friendsLeaderboard));
 

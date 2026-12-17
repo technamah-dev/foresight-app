@@ -235,7 +235,17 @@ void main() {
       await friend.setDateOfBirth(DateTime(1995));
       await friend.acceptDisclosures('v2');
       final guestReferrals = ReferralsRemoteDataSource(guestApi);
-      await guestReferrals.redeem(summary.code);
+      final replacement = await referrals.replaceCode(summary.code);
+      expect(replacement.code, isNot(summary.code));
+      expect(
+        (await referrals.replaceCode(summary.code)).code,
+        replacement.code,
+      );
+      await expectLater(
+        guestReferrals.redeem(summary.code),
+        throwsA(isA<RefusedException>()),
+      );
+      await guestReferrals.redeem(replacement.code);
       expect((await referrals.summary()).joinedCount, 1);
       expect((await guestReferrals.leaderboard()).sharing, isFalse);
       expect((await referrals.setSharing(sharing: true)).isAlone, isTrue);

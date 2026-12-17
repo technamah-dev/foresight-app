@@ -43,14 +43,45 @@ class ReferralViewModel extends GetxController {
   final RxBool redeeming = false.obs;
 
   final RxBool savingSharing = false.obs;
+  final RxBool replacing = false.obs;
+
+  bool get busy => replacing.value || redeeming.value || savingSharing.value;
+
+  Future<void> replaceCode() async {
+    final data = _data;
+    if (_closed || busy || data == null) return;
+    replacing.value = true;
+    try {
+      final confirmed = await _dialog.confirm(
+        titleKey: 'referral.replace_title',
+        messageKey: 'referral.replace_hint',
+        confirmKey: 'referral.replace',
+        destructive: true,
+      );
+      if (_closed || !confirmed) return;
+      final result = await _referrals.replaceCode(data.summary.code);
+      if (_closed) return;
+      switch (result) {
+        case Ok(:final value):
+          state.value = ViewData<InviteData>((
+            summary: value,
+            board: data.board,
+          ));
+          _dialog.showMessage('referral.replaced');
+        case Err(:final failure):
+          _dialog.showMessage(failure.messageKey);
+          // A response may have been lost after the server committed.
+          replacing.value = false;
+          await load();
+      }
+    } finally {
+      if (!_closed) replacing.value = false;
+    }
+  }
 
   Future<void> changeSharing({required bool sharing}) async {
     final data = _data;
-    if (_closed ||
-        data == null ||
-        savingSharing.value ||
-        redeeming.value ||
-        data.board.sharing == sharing) {
+    if (_closed || data == null || busy || data.board.sharing == sharing) {
       return;
     }
     savingSharing.value = true;
@@ -101,7 +132,7 @@ class ReferralViewModel extends GetxController {
   };
 
   Future<void> load() async {
-    if (_closed || savingSharing.value || redeeming.value) return;
+    if (_closed || busy) return;
     final generation = ++_generation;
     state.value = const ViewLoading<InviteData>();
     final summaryAnswer = _referrals.summary();
@@ -119,7 +150,7 @@ class ReferralViewModel extends GetxController {
 
   Future<void> copyCode() async {
     final data = _data;
-    if (data == null) return;
+    if (data == null || replacing.value || _closed) return;
     try {
       await _copy(data.summary.code);
     } on Object {
@@ -134,7 +165,7 @@ class ReferralViewModel extends GetxController {
 
   Future<void> redeem() async {
     final data = _data;
-    if (data == null || redeeming.value || savingSharing.value) return;
+    if (_closed || data == null || busy) return;
     final code = ReferralCode.normalize(friendCode.text);
     if (code == null) {
       _dialog.showMessage('referral.code_invalid');
