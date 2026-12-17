@@ -1,8 +1,8 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-17. **Sprint 16 implementation is complete and in draft review.** Both repositories are on `sprint-16-alert-retries`. [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-16-alert-retries) and [backend PR #9](https://github.com/technamah-dev/foresight-backend/pull/9) target Sprint 15. See [the review queue](#4-current-state) and [Sprint 16 plan](docs/sprints/SPRINT16_SPEC.md).
+Last updated 2026-12-17. **Sprint 17 adds watchlist search and sorting.** The [Flutter branch](https://github.com/technamah-dev/foresight-app/tree/sprint-17-watchlist-search) targets `sprint-16-alert-retries`. See the [app review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-17-watchlist-search), [review queue](#4-current-state) and [Sprint 17 plan](docs/sprints/SPRINT17_SPEC.md).
 
-**Next checkpoint.** Review the stacked branches in order. Delivery outcomes and retry timing are synthetic. No scheduler, provider, deployment or merge was enabled.
+**Next checkpoint.** Review the stacked branches in order. Sprint 17 changes only the app. The backend remains on Sprint 16. No production deployment, merge, new package or external service was needed.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -158,7 +158,7 @@ Repeat the second command with `--project foresight-tn-staging`.
 
 ### Review queue
 
-Sprints 0–15 checked against GitHub on 2026-12-16. Sprint 16 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
+Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 and 17 added on 2026-12-17. The app and backend reviews are separate. Each stack is ordered from oldest to newest. See section 5 for completed tasks and section 7 for rollout decisions.
 
 | Sprint and plan | Review status | App PR | Backend PR |
 | --- | --- | --- | --- |
@@ -178,7 +178,15 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprint 16 added on 2026-12-
 | [13 · Leaderboard privacy](docs/sprints/SPRINT13_SPEC.md) | Draft | [#14](https://github.com/technamah-dev/foresight-app/pull/14) | [#6](https://github.com/technamah-dev/foresight-backend/pull/6) |
 | [14 · Invite controls](docs/sprints/SPRINT14_SPEC.md) | Draft | [#15](https://github.com/technamah-dev/foresight-app/pull/15) | [#7](https://github.com/technamah-dev/foresight-backend/pull/7) |
 | [15 · Session controls](docs/sprints/SPRINT15_SPEC.md) | Draft | [#16](https://github.com/technamah-dev/foresight-app/pull/16) | [#8](https://github.com/technamah-dev/foresight-backend/pull/8) |
-| [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-16-alert-retries) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) |
+| [16 · Alert retries](docs/sprints/SPRINT16_SPEC.md) | Draft | [#17](https://github.com/technamah-dev/foresight-app/pull/17) | [#9](https://github.com/technamah-dev/foresight-backend/pull/9) |
+| [17 · Watchlist search and sorting](docs/sprints/SPRINT17_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-17-watchlist-search) | — |
+
+### Sprint 17 handover
+
+- Open Home → Watchlist after bookmarking a market. Search by title or ticker. The sort menu offers newest saved, oldest saved and alphabetical title order. The backend already returns the newest saves first.
+- Search and sorting run on the loaded list. The app uses existing market titles as they arrive and falls back to tickers. The search text stays in memory on this screen. It is neither logged nor sent to a search service.
+- Refreshing or returning from a market preserves both controls. Clear search or Show all saved markets resets the query. Removing the last saved market restores the original empty watchlist.
+- To repeat the focused checks, run `flutter test --no-pub test/modules/alerts test/flows/engagement_flow_test.dart`. See list S for results.
 
 ### Sprint 16 handover
 
@@ -329,7 +337,9 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 - [x] **B5.** Done 2026-12-12 on the Sprint 1 branch: every flavour's `Env` points at the staging URL, and dev keeps mock data. The pins are **not** enforced, a deliberate change from the task: Google replaces the Cloud Run leaf key on its own schedule (the current leaf expires 26 Jan 2027), and the pinner only checks the leaf, so a leaf pin would cut the app off. See open question 11.
 - [x] **B6.** Done 2026-12-12: this file has the URL, project, budget and chain.
 
-**Resume here (2026-12-17).** Review [Sprint 16 app changes](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-16-alert-retries) and [backend PR #9](https://github.com/technamah-dev/foresight-backend/pull/9) after Sprint 15. Both target `sprint-15-session-controls`. See list R for the local retry and registration checks.
+**Resume here (2026-12-17).** Review [Sprint 17 app changes](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-17-watchlist-search) after Sprint 16. See list S. The backend has no Sprint 17 changes.
+
+Review [Sprint 16 app changes](https://github.com/technamah-dev/foresight-app/pull/17) and [backend PR #9](https://github.com/technamah-dev/foresight-backend/pull/9) after Sprint 15. Both target `sprint-15-session-controls`. See list R for the local retry and registration checks.
 
 Review [app PR #16](https://github.com/technamah-dev/foresight-app/pull/16) and [backend PR #8](https://github.com/technamah-dev/foresight-backend/pull/8) after Sprint 14. Both target `sprint-14-invite-controls`. Profile → Other sessions checks the count and offers to end all other sign-ins. See list Q. Synthetic sessions only. Production authorization and session policy remain open.
 
@@ -524,6 +534,14 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **R4.** Both email and phone loopback journeys verified that a delayed push keeps the same single unread notice. Backend passed 137 tests with 96.6% line coverage.
 - [x] **R5.** Both full gates ended with `All checks passed.` Flutter passed 2,090 tests, Android debug and iOS simulator builds, privacy manifest and OSV checks. The existing `freerasp` Kotlin migration warning remains. Both draft reviews target Sprint 15.
 
+### S. Sprint 17 tasks (watchlist search and sorting)
+
+- [x] **S0.** [Scope and checks](docs/sprints/SPRINT17_SPEC.md). Selected watchlist navigation as an app-only improvement.
+- [x] **S1.** Added case-insensitive title and ticker search, whitespace trimming, three sort orders and a ticker tie-breaker. Sorting leaves the original save sequence intact.
+- [x] **S2.** Added a clear button and a no-match state with a reset action. Kept the empty watchlist, loading and error screens.
+- [x] **S3.** Tested search, sort, refresh, return from market detail, removal, asynchronous titles and the existing inbox flows. Inspected rendered watchlist and no-match screens.
+- [x] **S4.** All 33 focused tests and 2,091 full-suite tests passed. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.`
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -542,6 +560,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 14, invite controls.** Local integration in review (list P).
 - [x] **Sprint 15, session controls.** Local integration in review (list Q).
 - [x] **Sprint 16, alert retries.** Local integration in review (list R).
+- [x] **Sprint 17, watchlist search and sorting.** App only (list S).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.

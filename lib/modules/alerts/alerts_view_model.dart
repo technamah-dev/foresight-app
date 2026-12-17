@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:foresight/app/market_titles.dart';
 import 'package:foresight/app/routes/app_routes.dart';
 import 'package:foresight/core/services/analytics_service.dart';
@@ -36,6 +37,41 @@ class AlertsViewModel extends GetxController {
   final AlertsRepository _alerts;
   final LibraryRepository? _library;
   final Rx<LibraryPage> page;
+  final TextEditingController search = TextEditingController();
+  final RxString query = ''.obs;
+  final Rx<WatchlistOrder> order = WatchlistOrder.newest.obs;
+
+  void clearSearch() {
+    search.clear();
+    query.value = '';
+  }
+
+  // The repository returns newest first. Sort only a copy so a change of
+  // order never affects removal, refresh or the original save sequence.
+  List<String> visibleMarkets(List<String> savedTickers) {
+    final term = query.value.trim().toLowerCase();
+    final matches = savedTickers
+        .where(
+          (ticker) =>
+              term.isEmpty ||
+              ticker.toLowerCase().contains(term) ||
+              titles.of(ticker).toLowerCase().contains(term),
+        )
+        .toList();
+    switch (order.value) {
+      case WatchlistOrder.newest:
+        return matches;
+      case WatchlistOrder.oldest:
+        return matches.reversed.toList();
+      case WatchlistOrder.title:
+        final names = {for (final t in matches) t: titles.of(t).toLowerCase()};
+        return matches..sort((a, b) {
+          final byTitle = names[a]!.compareTo(names[b]!);
+          return byTitle == 0 ? a.compareTo(b) : byTitle;
+        });
+    }
+  }
+
   final Rx<ViewState<List<String>>> saved = Rx<ViewState<List<String>>>(
     const ViewLoading<List<String>>(),
   );
@@ -207,6 +243,7 @@ class AlertsViewModel extends GetxController {
   @override
   void onClose() {
     _closed = true;
+    search.dispose();
     titles.close();
     super.onClose();
   }
