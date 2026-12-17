@@ -1,15 +1,59 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-17. **Sprint 20 makes the local checks fail when view models or repositories drop below 80% line coverage.** The [Flutter branch](https://github.com/technamah-dev/foresight-app/tree/sprint-20-quality-gates) targets `sprint-19-pause-hidden`. See the [app review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-20-quality-gates), [review queue](#4-current-state) and [Sprint 20 plan](docs/sprints/SPRINT20_SPEC.md).
-
-**Paused for review (owner, 2026-12-17).** Start no new sprint until the owner says so. The owner reviews the stacked draft PRs (#2 to #21) in order and answers the open questions in section 7. Sprints 17 to 20 change only the app; the backend remains on Sprint 16. While paused, only fix what review comments ask for, rebasing later branches if an earlier one changes. The one buildable idea left is a dark theme, which needs the owner to approve derived dark colours, since the context doc has none.
+Last updated 2026-12-17. **All planned work is done, and new sprints are paused for the owner's review.** Start with the [final handover](#final-handover-2026-12-17) below.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
 > 2. Do the setup in section 3.
-> 3. Take the **first unchecked task** in section 5 and finish it completely.
+> 3. Take the **first unchecked task** in section 5 and finish it completely. **While the review pause in the final handover holds, there is none: work only on the owner's review comments.**
 >
 > Follow the rules in section 2 for everything you do. When a task is done, tick it here, update "Last updated", commit and push.
+
+---
+
+## Final handover (2026-12-17)
+
+### Where it stands
+
+- **The Phase 1 app is built, in practice mode with points.** It covers onboarding, markets with live prices, practice trading, portfolio and results, alerts and push, the AI brief, Pro, invite friends, limits, profile and account deletion. The Phase 2 real-money screens are shells behind a flag and do nothing until Kalshi's TSV details arrive.
+- **Every task in section 5 is ticked.** Sprints 0 to 20 are built. Sprint 0 is merged ([#1](https://github.com/technamah-dev/foresight-app/pull/1)). Sprints 1 to 20 are open or draft PRs [#2](https://github.com/technamah-dev/foresight-app/pull/2) to [#21](https://github.com/technamah-dev/foresight-app/pull/21), each stacked on the one before. The [review queue](#4-current-state) lists them all.
+- **Backend.** `technamah-dev/foresight-backend` `main` is deployed to Cloud Run staging and serves Kalshi demo market data. Its auth, account and practice endpoints are still 501 stubs there. Sprints 8 to 16 built those features on the backend too, as stacked draft PRs [#1](https://github.com/technamah-dev/foresight-backend/pull/1) to [#9](https://github.com/technamah-dev/foresight-backend/pull/9). They were tested locally against the app and never deployed. Sprints 17 to 20 changed only the app.
+- **Checks.** The last full `tool/check.sh` on `sprint-20-quality-gates` ended with `All checks passed.`: 2,160 tests, view models at 99.4% and repositories at 100% line coverage, the Android dev debug build, the iOS simulator build, the privacy manifest and the OSV scan. The only warning is the known `freerasp` Kotlin migration warning.
+- **Nothing costs money yet** beyond the staging Cloud Run project, which has a ₹100 monthly budget alert and at most 2 instances. Firebase is on the free Spark plan. There are no GitHub Actions.
+
+### Review pause
+
+The owner paused new sprints on 2026-12-17. Start no new sprint until the owner says to continue. Until then, work only on review comments. If an earlier branch changes, rebase every later branch onto it, run the full `tool/check.sh` on each and push.
+
+### How to review and merge
+
+1. Review the app PRs in order, from #2 to #21. For Sprints 8 to 16, review the matching backend PR alongside the app PR, since each pair was tested together (see the review queue).
+2. Merge in order. After each merge, retarget the next PR's base to `main` (GitHub does this on its own if the merged branch is deleted).
+3. Prefer merge commits to squash merges for this stack. A squash gives `main` new commits, so every later branch still carries the old ones and shows conflicts or duplicate changes. If you squash, rebase the next branch with `git rebase --onto main <merged-branch> <next-branch>` before merging it.
+4. Run `tool/check.sh` on `main` after the last merge.
+
+### What is not done, and why
+
+| Item | Waiting on | Where |
+| --- | --- | --- |
+| Legal texts, terms and privacy URLs, minimum ages, store listing copy | Owner and counsel | Section 7, questions 13 and 18 |
+| Pro prices and store products, RevenueCat project | Owner (costs money) | Questions 17 and 22 |
+| Real sign-in (SMS codes cost money), practice ledger storage, alert delivery | Owner decisions on paid or new GCP services | Questions 16, 19 to 21 |
+| Live Kalshi socket, production data, Phase 2 real money | Kalshi keys and TSV integration details | Question 10 |
+| Saving Kalshi market data on the device between launches | Owner, licence check | Question 23 |
+| Release signing, final app name and bundle IDs, prod API host | Owner | Questions 9 and 12 |
+| Certificate pinning for Cloud Run | Owner, proposal in question 11 | Question 11 |
+| freeRASP watcher email and signing key hashes | Owner | Question 4 |
+| Verified App Links | A real domain to host the verification file | Build prompt §9 |
+| Analytics consent | A provider choice and consent text | Question 13 |
+| Running on a physical Android phone, cold start under 2 s | A phone; Flutter's profile mode doesn't run on emulators | Build prompt §8 |
+| iOS | Postponed by the owner; needs TechNamah's Apple team ID | Question 1 |
+| Production deployment of the backend sprints | Owner approval after review | Questions 19 to 22 |
+| Dark theme | Owner approval of derived dark colours; the context doc has none | Section 6, light theme only |
+
+### Resuming
+
+When the owner says to continue, re-read sections 6 and 7 for new decisions and answers first. The answered questions decide the next sprint, since almost all remaining work depends on them. The only app-only idea left is the dark theme, which needs the owner's approval of colours first.
 
 ---
 
@@ -182,7 +226,7 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 20 added on 2
 | [17 · Watchlist search and sorting](docs/sprints/SPRINT17_SPEC.md) | Draft | [#18](https://github.com/technamah-dev/foresight-app/pull/18) | — |
 | [18 · Offline banner and kept data](docs/sprints/SPRINT18_SPEC.md) | Draft | [#19](https://github.com/technamah-dev/foresight-app/pull/19) | — |
 | [19 · Pause updates on covered screens](docs/sprints/SPRINT19_SPEC.md) | Draft | [#20](https://github.com/technamah-dev/foresight-app/pull/20) | — |
-| [20 · Quality gates](docs/sprints/SPRINT20_SPEC.md) | Draft | [App review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-20-quality-gates) | — |
+| [20 · Quality gates](docs/sprints/SPRINT20_SPEC.md) | Draft | [#21](https://github.com/technamah-dev/foresight-app/pull/21) | — |
 
 ### Sprint 20 handover
 
@@ -680,3 +724,4 @@ For each sprint:
 - FlutterFire 17 deprecates the FCM token (`getToken`, `onTokenRefresh`) for installation IDs (`register()`, `onRegistered`). The app keeps the token, which the backend's Admin SDK sends to; moving needs the backend's sender first (TODO(backend) in `firebase_push_service.dart`, S5-1).
 - RevenueCat names a Play subscription `<product id>:<base plan id>`, so `/config`'s `proProductIds` must list it that way, or the paywall shows nothing.
 - The account's Claude usage limit was hit when about seven agents ran in parallel at high effort. Keep parallel work to four to six agents.
+- **Build caches can lose files mid-session** (seen 2026-12-17). Thousands of `uri_does_not_exist` errors, or missing files under the pub cache, are fixed by `flutter pub get --enforce-lockfile`. A Gradle `NoSuchFileException` under `~/.gradle/caches/.../transforms` was fixed by moving `~/.gradle/caches`, `android/.gradle` and the Flutter SDK's `packages/flutter_tools/gradle/{.gradle,build}` aside, then running `./gradlew assembleDevDebug` in `android/` to rebuild them.
