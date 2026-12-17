@@ -2,7 +2,7 @@
 
 Last updated 2026-12-17. **Sprint 20 makes the local checks fail when view models or repositories drop below 80% line coverage.** The [Flutter branch](https://github.com/technamah-dev/foresight-app/tree/sprint-20-quality-gates) targets `sprint-19-pause-hidden`. See the [app review](https://github.com/technamah-dev/foresight-app/pulls?q=is%3Apr+head%3Asprint-20-quality-gates), [review queue](#4-current-state) and [Sprint 20 plan](docs/sprints/SPRINT20_SPEC.md).
 
-**Next checkpoint.** Review the stacked branches in order. Sprints 17 to 20 change only the app. The backend remains on Sprint 16. No production deployment, merge, new package or external service was needed. Little app-only work remains in the build prompt; most of what is left needs an owner decision (section 7) or a physical phone.
+**Paused for review (owner, 2026-12-17).** Start no new sprint until the owner says so. The owner reviews the stacked draft PRs (#2 to #21) in order and answers the open questions in section 7. Sprints 17 to 20 change only the app; the backend remains on Sprint 16. While paused, only fix what review comments ask for, rebasing later branches if an earlier one changes. The one buildable idea left is a dark theme, which needs the owner to approve derived dark colours, since the context doc has none.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -316,7 +316,7 @@ The owner's Mac debug SHA-1 and SHA-256 are registered on dev and staging. No iO
 
 ---
 
-## 5. Task list (do the first unchecked one, in order)
+## 5. Task list (do the first unchecked one, in order; paused for review since 2026-12-17, see section 6)
 
 ### A. Finish Sprint 1 (branch `sprint-1-core-security`)
 - [x] **A1. Phase 0 from `docs/sprints/SPRINT1_SPEC.md`:** done 2026-12-11. Packages locked at the spec's versions, plugin 4.4.4 applied, keys and `NSFaceIDUsageDescription` added, the ten contract files verified against the spec, and the WIP files' 43 lint infos fixed (private named initializing formals; public parameter names unchanged).
@@ -636,6 +636,7 @@ For each sprint:
 - **Stacked sprints (2026-12-12):** start the next sprint without waiting for the previous PR to merge (see section 5 C).
 - **Backend deploy (2026-12-12):** approved and done; see section 4.
 - **osv-scanner (2026-12-12):** installed with Homebrew, so both check scripts run the vulnerability scan.
+- **Review pause (2026-12-17):** after Sprint 20, start no new sprint until the owner has reviewed the stack and says to continue. Work only on review comments meanwhile.
 
 ## 7. Open questions for the owner (ask; don't guess)
 1. TechNamah's Apple team ID (when iOS resumes).
