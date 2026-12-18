@@ -7,12 +7,12 @@
 | Licensee | TechNamah LLP |
 | Licence | Kalshi Data License Agreement, display and internal use. Applied for on 18 Dec 2026 (reference `INST_1797563233314_k7t0ni9kl`): Display Data Usage, Basic Display Tier, Level 1, live and historical data |
 | Why this record exists | §13: keep records of our access, storage and use of the data for 5 years, and for 24 months after the agreement ends. Kalshi may audit once a year with 90 days' notice |
-| Written | 18 Dec 2026, from the code at app `main` d22a693 and backend `main` a1d09c1. Updated the same day for Sprint 25 (top of the book only: app `main` 92e6498, backend `main` fb21ccf, on staging) |
+| Written | 18 Dec 2026, from the code at app `main` d22a693 and backend `main` a1d09c1. Updated the same day for Sprint 25 (top of the book only: app `main` 92e6498, backend `main` fb21ccf, on staging), and for Sprints 27 and 28 (per-user records on Firestore, section 2: backend `main` 32efd43, not deployed) |
 | Status of the data | **Foresight does not show licensed Kalshi data yet.** Staging reads Kalshi's public **demo** API (`external-api.demo.kalshi.co`), and production isn't deployed. This record describes how the code will handle the data once it does |
 
 ## How to keep this record
 
-- Update it in the same pull request as any change to how Kalshi data is fetched, cached, sent, shown or logged. Each sprint that touches `foresight-backend/src/kalshi`, `src/markets`, `src/realtime`, `src/routes/markets.ts`, `src/routes/ws.ts`, or the app's market screens and repositories checks this file.
+- Update it in the same pull request as any change to how Kalshi data is fetched, cached, stored, sent, shown or logged. Each sprint that touches `foresight-backend/src/kalshi`, `src/markets`, `src/realtime`, `src/practice`, `src/engagement`, `src/routes/markets.ts`, `src/routes/ws.ts`, or the app's market screens and repositories checks this file.
 - The git history of this file and of both repositories is the dated change log. Don't rewrite history on `main`.
 - Keep these with it for the same 5 years: the signed Order Form and agreement, Kalshi's emails, the Cloud Run revision history of each production deployment, and any logs kept under the decision in "Open items" below.
 
@@ -36,7 +36,7 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 
 ## 2. What the backend stores
 
-- **Memory only, per Cloud Run instance.** Nothing goes to a database, disk, Cloud Storage or BigQuery.
+- **Market data: memory only, per Cloud Run instance.** No market list, market record, order book or candle goes to a database, disk, Cloud Storage or BigQuery.
 - The cache (`src/lib/cache.ts`) holds at most 2,000 entries and evicts the oldest first. How long each kind of entry stays fresh:
 
 | Data | Fresh for | Also served if Kalshi fails, for up to |
@@ -48,6 +48,24 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 | Candles | 60 s | 60 s more |
 
 - Everything in it goes when the instance stops. This is the "only as reasonably necessary for display" caching that §3b allows.
+
+### Per-user records that include Kalshi values (Firestore, not in use yet)
+
+Sprints 27 and 28 (18 Dec 2026) added a Firestore store for the signed-in features. Those routes are closed on staging (501), and the Firestore database doesn't exist yet, so nothing is stored today. Once they open, these records keep a few Kalshi-derived values per user:
+
+| Record | Kalshi-derived value kept | Why |
+| --- | --- | --- |
+| Practice journal (`ledgers/{user}/journal`) | The price of each practice buy or sell, taken from the best ask at that moment | The user's own practice history |
+| Practice holdings (`holdings`) | The points paid (contracts times that price) and, once settled, the market's result | The portfolio and the friends forecast score |
+| Saved practice responses (`ledgers/{user}/intents`) | The response to each order, including its price, so a retried request isn't charged twice | Idempotency |
+| Market results (`resolutions/{ticker}`) | Yes or No, once per settled market | Paying out practice holdings once |
+| Alerts (`alerts`) | The last Yes price an alert saw, to detect a move or a threshold crossing | Price alerts the user set |
+| Event positions (`offsets/{ticker}`) | Only a sequence number, no price | Applying each market event once |
+
+- No market list, rules text, candles or order book is kept, and the records hold no more than one price per trade or alert.
+- Users see only their own records. Nothing in them is exported, and there is no bulk route (section 3).
+- They are deleted with the account (A5), or when the user removes an alert.
+- Whether keeping these per-user values is within the display licence is open item 6.
 
 ## 3. What the backend sends to the app
 
@@ -100,3 +118,4 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 | 3 | **Decided 2026-12-18: no paid retention.** Request logs stay on Cloud Logging's free 30 days. For §13 we rely on this record (kept current with every change), the git history of both repositories, the Cloud Run revision history, and the agreement and Kalshi's emails | Owner | §13 |
 | 4 | Terms of Service that bind users to the data restrictions | Counsel (F3) | §3f |
 | 5 | Confirm the AI brief is allowed before it is built (section 6) | Owner and counsel, with Kalshi | §3d, §3e |
+| 6 | Confirm, before the signed-in routes open, that keeping the per-user values in section 2 (the price of each practice trade, market results, an alert's last price) is allowed under the display licence | Owner and counsel, with Kalshi if needed | §3b |
