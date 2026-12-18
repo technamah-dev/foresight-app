@@ -99,6 +99,7 @@ void main() {
       for (final text in <String>[
         'Practice balance',
         '10,000 points',
+        'Powered by Kalshi Research',
         'Open positions value',
         'Forecast score',
         '0.16',

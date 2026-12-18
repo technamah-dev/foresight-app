@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-17. **All planned work is done and merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
+Last updated 2026-12-18. **Sprints 0 to 22 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as **Sprint 23, in review**. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -234,6 +234,14 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | [20 · Quality gates](docs/sprints/SPRINT20_SPEC.md) | Merged | [#21](https://github.com/technamah-dev/foresight-app/pull/21) | — |
 | [21 · Realistic mock data](docs/sprints/SPRINT21_SPEC.md) | Merged | [#22](https://github.com/technamah-dev/foresight-app/pull/22) | — |
 | [22 · Dark theme](docs/sprints/SPRINT22_SPEC.md) | Merged | [#23](https://github.com/technamah-dev/foresight-app/pull/23) | — |
+| [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | In review | APP_PR | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) |
+
+### Sprint 23 handover
+
+- The app PR is stacked on `docs-launch-decisions` ([#24](https://github.com/technamah-dev/foresight-app/pull/24)); merge that first. The backend PR targets `main`.
+- `AttributionNote` now always shows "Powered by Kalshi Research", unless `GET /config` sends other attribution text (Home, Markets and market detail read it). It's on every screen with Kalshi data: Home, Markets (above the list, since the list pages without end), market detail, trade sheet, Saved and Inbox, Portfolio, Position, order result and AI brief. The market chart is labelled "Price history".
+- The chart card merges its children for screen readers, so the "Price history" label is its own heading node; otherwise it joins the chart's spoken description.
+- Backend: `APP_ENV=prod` refuses to start unless `APP_CHECK_MODE=enforce`. `GET /v1/markets` has its own per-client limit, `MARKET_LIST_RATE_LIMIT_PER_MINUTE` (default 30, below the general 120). Staging stays in monitor mode until the App Check console steps (question 7) are done, and is redeployed once the backend PR is merged. See list Y.
 
 ### Sprint 22 handover
 
@@ -671,6 +679,13 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **X2.** Brand panels and the mark keep their light colours; text on Yes, No, Pro and warning fills follows the theme.
 - [x] **X3.** 2,199 tests passed, including the dark palette's contrast pairs, the app following the phone into dark mode and back, and the brand panels staying light; then all 722 screen tests passed again in the dark theme, with their contrast, tap target and label checks. The floor step reported view models at 99.4% and repositories at 100%. Android debug and iOS simulator builds, privacy manifest and dependency checks passed. The existing `freerasp` Kotlin warning remains. The full gate ended with `All checks passed.` **Phone (Galaxy S10e, dark mode, dev build, 2026-12-17):** the lock screen, Welcome, sign in, region check, age and risk (with the date picker), Home and market detail looked right. The brand panels kept their colours, and the Buy Yes/No buttons showed dark text on the light fills. The trade sheet opened, and its text read correctly through the accessibility tree, but no screenshot could be taken. Portfolio and Profile were not reached, because the phone's Wi‑Fi debugging link kept dropping; the owner asked to record what was checked. Those screens are checked in dark by tests only.
 
+### Y. Sprint 23 tasks (Kalshi data licence, F1 and F2)
+
+- [x] **Y0.** [Spec](docs/sprints/SPRINT23_SPEC.md): what the licence the owner applied for on 2026-12-18 requires of the app and backend now.
+- [x] **Y1.** App: "Powered by Kalshi Research" on every screen with Kalshi data; the market chart labelled "Price history".
+- [x] **Y2.** Backend: production refuses to start without enforced App Check; a lower per-client limit on the market list.
+- [x] **Y3.** App `tool/check.sh` ended with `All checks passed.`: 2,200 tests, then all 723 screen tests again in the dark theme; view models 99.4%, repositories 100%; Android debug and iOS simulator builds, privacy manifest and dependency checks. Backend `tool/check.sh` passed: 140 tests, 96.6% line coverage. Not yet checked on the phone or deployed to staging.
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -695,6 +710,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 20, quality gates.** App only (list V).
 - [x] **Sprint 21, realistic mock data.** App only, dev flavour (list W).
 - [x] **Sprint 22, dark theme.** App only (list X).
+- [x] **Sprint 23, what the Kalshi data licence requires.** App and backend (list Y).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.

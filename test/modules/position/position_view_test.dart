@@ -100,6 +100,8 @@ void main() {
       await reveal(tester, find.text(text));
       expect(find.text(text), findsOneWidget, reason: text);
     }
+    await reveal(tester, find.text('Powered by Kalshi Research'));
+    expect(find.text('Powered by Kalshi Research'), findsOneWidget);
     await reveal(tester, find.byType(PracticeDisclaimer));
     expect(tester.takeException(), isNull);
   }
@@ -155,6 +157,12 @@ void main() {
         Formatters.dateTime(DateTime.utc(2026, 12, 11, 10, 5)),
         'Done',
       ]);
+      // The check ends at the foot of the page, below Done: scroll back up.
+      await tester.scrollUntilVisible(
+        find.text('Done'),
+        -120,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tap(tester, find.text('Done'));
       expect(navigation.calls.last.method, 'back');
     });

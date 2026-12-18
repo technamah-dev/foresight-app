@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/attribution_note.dart';
 import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/stale_data_banner.dart';
 import 'package:foresight/app/widgets/state_views.dart';
@@ -134,6 +135,8 @@ class LibraryView extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.s10),
               child: _row(n.event.ticker, notice: n),
             ),
+          const SizedBox(height: AppSpacing.s8),
+          const AttributionNote(),
         ],
       ),
     );
@@ -232,6 +235,11 @@ class LibraryView extends StatelessWidget {
                     ),
                   ),
                 ),
+                const Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AttributionNote(),
+                ),
+                const SizedBox(height: AppSpacing.s12),
               ],
             );
           }

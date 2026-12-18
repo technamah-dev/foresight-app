@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:foresight/app/theme/app_typography.dart';
+import 'package:get/get.dart';
 
-/// The data attribution from `GET /config`, under market data. The app never
-/// writes its own (Sprint 3 spec, S3-3): with no text it shows nothing.
+/// The credit the Kalshi data licence requires on every screen that shows
+/// Kalshi data (§7b(i), Sprint 23 spec F1-1). It shows the attribution text
+/// from `GET /config` when the backend sends one, since Kalshi may give other
+/// wording, and otherwise "Powered by Kalshi Research". It's never blank.
 class AttributionNote extends StatelessWidget {
-  const AttributionNote({required this.text, super.key});
+  const AttributionNote({this.text, super.key});
 
   final String? text;
 
   @override
   Widget build(BuildContext context) {
-    final text = this.text;
-    if (text == null || text.trim().isEmpty) return const SizedBox.shrink();
+    final custom = text?.trim();
+    final shown = custom == null || custom.isEmpty
+        ? 'common.powered_by'.tr
+        : custom;
     return Text(
-      text,
+      shown,
       style: AppTypography.caption.copyWith(
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),

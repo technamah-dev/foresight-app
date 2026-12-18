@@ -276,6 +276,19 @@ class _Chart extends GetView<MarketDetailViewModel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        // Earlier points are past prices, labelled as the licence asks
+        // (§7b(iii), Sprint 23 spec F1-3).
+        // Its own node: the Card merges its children, and the chart's
+        // description must stay as it is.
+        Semantics(
+          container: true,
+          header: true,
+          child: Text(
+            'market_detail.price_history'.tr,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s8),
         ChartRangeTabs(selected: range, onSelected: controller.selectRange),
         const SizedBox(height: AppSpacing.s12),
         _plot(context, range),

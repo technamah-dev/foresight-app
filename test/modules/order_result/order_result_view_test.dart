@@ -86,6 +86,7 @@ void main() {
         Formatters.dateTime(fill.filledAt),
         'View position',
         'Done',
+        'Powered by Kalshi Research',
       ]) {
         await reveal(tester, find.text(text));
         expect(find.text(text), findsOneWidget, reason: text);

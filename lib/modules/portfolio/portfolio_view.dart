@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
 import 'package:foresight/app/widgets/app_navigation_bar.dart';
+import 'package:foresight/app/widgets/attribution_note.dart';
 import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/cover_listener.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
@@ -116,6 +117,8 @@ class _Portfolio extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.s12),
+          const AttributionNote(),
+          const SizedBox(height: AppSpacing.s8),
           const PracticeDisclaimer(),
           const SizedBox(height: AppSpacing.sectionGap),
           _Summary(portfolio: portfolio),
