@@ -89,7 +89,7 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 
 - Cloud Run logs each request as structured JSON: method, route pattern, status code and request ID (`loggerOptions` in `src/server.ts`). Errors and Kalshi WebSocket events are logged too.
 - They hold no market data, no IP addresses, no user agents, no query strings (so no search text) and no headers or tokens.
-- They go to Cloud Logging's `_Default` bucket, which keeps them for 30 days, free. See Open item 3.
+- They go to Cloud Logging's `_Default` bucket, which keeps them for 30 days, free. The owner decided on 2026-12-18 not to pay for longer retention (open item 3), so this record and the git history are the long-term record.
 
 ## Open items
 
@@ -97,6 +97,6 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 | --- | --- | --- | --- |
 | 1 | **Done in Sprint 25.** The backend used to fetch 20 order book levels and send them all, with quantities, to the app. It now never calls Kalshi's order book and sends only the best asks, taken from the market record | Developer | Level 1 licence: top-of-book data only |
 | 2 | **Done 2026-12-18.** App Check is enforced on staging (backend #12). Release builds still need Play Integrity with the release key (question 9) | Developer; release key from the owner | §3e, §7a |
-| 3 | **Decide how long to keep logs.** 30 days is free. Keeping request logs for 5 years means a Cloud Logging bucket with longer retention or a sink to Cloud Storage, which costs money (check current pricing). Without it, this record, git history and the Cloud Run revision history are our records | Owner (costs money) | §13 |
+| 3 | **Decided 2026-12-18: no paid retention.** Request logs stay on Cloud Logging's free 30 days. For §13 we rely on this record (kept current with every change), the git history of both repositories, the Cloud Run revision history, and the agreement and Kalshi's emails | Owner | §13 |
 | 4 | Terms of Service that bind users to the data restrictions | Counsel (F3) | §3f |
 | 5 | Confirm the AI brief is allowed before it is built (section 6) | Owner and counsel, with Kalshi | §3d, §3e |

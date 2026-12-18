@@ -50,7 +50,6 @@ Done on 2026-12-17. App PRs #2 to #23 and backend PRs #1 to #9 were merged in or
 | Phase 2 real money | Kalshi TSV application and integration details | Question 10 |
 | Saving Kalshi market data on the device between launches | Not done on purpose: the licence allows caching only as needed for display (§3b), so short-term only, no long-term archive | Question 23 (resolved) |
 | Release signing, final app name and bundle IDs, prod API host | Owner | Questions 9 and 12 |
-| Keeping request logs for 5 years (Kalshi licence §13) | Owner (costs money past 30 days) | Question 24 |
 | Certificate pinning for Cloud Run | Owner, proposal in question 11 | Question 11 |
 | freeRASP watcher email and signing key hashes | Owner | Question 4 |
 | Verified App Links | A real domain to host the verification file | Build prompt §9 |
@@ -776,6 +775,7 @@ For each sprint:
 - **Dark theme approved (2026-12-17):** the owner approved the proposed dark palette and asked for it to be built (Sprint 22). The app followed the phone's setting, with no in-app switch, until Sprint 24.
 - **Kalshi data licence (2026-12-18):** the owner applied for Kalshi's data licence as TechNamah LLP: Display Data Usage, Basic Display Tier, Level 1 (top of the book only), live and historical data (reference `INST_1797563233314_k7t0ni9kl`). Identity verification was done the same day. Its terms are in the context doc §8; the work they require is section F of the [launch decisions](docs/OWNER_DECISIONS.md).
 - **Licence work (2026-12-18):** the owner asked for F1 and F2 (Sprint 23: "Powered by Kalshi Research" on every screen with Kalshi data, the "Price history" label, prod refusing to start without App Check enforcement, a lower market-list rate limit), the [data-handling record](docs/partners/kalshi/data-handling-record.md) (F4) and the top-of-book fix (F6, Sprint 25).
+- **Log retention (2026-12-18):** keep it free. Request logs stay on Cloud Logging's default 30 days; nothing pays for longer retention. The licence's 5-year records (§13) are the data-handling record, git history and the Cloud Run revision history, so keep the record current with every change to how Kalshi data is handled.
 - **Theme setting (2026-12-18):** the owner asked for a light and dark option in settings (Sprint 24). Profile → Theme offers Same as phone (the default), Light and Dark; the choice is kept on sign-out.
 
 ## 7. Open questions for the owner (ask; don't guess)
@@ -804,7 +804,7 @@ For each sprint:
 21. **Sprint 10.** Local tests cover account-wide pause (Sprint 12), mutual leaderboard sharing (Sprint 13) and invite replacement and attempt limits (Sprint 14). Establish real alert rules and entitlements, delivery and retry policy, token lifecycle, permission and opt-out handling, referral abuse controls, friend visibility and retention before rollout.
 22. **Sprint 11.** Confirm notice retention, store products, provider verification and reconciliation, subscription terms, brief source rights, disclaimer, budget and cadence before rollout (S5-2 and S5-3). Brief source rights now include the Kalshi licence: it bars AI training and text and data mining (§3d, §3e), so confirm with Kalshi and counsel that sending market details to the Claude API for a brief is display use ([data-handling record](docs/partners/kalshi/data-handling-record.md), open item 5).
 23. **Resolved by the licence, 2026-12-18.** Build prompt §8 asks for cached data offline. The Kalshi licence (§3b) allows storing and caching only as reasonably necessary for display, so the app keeps market data in memory for seconds and saves none between launches. No long-term archive on the device.
-24. **Log retention (licence F4).** Records of our access, storage and use of Kalshi data must be kept for 5 years. Cloud Logging keeps request logs free for 30 days; longer costs money. Keep them for 5 years, or rely on the [data-handling record](docs/partners/kalshi/data-handling-record.md), git history and the Cloud Run revision history?
+24. **Resolved 2026-12-18: no.** The owner chose to keep request logs on Cloud Logging's free 30 days, not 5 years. Our records for licence §13 are the [data-handling record](docs/partners/kalshi/data-handling-record.md), the git history of both repositories and the Cloud Run revision history.
 
 ## 8. Useful facts and gotchas
 - **GetX routing:**
