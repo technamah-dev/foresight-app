@@ -17,10 +17,15 @@ class AttributionNote extends StatelessWidget {
     final shown = custom == null || custom.isEmpty
         ? 'common.powered_by'.tr
         : custom;
-    return Text(
-      shown,
-      style: AppTypography.caption.copyWith(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+    // Its own node, so a screen reader never reads it as part of a
+    // neighbouring card or button.
+    return Semantics(
+      container: true,
+      child: Text(
+        shown,
+        style: AppTypography.caption.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
