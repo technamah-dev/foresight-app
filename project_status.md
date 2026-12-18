@@ -699,7 +699,7 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **Z0.** [Spec](docs/sprints/SPRINT24_SPEC.md): Same as phone, Light or Dark, chosen in Profile.
 - [x] **Z1.** `ThemeService` saved in secure storage, read before the first frame, kept on sign-out; the app applies it at once.
 - [x] **Z2.** The Theme row in Profile and `DialogService.choose`.
-- [x] **Z3.** `tool/check.sh` ended with `All checks passed.`: 2,217 tests, then all 730 screen tests again in the dark theme; view models 99.4%, repositories 100%; Android debug and iOS simulator builds, privacy manifest and dependency checks. Not yet tried on the phone.
+- [x] **Z3.** `tool/check.sh` ended with `All checks passed.`: 2,217 tests, then all 730 screen tests again in the dark theme; view models 99.4%, repositories 100%; Android debug and iOS simulator builds, privacy manifest and dependency checks. On the S10e (phone in dark mode, dev build): Profile shows the Theme row and the three-choice dialog; Light turned the app light at once (Markets background 244,246,252); Dark turned it back with the row reading "Theme · Dark"; after a force-stop the app opened dark on the lock screen, so the choice is kept. Profile blocks screenshots, so its colours were read from other screens.
 
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
