@@ -236,6 +236,14 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | [22 · Dark theme](docs/sprints/SPRINT22_SPEC.md) | Merged | [#23](https://github.com/technamah-dev/foresight-app/pull/23) | — |
 | [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | Merged, with the phone fix [#27](https://github.com/technamah-dev/foresight-app/pull/27) | [#25](https://github.com/technamah-dev/foresight-app/pull/25) | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) (merged) |
 | [24 · Theme setting](docs/sprints/SPRINT24_SPEC.md) | Merged | [#28](https://github.com/technamah-dev/foresight-app/pull/28) | — |
+| [25 · Top of the book only](docs/sprints/SPRINT25_SPEC.md) | In review | APP_PR25 | BACKEND_PR25 |
+
+### Sprint 25 handover
+
+- The Kalshi data-handling record showed the backend sent all 20 order book levels, with quantities, to the app. Our licence (Basic Display Tier, Level 1) covers top-of-book data only. The owner asked for the fix on 2026-12-18.
+- The backend no longer calls Kalshi's order book at all. `GET /v1/markets/{ticker}/orderbook` sends exactly the ticker and the best Yes and No asks, taken unchanged from Kalshi's market record. The app's `Orderbook` lost its bid levels; no screen changes.
+- Merge order: app #30 (the record), then the app Sprint 25 PR, then the backend PR; then deploy the backend to staging. An app build from before this sprint still works with the new backend: it never used the levels.
+- See list AA.
 
 ### Sprint 24 handover
 
@@ -702,6 +710,13 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **Z3.** `tool/check.sh` ended with `All checks passed.`: 2,217 tests, then all 730 screen tests again in the dark theme; view models 99.4%, repositories 100%; Android debug and iOS simulator builds, privacy manifest and dependency checks. On the S10e (phone in dark mode, dev build): Profile shows the Theme row and the three-choice dialog; Light turned the app light at once (Markets background 244,246,252); Dark turned it back with the row reading "Theme · Dark"; after a force-stop the app opened dark on the lock screen, so the choice is kept. Profile blocks screenshots, so its colours were read from other screens.
 - [x] **Z4.** Merged on 2026-12-18: #27 then #28 (retargeted to `main`); app `main` c487b46.
 
+### AA. Sprint 25 tasks (top of the book only)
+
+- [x] **AA0.** [Spec](docs/sprints/SPRINT25_SPEC.md).
+- [x] **AA1.** Backend: no Kalshi order book call; the route sends the best asks only.
+- [x] **AA2.** App: `Orderbook` without levels; mocks and tests on the new shape.
+- [ ] **AA3.** Both full checks, both PRs, then merge and deploy to staging when the owner says.
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -728,6 +743,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 22, dark theme.** App only (list X).
 - [x] **Sprint 23, what the Kalshi data licence requires.** App and backend (list Y).
 - [x] **Sprint 24, theme setting.** App only (list Z).
+- [ ] **Sprint 25, top of the book only.** App and backend (list AA).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.

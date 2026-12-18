@@ -81,7 +81,6 @@ void main() {
       final book = await markets.orderbook(_btc);
       expect(book.impliedYesAsk, Price(6200));
       expect(book.impliedNoAsk, Price(4000));
-      expect(book.yesBids.first.price, Price(6000));
 
       final history = await markets.candles(_btc, CandleRange.day);
       expect(history.candles, hasLength(24));

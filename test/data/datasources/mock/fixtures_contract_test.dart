@@ -466,40 +466,19 @@ void main() {
       }
     });
 
-    test('orderbook: bids only, best first, implied asks match', () {
+    test('orderbook: the top of the book only, matching the market', () {
       final book = _read('markets/orderbook.json');
+      // No levels or quantities: the Kalshi licence is Level 1 (Sprint 25).
       _hasKeys(book, <String>{
         'ticker',
-        'yesBids',
-        'noBids',
         'impliedYesAsk',
         'impliedNoAsk',
       }, 'orderbook');
       final market = _read('markets/detail/${book['ticker']}.json');
-
-      final best = <String, int>{};
-      for (final side in <String>['yes', 'no']) {
-        final levels = _list(book['${side}Bids'], side);
-        expect(levels, isNotEmpty);
-        var previous = 10000;
-        for (final level in levels) {
-          _hasKeys(level, <String>{'price', 'quantity'}, side);
-          final price = _marketPrice(level['price'], '$side price');
-          _fixedCount(level['quantity'], '$side quantity', min: 1);
-          expect(price, lessThan(previous), reason: '$side sorted');
-          previous = price;
-        }
-        best[side] = _marketPrice(levels.first['price'], '$side best');
-        expect(
-          levels.first['price'],
-          market['${side}Bid'],
-          reason: '$side best bid',
-        );
-      }
       final yesAsk = _marketPrice(book['impliedYesAsk'], 'impliedYesAsk');
       final noAsk = _marketPrice(book['impliedNoAsk'], 'impliedNoAsk');
-      expect(yesAsk, 10000 - best['no']!);
-      expect(noAsk, 10000 - best['yes']!);
+      expect(yesAsk, 10000 - _marketPrice(market['noBid'], 'noBid'));
+      expect(noAsk, 10000 - _marketPrice(market['yesBid'], 'yesBid'));
       expect(book['impliedYesAsk'], market['yesAsk']);
       expect(book['impliedNoAsk'], market['noAsk']);
     });
@@ -809,7 +788,7 @@ void main() {
       expect(page.hasMore, isFalse);
       final book = Orderbook.fromJson(_read('markets/orderbook.json'));
       expect(book.askFor(MarketSide.yes), Price.parse('0.43', 'ask'));
-      expect(book.yesBids, hasLength(3));
+      expect(book.askFor(MarketSide.no), Price.parse('0.59', 'ask'));
     });
   });
 

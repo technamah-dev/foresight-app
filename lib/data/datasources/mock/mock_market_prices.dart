@@ -100,26 +100,15 @@ final class MockMarketPrices {
   /// The API's price form for whole [cents].
   static String price(int cents) => Price(cents * 100).toJson();
 
-  /// Three levels each side around [cents], so the implied Yes ask is one
-  /// cent above it (Sprint 4 spec §3: implied ask = 1 − the other best bid).
-  static Map<String, Object?> orderbook(String ticker, int cents) {
-    final random = Random(stableHash(ticker) ^ cents);
-    List<Map<String, Object?>> levels(int best) => <Map<String, Object?>>[
-      for (final step in const <int>[0, 1, 3])
-        if (best - step >= 1)
-          <String, Object?>{
-            'price': price(best - step),
-            'quantity': '${50 + random.nextInt(450)}.00',
-          },
-    ];
-    return <String, Object?>{
-      'ticker': ticker,
-      'yesBids': levels(cents - 1),
-      'noBids': levels(99 - cents),
-      'impliedYesAsk': price(cents + 1),
-      'impliedNoAsk': price(101 - cents),
-    };
-  }
+  /// The top of the book around [cents]: the implied Yes ask is one cent
+  /// above it (Sprint 4 spec §3: implied ask = 1 − the other best bid). No
+  /// levels, as the server sends none (Sprint 25: Level 1 licence).
+  static Map<String, Object?> orderbook(String ticker, int cents) =>
+      <String, Object?>{
+        'ticker': ticker,
+        'impliedYesAsk': price(cents + 1),
+        'impliedNoAsk': price(101 - cents),
+      };
 
   /// A price history seeded by the ticker and range that ends at [cents] in
   /// the period holding now.

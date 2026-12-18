@@ -345,6 +345,7 @@ Under Kalshi's TSV agreement, users trade as Kalshi members, so KYC and funding 
 - **Prices come from the Kalshi orderbook, which returns bids only:**
   - Implied Yes ask = 1 − best No bid.
   - Implied No ask = 1 − best Yes bid.
+  - Sprint 25 note: our Kalshi licence (Basic Display Tier, Level 1) covers top-of-book data only. The backend takes these asks from Kalshi's market record and never fetches or sends order book depth.
 - Each contract pays 1.00 point-dollar if correct and 0 if wrong. Settlement follows Kalshi's market resolution.
 - Every order sent to the server carries an **idempotency key** (UUID v4) to stop double submits.
 - Points can't be bought, transferred or cashed out. Show this in the UI.

@@ -82,10 +82,6 @@ void main() {
   test('reads the orderbook of a market', () async {
     api.respond = (_) => <String, Object?>{
       'ticker': 'KX-1',
-      'yesBids': <Object?>[
-        <String, Object?>{'price': '0.41', 'quantity': '10.00'},
-      ],
-      'noBids': <Object?>[],
       'impliedYesAsk': null,
       'impliedNoAsk': '0.59',
     };
@@ -99,10 +95,6 @@ void main() {
 
     api.respond = (_) => <String, Object?>{
       'ticker': 'KX-1',
-      'yesBids': <Object?>[
-        <String, Object?>{'price': '0.41', 'quantity': '10.00'},
-      ],
-      'noBids': <Object?>[],
       'impliedYesAsk': null,
       'impliedNoAsk': '0.59',
     }..['ticker'] = 'KX-2';

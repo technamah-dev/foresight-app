@@ -63,7 +63,7 @@ Applied for on 18 December 2026; terms in context doc §8. These must be done be
 | F3 | Terms of Service: bind users to the data restrictions (no copying, scraping or redistribution). | §3f (counsel writes it) |
 | F4 | Keep records of how we access, store and use the data, for 5 years. **The written record is done (18 Dec 2026): [data-handling record](partners/kalshi/data-handling-record.md), kept up to date with each change. Your decision: whether to keep request logs for 5 years, which costs money (its open item 3); 30 days is free.** | §13 audits |
 | F5 | Choose a Launch Date we can meet when Kalshi sends the Order Form. | §3h: displaying in production by that date is a commitment |
-| F6 | Send only the top of the order book. The backend fetches 20 levels and passes them all to the app, which shows only the best asks; Basic Display Tier is top-of-book only. Developer work, free (record, open item 1). | Level 1, Basic Display Tier |
+| F6 | **Done in Sprint 25 (18 Dec 2026).** Send only the top of the order book. The backend used to fetch 20 levels and pass them all to the app; it now never calls Kalshi's order book and sends only the best asks. | Level 1, Basic Display Tier |
 
 ## Not something I can do for you
 
