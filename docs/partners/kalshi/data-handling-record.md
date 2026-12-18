@@ -7,7 +7,7 @@
 | Licensee | TechNamah LLP |
 | Licence | Kalshi Data License Agreement, display and internal use. Applied for on 18 Dec 2026 (reference `INST_1797563233314_k7t0ni9kl`): Display Data Usage, Basic Display Tier, Level 1, live and historical data |
 | Why this record exists | §13: keep records of our access, storage and use of the data for 5 years, and for 24 months after the agreement ends. Kalshi may audit once a year with 90 days' notice |
-| Written | 18 Dec 2026, from the code at app `main` d22a693 and backend `main` a1d09c1. Updated the same day for Sprint 25 (top of the book only) |
+| Written | 18 Dec 2026, from the code at app `main` d22a693 and backend `main` a1d09c1. Updated the same day for Sprint 25 (top of the book only: app `main` 92e6498, backend `main` fb21ccf, on staging) |
 | Status of the data | **Foresight does not show licensed Kalshi data yet.** Staging reads Kalshi's public **demo** API (`external-api.demo.kalshi.co`), and production isn't deployed. This record describes how the code will handle the data once it does |
 
 ## How to keep this record

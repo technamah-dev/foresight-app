@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-18. **Sprints 0 to 24 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` a1d09c1 is on staging. The same day the owner asked for a light and dark option in settings (Sprint 24); it and the Sprint 23 phone fix (#27) were merged, app `main` c487b46. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
+Last updated 2026-12-18. **Sprints 0 to 25 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` fb21ccf (Sprint 25) is on staging. The same day the owner asked for a light and dark option in settings (Sprint 24); it and the Sprint 23 phone fix (#27) were merged. Then the [Kalshi data-handling record](docs/partners/kalshi/data-handling-record.md) (#30) and Sprint 25, which sends only the top of the order book (#31, backend #11), were merged and deployed; app `main` 92e6498. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -236,13 +236,13 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | [22 · Dark theme](docs/sprints/SPRINT22_SPEC.md) | Merged | [#23](https://github.com/technamah-dev/foresight-app/pull/23) | — |
 | [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | Merged, with the phone fix [#27](https://github.com/technamah-dev/foresight-app/pull/27) | [#25](https://github.com/technamah-dev/foresight-app/pull/25) | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) (merged) |
 | [24 · Theme setting](docs/sprints/SPRINT24_SPEC.md) | Merged | [#28](https://github.com/technamah-dev/foresight-app/pull/28) | — |
-| [25 · Top of the book only](docs/sprints/SPRINT25_SPEC.md) | In review | APP_PR25 | BACKEND_PR25 |
+| [25 · Top of the book only](docs/sprints/SPRINT25_SPEC.md) | Merged | [#31](https://github.com/technamah-dev/foresight-app/pull/31) | [#11](https://github.com/technamah-dev/foresight-backend/pull/11) (merged, on staging) |
 
 ### Sprint 25 handover
 
 - The Kalshi data-handling record showed the backend sent all 20 order book levels, with quantities, to the app. Our licence (Basic Display Tier, Level 1) covers top-of-book data only. The owner asked for the fix on 2026-12-18.
 - The backend no longer calls Kalshi's order book at all. `GET /v1/markets/{ticker}/orderbook` sends exactly the ticker and the best Yes and No asks, taken unchanged from Kalshi's market record. The app's `Orderbook` lost its bid levels; no screen changes.
-- Merge order: app #30 (the record), then the app Sprint 25 PR, then the backend PR; then deploy the backend to staging. An app build from before this sprint still works with the new backend: it never used the levels.
+- Merged on 2026-12-18 in order: app #30 (the record), app #31, backend #11. App `main` 92e6498 and backend `main` fb21ccf have the same trees as the checked branches. Backend deployed to staging as revision `foresight-bff-00004-r59`. An app build from before this sprint still works with the new backend: it never used the levels.
 - See list AA.
 
 ### Sprint 24 handover
@@ -715,7 +715,8 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **AA0.** [Spec](docs/sprints/SPRINT25_SPEC.md).
 - [x] **AA1.** Backend: no Kalshi order book call; the route sends the best asks only.
 - [x] **AA2.** App: `Orderbook` without levels; mocks and tests on the new shape.
-- [ ] **AA3.** Both full checks, both PRs, then merge and deploy to staging when the owner says.
+- [x] **AA3.** Backend `tool/check.sh`: `All checks passed.`, 137 tests, 96.6% of lines. App `tool/check.sh`: `All checks passed.`, 2,214 tests, then all 730 screen tests again in the dark theme; view models 99.4%, repositories 99.5% (the one unrun line is the `const` constructor of the untouched Phase 2 stub `KalshiTsvTradingRepository`).
+- [x] **AA4.** Merged #30, #31 and backend #11 on 2026-12-18 and deployed the backend to staging (version fb21ccf). Smoke test: `GET /v1/markets/KXWARMING-50/orderbook` answered 200 with exactly `{"ticker","impliedYesAsk":null,"impliedNoAsk":"0.4600"}` (Kalshi's Yes ask was 1.0000, so no one sells Yes); detail and candles 200; a bad ticker 400.
 
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
@@ -743,7 +744,7 @@ The owner decided on 2026-12-12 not to wait for merges. Each sprint branches fro
 - [x] **Sprint 22, dark theme.** App only (list X).
 - [x] **Sprint 23, what the Kalshi data licence requires.** App and backend (list Y).
 - [x] **Sprint 24, theme setting.** App only (list Z).
-- [ ] **Sprint 25, top of the book only.** App and backend (list AA).
+- [x] **Sprint 25, top of the book only.** App and backend (list AA).
 
 For each sprint:
 1. Write `docs/sprints/SPRINTn_SPEC.md`, listing the files and packages first, as build prompt §14 requires.
