@@ -66,6 +66,6 @@ Applied for on 18 December 2026; terms in context doc §8. These must be done be
 
 ## Not something I can do for you
 
-- **Kalshi identity verification.** Kalshi sent a link to the primary contact on 18 December 2026; it must be finished within 48 hours.
+- **Kalshi identity verification.** Done by the owner on 18 December 2026.
 
 - **Create accounts or keys** (email provider, Kalshi API key, signing key). You create them and keep the secrets. I wire them in.

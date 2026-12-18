@@ -45,7 +45,7 @@ Done on 2026-12-17. App PRs #2 to #23 and backend PRs #1 to #9 were merged in or
 | Legal texts, terms and privacy URLs, minimum ages, store listing copy | Owner and counsel | Section 7, questions 13 and 18 |
 | Pro prices and store products, RevenueCat project | Owner (costs money) | Questions 17 and 22 |
 | Real sign-in (SMS codes cost money), practice ledger storage, alert delivery | Owner decisions on paid or new GCP services | Questions 16, 19 to 21 |
-| Live Kalshi socket, production data | Kalshi's approval of the data-only application (submitted 2026-12-18, reference `INST_1797563233314_k7t0ni9kl`), then a production API key in Secret Manager. Licence work F1–F5 in [launch decisions](docs/OWNER_DECISIONS.md) | Question 10, context doc §8 |
+| Live Kalshi socket, production data | Kalshi's approval of the data-only application (submitted 2026-12-18, reference `INST_1797563233314_k7t0ni9kl`; identity verification done the same day), then a production API key in Secret Manager. Licence work F1–F5 in [launch decisions](docs/OWNER_DECISIONS.md) | Question 10, context doc §8 |
 | Phase 2 real money | Kalshi TSV application and integration details | Question 10 |
 | Saving Kalshi market data on the device between launches | The licence allows caching only as needed for display (§3b): short-term only, no long-term archive | Question 23 |
 | Release signing, final app name and bundle IDs, prod API host | Owner | Questions 9 and 12 |

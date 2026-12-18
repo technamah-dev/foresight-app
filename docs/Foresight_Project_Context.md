@@ -37,7 +37,7 @@ Real-money prediction markets are **banned in India** and **licensed by the CFTC
 | Alpaca reply (Brendan) | Received 10 Dec. Asks for timezone, first jurisdiction and timeline |
 | Our reply to Alpaca | Two drafts (section 9.2), **not sent**, waiting on the jurisdiction decision |
 | Crypto.com partner form | Drafted (section 9.4), **not submitted**, by choice |
-| Kalshi data-only application | **Submitted 18 Dec 2026** as TechNamah LLP (reference `INST_1797563233314_k7t0ni9kl`), from ansh@technamah.com. Display Rights only; Basic Display Tier, Level 1, live and historical data. Kalshi reviews in 2–3 business days. **Identity verification for the primary contact is due within 48 hours of submission.** Agreement terms in section 8 |
+| Kalshi data-only application | **Submitted 18 Dec 2026** as TechNamah LLP (reference `INST_1797563233314_k7t0ni9kl`), from ansh@technamah.com. Display Rights only; Basic Display Tier, Level 1, live and historical data. Kalshi reviews in 2–3 business days. Identity verification for the primary contact **completed 18 Dec 2026**; now waiting on Kalshi's review. Agreement terms in section 8 |
 | Wireframes (26 screens + flow map) | Done (section 6) |
 | Industry report | Done (section 5) |
 
@@ -514,7 +514,7 @@ Subject: *Re: ISV and data licence enquiry: TechNamah (non-sports prediction app
 
 ## 11. Next steps, in order
 
-1. **Kalshi data-only application: submitted 18 Dec 2026** (section 2). Finish the identity verification within 48 hours, then wait for Kalshi's review. On approval, create a production API key and store it in GCP Secret Manager; never put it in the app or in git.
+1. **Kalshi data-only application: submitted 18 Dec 2026** (section 2). Identity verification is done (18 Dec); wait for Kalshi's review. On approval, create a production API key and store it in GCP Secret Manager; never put it in the app or in git.
 2. **Send the reply to Kalshi's answers** (9.5), and **the reply to Alpaca** (9.2) once the first jurisdiction is decided. The 10 Dec reply to Kalshi (9.3) already went out; don't send it again.
 3. **Build Phase 1** with `Foresight_Flutter_Build_Prompt.md`, using the backend for Kalshi data and an in-house practice-points ledger.
 4. **Prepare the TSV compliance package:**
