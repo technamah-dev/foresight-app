@@ -1,7 +1,6 @@
 # Kalshi data-only application: draft answers
 
-Drafted 17 December 2026 for the owner to review before submitting at
-<https://institutional.kalshi.com/application?type=data-only>. **Not submitted.**
+Drafted 17 December 2026. **Submitted by the owner on 18 December 2026** (reference `INST_1797563233314_k7t0ni9kl`). The Business Model field allowed only 1,000 characters, so a shorter version of the business purpose was used. The Data Order went in as Basic Display Tier, Level 1, live and historical data. The agreement's key terms are in context doc §8.
 
 - **[OWNER]** marks a fact only the owner can supply. Nothing there is guessed.
 - **[CHECK]** marks something to confirm with counsel, or against the live form.

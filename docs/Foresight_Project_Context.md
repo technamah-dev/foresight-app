@@ -37,7 +37,7 @@ Real-money prediction markets are **banned in India** and **licensed by the CFTC
 | Alpaca reply (Brendan) | Received 10 Dec. Asks for timezone, first jurisdiction and timeline |
 | Our reply to Alpaca | Two drafts (section 9.2), **not sent**, waiting on the jurisdiction decision |
 | Crypto.com partner form | Drafted (section 9.4), **not submitted**, by choice |
-| Kalshi data-only application | Applying as TechNamah LLP (decided 17 Dec). Answers drafted in `docs/partners/kalshi/data-only-application-draft.md`, **not submitted** |
+| Kalshi data-only application | **Submitted 18 Dec 2026** as TechNamah LLP (reference `INST_1797563233314_k7t0ni9kl`), from ansh@technamah.com. Display Rights only; Basic Display Tier, Level 1, live and historical data. Kalshi reviews in 2–3 business days. Identity verification for the primary contact **completed 18 Dec 2026**; now waiting on Kalshi's review. Agreement terms in section 8 |
 | Wireframes (26 screens + flow map) | Done (section 6) |
 | Industry report | Done (section 5) |
 
@@ -316,6 +316,22 @@ What they mean for us:
 - **Liability:** capped at $1M per party, with the usual exceptions. Delaware law applies, and disputes go to JAMS arbitration in Wilmington.
 - **Sports:** Kalshi won't defend or indemnify us against claims about the legality of sports contracts. This is one more reason to stay non-sports.
 
+### Kalshi Data License Agreement, display and internal use (the one we signed up to; have counsel review it)
+
+A copy is in `docs/partners/kalshi/kalshi-data-license-display-internal.pdf` (downloaded 18 Dec 2026). The agreement's terms are **confidential** (§14): share them only with counsel and the team. What we applied for (the Order Form, Exhibit A): Display Data Usage only; product lines Economics, Financials, Companies, Crypto, Culture and Climate; live and historical data; Level 1; Basic Display Tier (top of book only); delivered through the Kalshi API; shown only in the Foresight mobile app.
+
+- **Display tiers:** Basic is top-of-book data only. Enhanced adds depth of book. The app shows only the best price, so Basic fits. Product lines or tiers can be added by written notice (about 10 business days).
+- **Fees (§8):** free for the first 6 months. After that Kalshi may charge a monthly fee with 30 days' notice; if no agreement is reached in 30 days, either side may end the agreement. Fees are paid in USD by wire, grossed up for any withholding tax, with 1.5% a month interest if late.
+- **Term (§10, §11):** 12 months, then automatic 6-month renewals unless notice is given 15 days before. Either side may end it for an uncured breach (30 days, or 15 for payment). Kalshi may end it at once for legal reasons, or with 90 days' notice when it stops providing a type of data to everyone.
+- **Launch Date (§3h):** we must start displaying the data in production by the Launch Date in the Order Form, and use good-faith efforts on a joint announcement by the Announcement Date.
+- **Required attribution (§7b):** every screen that shows Kalshi data must clearly show **"Powered by Kalshi Research"** (or other wording Kalshi gives). Historical or delayed data must be labelled as such. Kalshi's name and marks follow kalshi.com/brandkit. No suggestion of endorsement beyond that credit.
+- **Restrictions (§3d, §3e, §7a):** no machine-readable, bulk, API or feed access to the data, or anything that lets others build a substitute data service; safeguards against bulk download and systematic extraction; no reselling or redistribution; no use to train AI or machine-learning models; no text and data mining; no use for a competing real-money product or for a competitor; no "high risk" categories. Formatting, charts and contextual commentary are allowed.
+- **Storage (§3b):** store and cache the data only as reasonably necessary for display. This answers project_status question 23: short-term caching is fine; no long-term archive on the device.
+- **Users (§3f):** anyone given access must be bound by written terms at least as protective as these restrictions. Our Terms of Service must say so.
+- **Records and audits (§13):** keep records of our access, storage and use for 5 years, and for 24 months after the agreement ends. Kalshi may audit once a year with 90 days' notice (more often if it suspects a breach).
+- **Liability (§16, §17):** we indemnify Kalshi for claims from our use of the data. Each side's liability is capped at $5,000 in the first year, then at the fees paid in the last 12 months. The data comes "as is", and Kalshi is not liable for delays or errors.
+- **Other:** we must hold reasonable business insurance (§15). No public statements about the partnership without mutual written approval (§9). Assignment, for example to a future US entity, needs Kalshi's written consent (§18g). Delaware law; disputes go to JAMS arbitration in Wilmington before three arbitrators, costs shared (§18).
+
 ### Kalshi Member Agreement (version of 1 October 2026; have counsel review it)
 
 The agreement every Kalshi member accepts to trade on KalshiEX LLC, a CFTC designated contract market. Our TSV users accept it as Kalshi members, and submitting Kalshi's application binds TechNamah to it as well (see "Application forms" below). It brings in the KalshiEX Rulebook, the Kalshi Klear Rulebook and the Kalshi Klear Self-Clearing Member Agreement, and the Rulebook wins any conflict. Kalshi can amend it on notice (section VI, acknowledgement E), so check https://kalshi.com/regulatory/agreement for a newer version before relying on this summary.
@@ -498,7 +514,7 @@ Subject: *Re: ISV and data licence enquiry: TechNamah (non-sports prediction app
 
 ## 11. Next steps, in order
 
-1. **Submit the Kalshi data-only application.** You need the legal name, Surat business address, LLP documents in English, ansh@technamah.com and a mobile for two-factor login. Our reply (9.5) asks whether TechNamah LLP can hold the data licence until a US entity exists.
+1. **Kalshi data-only application: submitted 18 Dec 2026** (section 2). Identity verification is done (18 Dec); wait for Kalshi's review. On approval, create a production API key and store it in GCP Secret Manager; never put it in the app or in git.
 2. **Send the reply to Kalshi's answers** (9.5), and **the reply to Alpaca** (9.2) once the first jurisdiction is decided. The 10 Dec reply to Kalshi (9.3) already went out; don't send it again.
 3. **Build Phase 1** with `Foresight_Flutter_Build_Prompt.md`, using the backend for Kalshi data and an in-house practice-points ledger.
 4. **Prepare the TSV compliance package:**
