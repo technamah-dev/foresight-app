@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-18. **Sprints 0 to 22 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as **Sprint 23, in review**. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
+Last updated 2026-12-18. **Sprints 0 to 23 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` a1d09c1 is on staging. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -234,14 +234,14 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | [20 · Quality gates](docs/sprints/SPRINT20_SPEC.md) | Merged | [#21](https://github.com/technamah-dev/foresight-app/pull/21) | — |
 | [21 · Realistic mock data](docs/sprints/SPRINT21_SPEC.md) | Merged | [#22](https://github.com/technamah-dev/foresight-app/pull/22) | — |
 | [22 · Dark theme](docs/sprints/SPRINT22_SPEC.md) | Merged | [#23](https://github.com/technamah-dev/foresight-app/pull/23) | — |
-| [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | In review | [#25](https://github.com/technamah-dev/foresight-app/pull/25) | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) |
+| [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | Merged | [#25](https://github.com/technamah-dev/foresight-app/pull/25) | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) (merged) |
 
 ### Sprint 23 handover
 
-- The app PR is stacked on `docs-launch-decisions` ([#24](https://github.com/technamah-dev/foresight-app/pull/24)); merge that first. The backend PR targets `main`.
+- Merged on 2026-12-18 at the owner's request: app [#24](https://github.com/technamah-dev/foresight-app/pull/24) then [#25](https://github.com/technamah-dev/foresight-app/pull/25), backend [#10](https://github.com/technamah-dev/foresight-backend/pull/10), all with merge commits. App `main` is identical to the checked Sprint 23 branch.
 - `AttributionNote` now always shows "Powered by Kalshi Research", unless `GET /config` sends other attribution text (Home, Markets and market detail read it). It's on every screen with Kalshi data: Home, Markets (above the list, since the list pages without end), market detail, trade sheet, Saved and Inbox, Portfolio, Position, order result and AI brief. The market chart is labelled "Price history".
 - The chart card merges its children for screen readers, so the "Price history" label is its own heading node; otherwise it joins the chart's spoken description.
-- Backend: `APP_ENV=prod` refuses to start unless `APP_CHECK_MODE=enforce`. `GET /v1/markets` has its own per-client limit, `MARKET_LIST_RATE_LIMIT_PER_MINUTE` (default 30, below the general 120). Staging stays in monitor mode until the App Check console steps (question 7) are done, and is redeployed once the backend PR is merged. See list Y.
+- Backend: `APP_ENV=prod` refuses to start unless `APP_CHECK_MODE=enforce`. `GET /v1/markets` has its own per-client limit, `MARKET_LIST_RATE_LIMIT_PER_MINUTE` (default 30, below the general 120). Staging stays in monitor mode until the App Check console steps (question 7) are done. See list Y.
 
 ### Sprint 22 handover
 
@@ -684,7 +684,7 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **Y0.** [Spec](docs/sprints/SPRINT23_SPEC.md): what the licence the owner applied for on 2026-12-18 requires of the app and backend now.
 - [x] **Y1.** App: "Powered by Kalshi Research" on every screen with Kalshi data; the market chart labelled "Price history".
 - [x] **Y2.** Backend: production refuses to start without enforced App Check; a lower per-client limit on the market list.
-- [x] **Y3.** App `tool/check.sh` ended with `All checks passed.`: 2,200 tests, then all 723 screen tests again in the dark theme; view models 99.4%, repositories 100%; Android debug and iOS simulator builds, privacy manifest and dependency checks. Backend `tool/check.sh` passed: 140 tests, 96.6% line coverage. Not yet checked on the phone or deployed to staging.
+- [x] **Y3.** App `tool/check.sh` ended with `All checks passed.`: 2,200 tests, then all 723 screen tests again in the dark theme; view models 99.4%, repositories 100%; Android debug and iOS simulator builds, privacy manifest and dependency checks. Backend `tool/check.sh` passed: 140 tests, 96.6% line coverage. Backend `main` a1d09c1 deployed to Cloud Run staging on 2026-12-18: health reports `kalshi-demo`; market detail, order book and candles answer 200; the market list answered 200 thirty times in a minute, then 429 `rate_limited`, while opening a market still answered 200. Not yet checked on the phone.
 
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.

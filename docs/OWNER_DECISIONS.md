@@ -58,8 +58,8 @@ Applied for on 18 December 2026; terms in context doc §8. These must be done be
 
 | # | Work | Why |
 | --- | --- | --- |
-| F1 | **Built in Sprint 23 (in review).** Show **"Powered by Kalshi Research"** on every screen with Kalshi data (Home, Markets, market detail, trade sheet, position, watchlist), and label any delayed or historical data. | §7b attribution |
-| F2 | **Built in Sprint 23 (in review); staging enforcement waits on the App Check console steps (question 7).** Backend: switch App Check from monitor to **enforce** on the market endpoints, and add per-client rate limits. Today `/v1/markets` on staging is open to anyone. | §3e and §7a: no open API, safeguards against bulk extraction |
+| F1 | **Done in Sprint 23 (merged 2026-12-18).** Show **"Powered by Kalshi Research"** on every screen with Kalshi data (Home, Markets, market detail, trade sheet, position, watchlist), and label any delayed or historical data. | §7b attribution |
+| F2 | **Done in Sprint 23 (merged and on staging 2026-12-18); production refuses to start without enforcement. Staging enforcement waits on the App Check console steps (question 7).** Backend: switch App Check from monitor to **enforce** on the market endpoints, and add per-client rate limits. Today `/v1/markets` on staging is open to anyone. | §3e and §7a: no open API, safeguards against bulk extraction |
 | F3 | Terms of Service: bind users to the data restrictions (no copying, scraping or redistribution). | §3f (counsel writes it) |
 | F4 | Keep records of how we access, store and use the data, for 5 years. | §13 audits |
 | F5 | Choose a Launch Date we can meet when Kalshi sends the Order Form. | §3h: displaying in production by that date is a commitment |
