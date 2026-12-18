@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-18. **Sprints 0 to 25 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` fb21ccf (Sprint 25) is on staging. The same day the owner asked for a light and dark option in settings (Sprint 24); it and the Sprint 23 phone fix (#27) were merged. Then the [Kalshi data-handling record](docs/partners/kalshi/data-handling-record.md) (#30) and Sprint 25, which sends only the top of the order book (#31, backend #11), were merged and deployed; app `main` 92e6498. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
+Last updated 2026-12-18. **Sprints 0 to 25 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` fb21ccf (Sprint 25) is on staging. The same day the owner asked for a light and dark option in settings (Sprint 24); it and the Sprint 23 phone fix (#27) were merged. Then the [Kalshi data-handling record](docs/partners/kalshi/data-handling-record.md) (#30) and Sprint 25, which sends only the top of the order book (#31, backend #11), were merged and deployed; app `main` 92e6498. Later that day the owner approved Firestore for accounts and the practice ledger (launch decision A3); Sprint 26, accounts on Firestore, is in review (backend only). What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -149,7 +149,7 @@ The machine needs:
 - Flutter **3.47.5** exactly and Dart 3.13.4.
 - Java 17 and the Android SDK (compileSdk 36, minSdk 24).
 - Xcode (any recent version) and the macOS system Ruby `/usr/bin/ruby`, with `sudo /usr/bin/gem install xcodeproj -v 1.27.0`.
-- Node.js 24 for the backend.
+- Node.js 24 for the backend, plus Java 21 for its Firestore emulator tests (`brew install openjdk@21`; keg-only, so the Android build keeps Java 17).
 - `gh`, the `firebase` CLI and `gcloud`.
 
 ```bash
@@ -238,6 +238,14 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | Merged, with the phone fix [#27](https://github.com/technamah-dev/foresight-app/pull/27) | [#25](https://github.com/technamah-dev/foresight-app/pull/25) | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) (merged) |
 | [24 · Theme setting](docs/sprints/SPRINT24_SPEC.md) | Merged | [#28](https://github.com/technamah-dev/foresight-app/pull/28) | — |
 | [25 · Top of the book only](docs/sprints/SPRINT25_SPEC.md) | Merged | [#31](https://github.com/technamah-dev/foresight-app/pull/31) | [#11](https://github.com/technamah-dev/foresight-backend/pull/11) (merged, on staging) |
+| [26 · Accounts on Firestore](docs/sprints/SPRINT26_SPEC.md) | In review | [#36](https://github.com/technamah-dev/foresight-app/pull/36) (docs) | [#13](https://github.com/technamah-dev/foresight-backend/pull/13) |
+
+### Sprint 26 handover
+
+- The owner approved Firestore on 2026-12-18 (launch decision A3), with the official `@google-cloud/firestore` package, three sprints for the move and the free local emulator for tests. Sprint 26 moves accounts, sessions, sign-in codes and consents; Sprint 27 the practice ledger; Sprint 28 watchlists, alerts, notifications and friends.
+- Backend only. `src/accounts/repo.ts` is the storage interface the account routes use; the SQLite store keeps its SQL behind it (practice and engagement still run on SQLite), and `FirestoreAccountRepo` is the new store. Document IDs are keyed digests; tokens and codes are stored only as digests. Deletion removes the account, its contact entry, sessions, refresh tokens and pending codes in one transaction.
+- The account suite runs on both stores. The backend `tool/check.sh` now starts the Firestore emulator and needs firebase-tools and Java 21 (`brew install openjdk@21`, installed on the owner's Mac; the system Java stays 17 for Android builds).
+- Nothing changes on staging: the account routes stay closed (501). Opening them needs code delivery (A1, A2), counsel's texts (C1) and Sprints 27 and 28. That sprint creates the Firestore database, grants the backend access and adds the TTL policies. See list AB.
 
 ### Sprint 25 handover
 
@@ -720,6 +728,15 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **AA4.** Merged #30, #31 and backend #11 on 2026-12-18 and deployed the backend to staging (version fb21ccf). Smoke test: `GET /v1/markets/KXWARMING-50/orderbook` answered 200 with exactly `{"ticker","impliedYesAsk":null,"impliedNoAsk":"0.4600"}` (Kalshi's Yes ask was 1.0000, so no one sells Yes); detail and candles 200; a bad ticker 400.
 - [x] **AA5. App Check enforced on staging (2026-12-18, owner: "do it by yourself").** Enabled the Firebase App Check API in `foresight-tn-staging` and registered the S10e staging build's debug token through the App Check API; the token is in no file in git. Cloud Run logs showed the phone's requests flagged `app_check_failed: missing` before registration and none after. Backend #12 makes `tool/deploy-staging.sh` enforce by default; deployed 2190269. Checked: markets, detail and config without a token, or with a fake one, get 403 `integrity_check_failed`; health 200; the phone's staging build still gets through (its `/v1/config` calls reached the route, 501 as usual on staging).
 
+### AB. Sprint 26 tasks (accounts on Firestore)
+
+- [x] **AB0.** [Spec](docs/sprints/SPRINT26_SPEC.md).
+- [x] **AB1.** Backend: the account storage interface, the SQLite store behind it, and `FirestoreAccountRepo`.
+- [x] **AB2.** The account suite on both stores, including two servers sharing one store, concurrent sign-ins and refreshes, and nothing left after deletion; `tool/check.sh` runs it on the Firestore emulator.
+- [ ] **AB3.** Backend `tool/check.sh`: `All checks passed.`, 148 tests (the account suite on SQLite and the Firestore emulator), 96.9% of lines, `firestore-repo.ts` 100%. The app's loopback test passed against the branch. Waiting for owner review and merge of backend #13 and app #36.
+- [ ] **AB4.** Sprint 27: the practice ledger on Firestore.
+- [ ] **AB5.** Sprint 28: watchlists, alerts, notifications and friends on Firestore, then retire the SQLite store.
+
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
 
@@ -776,6 +793,7 @@ For each sprint:
 - **Kalshi data licence (2026-12-18):** the owner applied for Kalshi's data licence as TechNamah LLP: Display Data Usage, Basic Display Tier, Level 1 (top of the book only), live and historical data (reference `INST_1797563233314_k7t0ni9kl`). Identity verification was done the same day. Its terms are in the context doc §8; the work they require is section F of the [launch decisions](docs/OWNER_DECISIONS.md).
 - **Licence work (2026-12-18):** the owner asked for F1 and F2 (Sprint 23: "Powered by Kalshi Research" on every screen with Kalshi data, the "Price history" label, prod refusing to start without App Check enforcement, a lower market-list rate limit), the [data-handling record](docs/partners/kalshi/data-handling-record.md) (F4) and the top-of-book fix (F6, Sprint 25).
 - **Log retention (2026-12-18):** keep it free. Request logs stay on Cloud Logging's default 30 days; nothing pays for longer retention. The licence's 5-year records (§13) are the data-handling record, git history and the Cloud Run revision history, so keep the record current with every change to how Kalshi data is handled.
+- **Firestore (2026-12-18):** the owner approved launch decision A3: accounts and the practice ledger move from test-only SQLite to Firestore, in three sprints (26 accounts, 27 practice, 28 engagement). Approved with it: the official `@google-cloud/firestore` package in the backend, and Java 21 plus the free Firestore emulator for the backend's tests.
 - **Theme setting (2026-12-18):** the owner asked for a light and dark option in settings (Sprint 24). Profile → Theme offers Same as phone (the default), Light and Dark; the choice is kept on sign-out.
 
 ## 7. Open questions for the owner (ask; don't guess)
@@ -794,7 +812,7 @@ For each sprint:
 13. **Sprint 2 (S2-1 to S2-4, in PR #3 and `docs/sprints/SPRINT2_SPEC.md` §7):** social sign-in clients; terms and privacy URLs; the two legal texts and their version; the minimum age per region. Also the analytics and crash-reporting providers.
 14. **Sprint 3 (S3-1 to S3-3, `docs/sprints/SPRINT3_SPEC.md` §7):** how prices read in practice mode (no currency symbol); how Home's featured and trending markets are chosen. The data attribution Kalshi requires is **resolved**: the licence (§7b) requires "Powered by Kalshi Research", added in Sprint 23.
 15. **Superseded 2026-12-16.** The owner requested a new interface. The [design gallery](docs/design/README.md) records the current Flutter screens.
-16. **Sprint 4 (S4-1 to S4-4, `docs/sprints/SPRINT4_SPEC.md` §8):** the backend's practice engine: where the ledger lives (Firestore's free tier is the likely choice, but it is a new GCP service) and real sign-in (SMS codes cost money), so trading on staging waits for the owner; quick amounts and per-trade limits (now 10, 50, 100 and 500 points, at least one contract, at most the balance); when the forecast score shows (now from the first resolved forecast); partial sells (Sprint 4 sells the whole position).
+16. **Sprint 4 (S4-1 to S4-4, `docs/sprints/SPRINT4_SPEC.md` §8):** the backend's practice engine: where the ledger lives (**decided 2026-12-18: Firestore**, Sprints 26 to 28) and real sign-in (SMS codes cost money), so trading on staging waits for the owner; quick amounts and per-trade limits (now 10, 50, 100 and 500 points, at least one contract, at most the balance); when the forecast score shows (now from the first resolved forecast); partial sells (Sprint 4 sells the whole position).
 17. **Sprint 5 (S5-1 to S5-7, `docs/sprints/SPRINT5_SPEC.md` §8):** alerts and push on the backend (FCM is free; the scheduler and database are new GCP resources); the RevenueCat project, Play subscription products, final Pro prices, SDK keys, webhook and subscription terms; who writes the AI brief (Claude API on the backend costs per brief), its sources and the "not advice" text; referral rewards (partner and CFTC marketing rules) and invite links; session reminder options; alert rules (big move, closing-soon timing, alerts per person, free or Pro); routes to change the email or phone and to ask a fresh code before deletion. Also whether to add `firebase_messaging` and `purchases_flutter` (asked before G7 and G8).
 18. **Sprint 7 privacy and listing (S7-4).** Review the [store copy, categories, ratings and screenshots](docs/store/LISTING.md). Owner and counsel to confirm the public HTTPS policy URL, public deletion request route, support contact, retention periods and sharing decisions in the [Play worksheet](docs/store/DATA_SAFETY.md).
 19. **Sprint 8.** [Decisions S8-1 to S8-5](docs/sprints/SPRINT8_SPEC.md#5-decisions-before-external-integration) cover storage, delivery, regional policy, deletion and staging.
