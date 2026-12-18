@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-18. **Sprints 0 to 26 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` fb21ccf (Sprint 25) is on staging. The same day the owner asked for a light and dark option in settings (Sprint 24); it and the Sprint 23 phone fix (#27) were merged. Then the [Kalshi data-handling record](docs/partners/kalshi/data-handling-record.md) (#30) and Sprint 25, which sends only the top of the order book (#31, backend #11), were merged and deployed; app `main` 92e6498. Later that day the owner approved Firestore for accounts and the practice ledger (launch decision A3); Sprint 26, accounts on Firestore, was merged the same day (backend #13, app docs #36); backend `main` e31f140 isn't deployed, since staging keeps the account routes closed. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
+Last updated 2026-12-18. **Sprints 0 to 27 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` fb21ccf (Sprint 25) is on staging. The same day the owner asked for a light and dark option in settings (Sprint 24); it and the Sprint 23 phone fix (#27) were merged. Then the [Kalshi data-handling record](docs/partners/kalshi/data-handling-record.md) (#30) and Sprint 25, which sends only the top of the order book (#31, backend #11), were merged and deployed; app `main` 92e6498. Later that day the owner approved Firestore for accounts and the practice ledger (launch decision A3); Sprint 26, accounts on Firestore, was merged the same day (backend #13, app docs #36); backend `main` e31f140 isn't deployed, since staging keeps the account routes closed. Sprint 27, the practice ledger on Firestore, was merged the same day (backend #14, `main` 65f1c6f, not deployed; app docs #37). What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -239,6 +239,13 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | [24 · Theme setting](docs/sprints/SPRINT24_SPEC.md) | Merged | [#28](https://github.com/technamah-dev/foresight-app/pull/28) | — |
 | [25 · Top of the book only](docs/sprints/SPRINT25_SPEC.md) | Merged | [#31](https://github.com/technamah-dev/foresight-app/pull/31) | [#11](https://github.com/technamah-dev/foresight-backend/pull/11) (merged, on staging) |
 | [26 · Accounts on Firestore](docs/sprints/SPRINT26_SPEC.md) | Merged | [#36](https://github.com/technamah-dev/foresight-app/pull/36) (docs) | [#13](https://github.com/technamah-dev/foresight-backend/pull/13) (merged; not deployed, nothing to change on staging) |
+| [27 · Practice ledger on Firestore](docs/sprints/SPRINT27_SPEC.md) | Merged | [#37](https://github.com/technamah-dev/foresight-app/pull/37) (docs) | [#14](https://github.com/technamah-dev/foresight-backend/pull/14) (merged; not deployed, nothing to change on staging) |
+
+### Sprint 27 handover
+
+- The owner asked for Sprint 27 on 2026-12-18. Backend only. The practice rules are now storage-free (`src/practice/rules.ts`); `SqlitePractice` and the new `FirestorePractice` both use them behind `PracticeService`.
+- Firestore: `ledgers/{owner}` keeps the balance and journal sequence, with `journal` and `intents` under it; `holdings/{owner}:{ticker}` and `resolutions/{ticker}` are top level. Every request is one transaction that rechecks the session and account. Settlement pays 100 holdings per transaction and can be rerun to finish. Account deletion leaves an `erasures` marker and erases the ledger and holdings right after it commits.
+- The practice suite runs on both stores. Staging is unchanged (routes closed). See list AB.
 
 ### Sprint 26 handover
 
@@ -734,7 +741,7 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **AB1.** Backend: the account storage interface, the SQLite store behind it, and `FirestoreAccountRepo`.
 - [x] **AB2.** The account suite on both stores, including two servers sharing one store, concurrent sign-ins and refreshes, and nothing left after deletion; `tool/check.sh` runs it on the Firestore emulator.
 - [x] **AB3.** Backend `tool/check.sh`: `All checks passed.`, 148 tests (the account suite on SQLite and the Firestore emulator), 96.9% of lines, `firestore-repo.ts` 100%. The app's loopback test passed against the branch. Merged on 2026-12-18 at the owner's request: backend #13 (`main` e31f140, same tree as the checked branch), then app #36.
-- [ ] **AB4.** Sprint 27: the practice ledger on Firestore.
+- [x] **AB4.** Sprint 27: the practice ledger on Firestore ([spec](docs/sprints/SPRINT27_SPEC.md)). Merged on 2026-12-18 at the owner's request: backend #14 (`main` 65f1c6f, same tree as the checked branch), then app #37. Backend `tool/check.sh`: `All checks passed.`, 159 tests (practice and account suites on SQLite and the Firestore emulator), 97.1% of lines, `practice/firestore.ts` 100%; the app loopback test passed.
 - [ ] **AB5.** Sprint 28: watchlists, alerts, notifications and friends on Firestore, then retire the SQLite store.
 
 ### C. Next sprints (stacked; see build prompt §13)
