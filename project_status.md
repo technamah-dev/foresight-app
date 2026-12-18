@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-18. **Sprints 0 to 23 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` a1d09c1 is on staging. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
+Last updated 2026-12-18. **Sprints 0 to 24 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` a1d09c1 is on staging. The same day the owner asked for a light and dark option in settings (Sprint 24); it and the Sprint 23 phone fix (#27) were merged, app `main` c487b46. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -234,15 +234,15 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | [20 · Quality gates](docs/sprints/SPRINT20_SPEC.md) | Merged | [#21](https://github.com/technamah-dev/foresight-app/pull/21) | — |
 | [21 · Realistic mock data](docs/sprints/SPRINT21_SPEC.md) | Merged | [#22](https://github.com/technamah-dev/foresight-app/pull/22) | — |
 | [22 · Dark theme](docs/sprints/SPRINT22_SPEC.md) | Merged | [#23](https://github.com/technamah-dev/foresight-app/pull/23) | — |
-| [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | Merged; phone fix in review as [#27](https://github.com/technamah-dev/foresight-app/pull/27) | [#25](https://github.com/technamah-dev/foresight-app/pull/25) | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) (merged) |
-| [24 · Theme setting](docs/sprints/SPRINT24_SPEC.md) | In review | APP_PR24 | — |
+| [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | Merged, with the phone fix [#27](https://github.com/technamah-dev/foresight-app/pull/27) | [#25](https://github.com/technamah-dev/foresight-app/pull/25) | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) (merged) |
+| [24 · Theme setting](docs/sprints/SPRINT24_SPEC.md) | Merged | [#28](https://github.com/technamah-dev/foresight-app/pull/28) | — |
 
 ### Sprint 24 handover
 
 - The owner asked on 2026-12-18 for a light and dark option in settings. Profile has a **Theme** row (after the app lock) that opens a dialog: Same as phone (the default), Light or Dark. It applies at once on every screen, the app lock included.
 - Saved as `SecureKey.themeChoice` and read before the first frame, so the app never opens in the wrong theme. It's a device preference: `wipe()` on sign-out and account deletion keeps it (`SecureKey.keptOnSignOut`).
 - `ForesightApp` takes the `ThemeService` and rebuilds with its `themeMode`; without one (most tests) it follows the phone. `DialogService.choose` is a new radio-button dialog for picking one of several values.
-- Stacked on `sprint-23-credit-fix` (#27); merge that first. See list Z.
+- Merged on 2026-12-18 as #28, right after #27; `main` c487b46 has the same tree as the checked branch. See list Z.
 
 ### Sprint 23 handover
 
@@ -700,6 +700,7 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **Z1.** `ThemeService` saved in secure storage, read before the first frame, kept on sign-out; the app applies it at once.
 - [x] **Z2.** The Theme row in Profile and `DialogService.choose`.
 - [x] **Z3.** `tool/check.sh` ended with `All checks passed.`: 2,217 tests, then all 730 screen tests again in the dark theme; view models 99.4%, repositories 100%; Android debug and iOS simulator builds, privacy manifest and dependency checks. On the S10e (phone in dark mode, dev build): Profile shows the Theme row and the three-choice dialog; Light turned the app light at once (Markets background 244,246,252); Dark turned it back with the row reading "Theme · Dark"; after a force-stop the app opened dark on the lock screen, so the choice is kept. Profile blocks screenshots, so its colours were read from other screens.
+- [x] **Z4.** Merged on 2026-12-18: #27 then #28 (retargeted to `main`); app `main` c487b46.
 
 ### C. Next sprints (stacked; see build prompt §13)
 The owner decided on 2026-12-12 not to wait for merges. Each sprint branches from the previous sprint's branch, and its PR targets that branch. The owner reviews and merges them in order.
