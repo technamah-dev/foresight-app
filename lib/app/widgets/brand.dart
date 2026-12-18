@@ -120,6 +120,10 @@ class Spotlight extends StatelessWidget {
               child: onTap == null
                   ? content
                   : Semantics(
+                      // Its own node: without it, plain text next to the
+                      // panel (the Pro banner, the data credit) joins this
+                      // button and is read out as part of it.
+                      container: true,
                       button: true,
                       child: InkWell(onTap: onTap, child: content),
                     ),

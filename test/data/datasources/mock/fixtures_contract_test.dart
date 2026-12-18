@@ -364,7 +364,6 @@ void main() {
     expect(_read('config/config.json'), <String, Object?>{
       'featureFlags': <String, Object?>{'realMoneyTrading': false},
       'minAppVersion': '0.1.0',
-      'attributionText': '[TODO: market data attribution copy]',
       'proProductIds': <Object?>['sample_pro_monthly', 'sample_pro_yearly'],
       'disclosures': <String, Object?>{
         'version': '[TODO: legal version]',
@@ -941,7 +940,6 @@ void main() {
         'rulesPrimary': '[Sample rules] ',
         'rulesSecondary': '[Sample rules] ',
         'resolutionSource': '[Sample] ',
-        'attributionText': '[TODO: ',
         'currentVersion': '[TODO: ',
       };
       for (final MapEntry(key: file, value: json) in fixtures.entries) {

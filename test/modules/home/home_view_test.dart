@@ -150,6 +150,24 @@ void main() {
     });
   }
 
+  testWidgets('the credit and the Pro banner are not read as part of the '
+      'featured card', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester);
+    await tester.scrollUntilVisible(
+      find.byType(PracticeDisclaimer),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    final credit = tester.getSemantics(find.text('Sample attribution.'));
+    expect(credit.label, 'Sample attribution.');
+    final banner = tester.getSemantics(find.text('Foresight Pro'));
+    expect(banner.label, isNot(contains('Sample market M2')));
+    expect(banner.label, isNot(contains('Sample attribution.')));
+    handle.dispose();
+  });
+
   testWidgets('shows a spinner while loading', (tester) async {
     markets.hold = true;
     await open(tester);

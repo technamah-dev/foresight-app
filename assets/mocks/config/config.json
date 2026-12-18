@@ -3,7 +3,6 @@
     "realMoneyTrading": false
   },
   "minAppVersion": "0.1.0",
-  "attributionText": "[TODO: market data attribution copy]",
   "proProductIds": ["sample_pro_monthly", "sample_pro_yearly"],
   "disclosures": {
     "version": "[TODO: legal version]",
