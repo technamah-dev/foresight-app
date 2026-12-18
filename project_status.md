@@ -234,7 +234,7 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | [20 · Quality gates](docs/sprints/SPRINT20_SPEC.md) | Merged | [#21](https://github.com/technamah-dev/foresight-app/pull/21) | — |
 | [21 · Realistic mock data](docs/sprints/SPRINT21_SPEC.md) | Merged | [#22](https://github.com/technamah-dev/foresight-app/pull/22) | — |
 | [22 · Dark theme](docs/sprints/SPRINT22_SPEC.md) | Merged | [#23](https://github.com/technamah-dev/foresight-app/pull/23) | — |
-| [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | In review | APP_PR | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) |
+| [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | In review | [#25](https://github.com/technamah-dev/foresight-app/pull/25) | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) |
 
 ### Sprint 23 handover
 
