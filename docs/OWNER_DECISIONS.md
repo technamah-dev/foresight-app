@@ -36,7 +36,7 @@ Counsel must write or approve all of these. I can't write legal text for you to 
 | C2 | Minimum age | **18+ everywhere**, and 21+ where a region requires it (counsel lists those regions). The app already checks age on the server. |
 | C3 | Practice-mode regions at launch | Start with the regions counsel clears. **Leave out India** until counsel confirms that showing Kalshi prices with play money is fine there. |
 | C4 | Store listing and data safety | Counsel and you review `docs/store/LISTING.md` and `docs/store/DATA_SAFETY.md`. |
-| C5 | Kalshi data credit | Ask Kalshi or counsel whether the licence requires a credit line such as "Market data from Kalshi". It's a small app change either way. |
+| C5 | Kalshi data credit | **Settled by the licence (§7b):** every screen showing Kalshi data must show "Powered by Kalshi Research". This goes in the app (F1). |
 
 ## D. Pro (Q17, Q22)
 
@@ -52,7 +52,20 @@ Counsel must write or approve all of these. I can't write legal text for you to 
 | E1 | freeRASP | **Accept the free tier.** It sends threat reports to Talsec; the privacy policy must say so (counsel). Choose a watcher email you'll actually read. |
 | E2 | Signing hashes for freeRASP | These come from the release keys (B3) and Play App Signing. Once those exist, I'll add them to the config. |
 
+## F. Required by the Kalshi data licence (no decision needed, app and backend work)
+
+Applied for on 18 December 2026; terms in context doc §8. These must be done before the app shows Kalshi data in production.
+
+| # | Work | Why |
+| --- | --- | --- |
+| F1 | Show **"Powered by Kalshi Research"** on every screen with Kalshi data (Home, Markets, market detail, trade sheet, position, watchlist), and label any delayed or historical data. | §7b attribution |
+| F2 | Backend: switch App Check from monitor to **enforce** on the market endpoints, and add per-client rate limits. Today `/v1/markets` on staging is open to anyone. | §3e and §7a: no open API, safeguards against bulk extraction |
+| F3 | Terms of Service: bind users to the data restrictions (no copying, scraping or redistribution). | §3f (counsel writes it) |
+| F4 | Keep records of how we access, store and use the data, for 5 years. | §13 audits |
+| F5 | Choose a Launch Date we can meet when Kalshi sends the Order Form. | §3h: displaying in production by that date is a commitment |
+
 ## Not something I can do for you
 
-- **Submit the Kalshi data-only application.** Submitting binds TechNamah LLP to Kalshi's rulebook and agreements. It also needs facts only you have: the street address, beneficial owners, funding, mobile number and documents. The answers are drafted in `docs/partners/kalshi/data-only-application-draft.md`.
+- **Kalshi identity verification.** Kalshi sent a link to the primary contact on 18 December 2026; it must be finished within 48 hours.
+
 - **Create accounts or keys** (email provider, Kalshi API key, signing key). You create them and keep the secrets. I wire them in.
