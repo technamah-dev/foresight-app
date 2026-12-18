@@ -72,7 +72,7 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 
 ## 5. Safeguards against bulk extraction and open access (§3e, §7a)
 
-- **Firebase App Check** on every API route: requests without a valid token from the real app are refused in enforce mode. Production refuses to start unless `APP_CHECK_MODE=enforce` (`src/config.ts`). Staging is in monitor mode, which only logs, until the App Check console steps are done (question 7).
+- **Firebase App Check** on every API route: requests without a valid token from the real app are refused in enforce mode. Production refuses to start unless `APP_CHECK_MODE=enforce` (`src/config.ts`). Staging enforces it too, since 2026-12-18: only builds whose debug token is registered in the `foresight-tn-staging` Firebase project get through. Checked the same day: requests without a token, or with a fake one, got 403.
 - **Rate limits per client:** 120 requests a minute overall, and 30 a minute for the market list, so paging through every market is slow. Checked on staging on 18 Dec 2026: the 31st list request in a minute got `429`.
 - **Small pages:** at most 100 markets per list request.
 - **Browsers refused:** CORS allows no web origins, and the app sends none.
@@ -96,7 +96,7 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 | # | Item | Who | Why |
 | --- | --- | --- | --- |
 | 1 | **Done in Sprint 25.** The backend used to fetch 20 order book levels and send them all, with quantities, to the app. It now never calls Kalshi's order book and sends only the best asks, taken from the market record | Developer | Level 1 licence: top-of-book data only |
-| 2 | **Turn on App Check enforcement on staging** after the console steps (question 7). Until then the staging market routes are open to anyone, though they serve Kalshi's demo data, not licensed data | Owner, then developer | §3e, §7a |
+| 2 | **Done 2026-12-18.** App Check is enforced on staging (backend #12). Release builds still need Play Integrity with the release key (question 9) | Developer; release key from the owner | §3e, §7a |
 | 3 | **Decide how long to keep logs.** 30 days is free. Keeping request logs for 5 years means a Cloud Logging bucket with longer retention or a sink to Cloud Storage, which costs money (check current pricing). Without it, this record, git history and the Cloud Run revision history are our records | Owner (costs money) | §13 |
 | 4 | Terms of Service that bind users to the data restrictions | Counsel (F3) | §3f |
 | 5 | Confirm the AI brief is allowed before it is built (section 6) | Owner and counsel, with Kalshi | §3d, §3e |
