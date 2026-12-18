@@ -94,6 +94,7 @@ const Map<String, String> enUs = {
   'common.done': 'Done',
   'common.loading': 'Loading',
   'common.ok': 'OK',
+  'common.powered_by': 'Powered by Kalshi Research',
   'common.retry': 'Try again',
   'common.save': 'Save',
   'common.sign_out': 'Sign out',
@@ -210,6 +211,7 @@ const Map<String, String> enUs = {
   'market_detail.not_found':
       "We couldn't find that market. It may have closed or been removed.",
   'market_detail.not_found_title': 'Market not found',
+  'market_detail.price_history': 'Price history',
   'market_detail.real_money': 'Trade with real money',
   'market_detail.rules': 'Rules',
   'market_detail.sources': 'Settlement sources',

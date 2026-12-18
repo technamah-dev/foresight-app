@@ -115,6 +115,7 @@ void main() {
         find.text('Amount'),
         find.text('10 points'),
         find.text('500 points'),
+        find.text('Powered by Kalshi Research'),
         find.byType(PracticeDisclaimer),
       ]) {
         await reveal(tester, finder);

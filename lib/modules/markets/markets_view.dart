@@ -168,7 +168,9 @@ class _MarketList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lead = stale ? 1 : 0;
+    // The credit leads the list: the list pages without end, so a credit at
+    // its foot might never be seen (Sprint 23 spec F1-2).
+    final lead = stale ? 2 : 1;
     return RefreshIndicator(
       onRefresh: controller.refreshList,
       child: ListView.builder(
@@ -181,6 +183,14 @@ class _MarketList extends StatelessWidget {
         ),
         itemCount: lead + markets.length + 1,
         itemBuilder: (context, index) {
+          if (index == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+              child: Obx(
+                () => AttributionNote(text: controller.attribution.value),
+              ),
+            );
+          }
           if (index < lead) {
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.itemGap),
@@ -208,7 +218,7 @@ class _MarketList extends StatelessWidget {
 }
 
 /// The end of the list: the next page loading by itself, Retry after a
-/// failure, "Load more" after many empty pages, then the attribution.
+/// failure, or "Load more" after many empty pages.
 class _PagingRow extends StatelessWidget {
   const _PagingRow({required this.controller});
 
@@ -251,11 +261,7 @@ class _PagingRow extends StatelessWidget {
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        ?paging,
-        const SizedBox(height: AppSpacing.s8),
-        AttributionNote(text: controller.attribution.value),
-      ],
+      children: <Widget>[?paging],
     );
   });
 }

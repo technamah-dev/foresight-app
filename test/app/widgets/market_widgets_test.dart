@@ -499,10 +499,16 @@ void main() {
       expect(find.text('Sample attribution.'), findsOneWidget);
     });
 
-    testWidgets('with no text, shows nothing', (tester) async {
+    testWidgets('with no text, shows the credit the licence requires', (
+      tester,
+    ) async {
       for (final text in <String?>[null, '', '   ']) {
         await pumpScreen(tester, frame(AttributionNote(text: text)));
-        expect(find.byType(Text), findsNothing, reason: '"$text"');
+        expect(
+          find.text('Powered by Kalshi Research'),
+          findsOneWidget,
+          reason: '"$text"',
+        );
       }
     });
   });

@@ -192,6 +192,12 @@ void main() {
         await pumpScreen(tester, const AlertsView(), textScale: scale);
         await tester.pumpAndSettle();
         expect(find.text(detail().market.title), findsWidgets);
+        await tester.scrollUntilVisible(
+          find.text('Powered by Kalshi Research'),
+          120,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(find.text('Powered by Kalshi Research'), findsOneWidget);
         await expectAccessibleScreen(tester);
       });
     }

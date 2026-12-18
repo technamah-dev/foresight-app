@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
+import 'package:foresight/app/widgets/attribution_note.dart';
 import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/section_list.dart';
 import 'package:foresight/app/widgets/state_views.dart';
@@ -108,6 +109,8 @@ class _Brief extends StatelessWidget {
       footer: <Widget>[
         const SizedBox(height: 16),
         Text(brief.disclaimer, style: text.bodySmall),
+        const SizedBox(height: 8),
+        const AttributionNote(),
       ],
     );
   }

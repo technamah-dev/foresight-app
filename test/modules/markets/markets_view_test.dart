@@ -178,6 +178,20 @@ void main() {
     });
   }
 
+  testWidgets('the credit leads the list, on screen without scrolling', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.pump();
+
+    final credit = find.text('Sample attribution.');
+    expect(credit, findsOneWidget);
+    expect(
+      tester.getTopLeft(credit).dy,
+      lessThan(tester.getTopLeft(find.text('Sample market A')).dy),
+    );
+  });
+
   testWidgets('the end of the list loads the next page by itself', (
     tester,
   ) async {
@@ -186,11 +200,8 @@ void main() {
 
     expect(markets.listCalls.map((call) => call.cursor), <String?>[null, 'c1']);
     expect(find.text('Sample market C'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Sample attribution.'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -3000));
+    await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 

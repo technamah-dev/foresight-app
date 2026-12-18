@@ -84,6 +84,7 @@ void main() {
     expect(find.text('Sample source'), findsOneWidget);
     expect(find.text('example.com'), findsOneWidget);
     expect(find.text('Not advice.'), findsOneWidget);
+    expect(find.text('Powered by Kalshi Research'), findsOneWidget);
     await expectAccessibleScreen(tester);
     handle.dispose();
   });

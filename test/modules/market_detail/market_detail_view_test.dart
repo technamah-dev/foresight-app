@@ -115,6 +115,7 @@ void main() {
       for (final finder in <Finder>[
         find.text('42% chance'),
         find.text('▲ 3'),
+        find.text('Price history'),
         find.text('1W'),
         chart,
         find.text('Yes 43'),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:foresight/app/formatters.dart';
 import 'package:foresight/app/theme/app_spacing.dart';
+import 'package:foresight/app/widgets/attribution_note.dart';
 import 'package:foresight/app/widgets/brand.dart';
 import 'package:foresight/app/widgets/cover_listener.dart';
 import 'package:foresight/app/widgets/detail_card.dart';
@@ -186,6 +187,8 @@ class _Position extends StatelessWidget {
               onPressed: controller.openMarket,
             ),
           const SizedBox(height: AppSpacing.sectionGap),
+          const AttributionNote(),
+          const SizedBox(height: AppSpacing.s8),
           const PracticeDisclaimer(),
         ],
       ),
@@ -246,6 +249,8 @@ class _Sold extends StatelessWidget {
         const SizedBox(height: AppSpacing.sectionGap),
         PrimaryButton(label: 'common.done'.tr, onPressed: controller.done),
         const SizedBox(height: AppSpacing.sectionGap),
+        const AttributionNote(),
+        const SizedBox(height: AppSpacing.s8),
         const PracticeDisclaimer(),
       ],
     );
