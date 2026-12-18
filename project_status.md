@@ -249,6 +249,7 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 - The engagement suite runs on both stores (two new store-neutral tests); the schema upgrade and forced rollback tests stay SQLite only.
 - **Not done, on purpose:** the SQLite store is not removed (list AB had "then retire the SQLite store"). It is still what the schema upgrade and rollback tests and the app's loopback test run on; removing it would drop those tests and make the loopback test need Java and the emulator. It is test-only and never deployed. Removing it is the owner's call.
 - Staging is unchanged (routes closed). Opening them needs A1/A2 (code delivery) and C1 (counsel's texts), then creating the Firestore database, the backend's access and the TTL policies. See list AB.
+- Follow-up on 2026-12-18: the [Kalshi data-handling record](docs/partners/kalshi/data-handling-record.md) now lists the Kalshi-derived values these Firestore records will keep per user (practice trade prices, market results, an alert's last price), with open item 6: counsel confirms that is within the display licence before the routes open.
 
 ### Sprint 27 handover
 
