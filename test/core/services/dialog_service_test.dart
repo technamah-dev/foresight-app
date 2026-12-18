@@ -99,6 +99,49 @@ void main() {
     expect(await answer, isTrue);
   });
 
+  group('choose', () {
+    Future<String?> pick(WidgetTester tester) {
+      final answer = service.choose<String>(
+        titleKey: 'title.key',
+        options: <(String, String)>[('a', 'option.a'), ('b', 'option.b')],
+        selected: 'a',
+      );
+      return answer;
+    }
+
+    testWidgets('shows the options as radios and answers the one picked', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final answer = pick(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('title.key'), findsOneWidget);
+      expect(find.byType(RadioListTile<String>), findsNWidgets(2));
+      expect(
+        tester
+            .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+            .groupValue,
+        'a',
+      );
+      await tester.tap(find.text('option.b'));
+      await tester.pumpAndSettle();
+
+      expect(await answer, 'b');
+      expect(find.text('title.key'), findsNothing);
+    });
+
+    testWidgets('dismissing answers null', (tester) async {
+      await pumpApp(tester);
+      final answer = pick(tester);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      expect(await answer, isNull);
+    });
+  });
+
   testWidgets('showMessage shows the text for a few seconds', (tester) async {
     await pumpApp(tester);
 

@@ -15,7 +15,12 @@ Future<void> bootstrap(Flavor flavor, {AppStartup? startup}) async {
   // Crashlytics), which no sprint has been given yet.
   final env = Env.forFlavor(flavor);
   final services = await (startup ?? DefaultAppStartup()).start(env);
-  runApp(ForesightApp(initialBinding: InitialBinding(env, services)));
+  runApp(
+    ForesightApp(
+      initialBinding: InitialBinding(env, services),
+      theme: services.theme,
+    ),
+  );
 }
 
 /// Throws [StateError] when the native flavour (`--flavor`) and the Dart

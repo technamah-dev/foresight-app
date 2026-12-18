@@ -31,6 +31,7 @@ void main() {
           SecureKey.accessTokenExpiresAt: 'auth.access_token_expires_at',
           SecureKey.appLockEnabled: 'settings.app_lock_enabled',
           SecureKey.appLockTimeoutSeconds: 'settings.app_lock_timeout_seconds',
+          SecureKey.themeChoice: 'settings.theme_choice',
         },
       );
     });
@@ -113,7 +114,8 @@ void main() {
       );
     });
 
-    test('wipe deletes every key, even after a failure', () async {
+    test('wipe deletes every key but device preferences, even after a '
+        'failure', () async {
       when(() => storage.delete(key: any(named: 'key')))
           .thenAnswer((_) async {});
       when(() => storage.delete(key: 'auth.access_token'))
@@ -122,8 +124,15 @@ void main() {
       await service.wipe();
 
       for (final key in SecureKey.values) {
-        verify(() => storage.delete(key: key.storageKey)).called(1);
+        if (key.keptOnSignOut) {
+          verifyNever(() => storage.delete(key: key.storageKey));
+        } else {
+          verify(() => storage.delete(key: key.storageKey)).called(1);
+        }
       }
+      expect(SecureKey.values.where((key) => key.keptOnSignOut), <SecureKey>[
+        SecureKey.themeChoice,
+      ]);
       expect(logger.messagesAt(LogLevel.warning), hasLength(1));
     });
 

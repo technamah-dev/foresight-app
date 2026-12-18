@@ -6,7 +6,9 @@ import 'package:foresight/app/widgets/app_navigation_bar.dart';
 import 'package:foresight/core/errors/app_exception.dart';
 import 'package:foresight/core/errors/app_failure.dart';
 import 'package:foresight/core/security/biometric_service.dart';
+import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/privacy_policy_service.dart';
+import 'package:foresight/core/services/theme_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/account.dart';
@@ -20,6 +22,7 @@ import '../../helpers/fake_app_lock_service.dart';
 import '../../helpers/fake_biometric_service.dart';
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_navigation_service.dart';
+import '../../helpers/fake_secure_storage_service.dart';
 import '../../helpers/fake_session_manager.dart';
 import '../../helpers/real_money_gate.dart';
 
@@ -44,6 +47,8 @@ void main() {
   late FakeBiometricService biometrics;
   late FakeNavigationService navigation;
   late FakeDialogService dialog;
+  late FakeSecureStorageService storage;
+  late StoredThemeService theme;
 
   ProfileViewModel make({RealMoneyGate? gate}) => ProfileViewModel(
     account: account,
@@ -54,6 +59,7 @@ void main() {
     privacyPolicy: PrivacyPolicyService(dialog: dialog),
     dialog: dialog,
     gate: gate ?? realMoneyGate(flag: false),
+    theme: theme,
   );
 
   Future<ProfileViewModel> ready() async {
@@ -69,7 +75,50 @@ void main() {
     biometrics = FakeBiometricService();
     navigation = FakeNavigationService();
     dialog = FakeDialogService();
+    storage = FakeSecureStorageService();
+    theme = StoredThemeService(storage: storage);
     when(() => account.me()).thenAnswer((_) async => Ok<Account>(_sample()));
+  });
+
+  group('theme', () {
+    test('offers the three choices with the current one selected', () async {
+      final viewModel = make();
+      await theme.set(ThemeChoice.light);
+
+      await viewModel.chooseTheme();
+
+      expect(dialog.choices.single.titleKey, 'profile.theme');
+      expect(dialog.choices.single.options, ThemeChoice.values);
+      expect(dialog.choices.single.selected, ThemeChoice.light);
+    });
+
+    test('the choice applies at once and is saved', () async {
+      final viewModel = make();
+      dialog.chooseAnswer = ThemeChoice.dark;
+
+      await viewModel.chooseTheme();
+
+      expect(viewModel.theme.value, ThemeChoice.dark);
+      expect(storage.values[SecureKey.themeChoice], 'dark');
+    });
+
+    test('closing the dialog keeps the theme', () async {
+      final viewModel = make();
+      await theme.set(ThemeChoice.light);
+      dialog.chooseAnswer = null;
+
+      await viewModel.chooseTheme();
+
+      expect(viewModel.theme.value, ThemeChoice.light);
+    });
+
+    test('every choice has a label', () {
+      expect(ThemeChoice.values.map(ProfileViewModel.themeLabelKey), <String>[
+        'profile.theme_system',
+        'profile.theme_light',
+        'profile.theme_dark',
+      ]);
+    });
   });
 
   group('load', () {

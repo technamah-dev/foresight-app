@@ -40,6 +40,6 @@ class FakeSecureStorageService implements SecureStorageService {
   @override
   Future<void> wipe() async {
     wipeCalls++;
-    values.clear();
+    values.removeWhere((key, _) => !key.keptOnSignOut);
   }
 }

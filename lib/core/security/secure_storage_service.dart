@@ -15,11 +15,18 @@ enum SecureKey {
   appLockEnabled('settings.app_lock_enabled'),
 
   /// Whole seconds. Missing means the default (5 minutes).
-  appLockTimeoutSeconds('settings.app_lock_timeout_seconds');
+  appLockTimeoutSeconds('settings.app_lock_timeout_seconds'),
 
-  SecureKey(this.storageKey);
+  /// 'system', 'light' or 'dark'. Missing means 'system'. A device
+  /// preference, so signing out keeps it (Sprint 24 spec T1-3).
+  themeChoice('settings.theme_choice', keptOnSignOut: true);
+
+  SecureKey(this.storageKey, {this.keptOnSignOut = false});
 
   final String storageKey;
+
+  /// Left in place by `SecureStorageService.wipe`.
+  final bool keptOnSignOut;
 }
 
 /// Keychain (iOS, `first_unlock_this_device`) and Keystore-backed (Android)
@@ -34,7 +41,8 @@ abstract interface class SecureStorageService {
   /// Throws `UnknownException` when the platform store fails.
   Future<void> delete(SecureKey key);
 
-  /// Deletes every [SecureKey]. Used on sign-out and account deletion.
+  /// Deletes every [SecureKey] except device preferences
+  /// ([SecureKey.keptOnSignOut]). Used on sign-out and account deletion.
   /// Never throws; failures are logged.
   Future<void> wipe();
 }
@@ -92,6 +100,7 @@ final class FlutterSecureStorageService implements SecureStorageService {
   Future<void> wipe() async {
     // One key at a time, so a failure cannot leave the others behind.
     for (final key in SecureKey.values) {
+      if (key.keptOnSignOut) continue;
       try {
         await delete(key);
       } on UnknownException {

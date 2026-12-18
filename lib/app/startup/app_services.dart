@@ -22,6 +22,7 @@ import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/revenuecat_purchases_service.dart';
 import 'package:foresight/core/services/secure_session_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/services/theme_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/datasources/mock/fixture_loader.dart';
 import 'package:foresight/data/datasources/mock/mock_account_state.dart';
@@ -47,6 +48,7 @@ final class AppServices {
     required this.screenProtection,
     required this.biometrics,
     required this.appLock,
+    required this.theme,
     required this.realtime,
     this.push = const UnavailablePushService(),
     this.purchases = const UnavailablePurchasesService(),
@@ -64,6 +66,9 @@ final class AppServices {
   final ScreenProtectionService screenProtection;
   final BiometricService biometrics;
   final AppLockService appLock;
+
+  /// The theme picked in Profile, read before the first frame.
+  final ThemeService theme;
 
   /// Live prices: from the fixtures in dev, from the BFF's socket otherwise.
   final RealtimeService realtime;
@@ -176,6 +181,9 @@ final class DefaultAppStartup implements AppStartup {
     );
     await appLock.init();
 
+    final theme = StoredThemeService(storage: storage, logger: logger);
+    await theme.init();
+
     final realtime = env.useMockData
         ? MockRealtimeService(fixtures: FixtureLoader(), prices: mockPrices)
         : (WebSocketRealtimeService(
@@ -202,6 +210,7 @@ final class DefaultAppStartup implements AppStartup {
       screenProtection: screenProtection,
       biometrics: biometrics,
       appLock: appLock,
+      theme: theme,
       realtime: realtime,
       push: firebaseReady && !env.useMockData
           ? FirebasePushService(logger: logger)

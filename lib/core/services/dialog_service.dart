@@ -30,6 +30,15 @@ abstract interface class DialogService {
     String cancelKey = 'common.cancel',
   });
 
+  /// Asks for one of [options] (value and translation key), as radio
+  /// buttons with [selected] marked. The value picked; null when the dialog
+  /// is closed without picking.
+  Future<T?> choose<T>({
+    required String titleKey,
+    required List<(T, String)> options,
+    required T selected,
+  });
+
   /// A short message at the bottom of the screen.
   void showMessage(String messageKey);
 
@@ -97,6 +106,33 @@ final class GetDialogService implements DialogService {
       cancelKey: cancelKey,
       initial: initial,
       maxLength: maxLength,
+    ),
+  );
+
+  @override
+  Future<T?> choose<T>({
+    required String titleKey,
+    required List<(T, String)> options,
+    required T selected,
+  }) => Get.dialog<T>(
+    Builder(
+      builder: (context) => SimpleDialog(
+        title: Text(titleKey.tr),
+        children: <Widget>[
+          RadioGroup<T>(
+            groupValue: selected,
+            // Picking closes the dialog with the choice.
+            onChanged: (value) => Navigator.of(context).pop(value),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                for (final (value, labelKey) in options)
+                  RadioListTile<T>(value: value, title: Text(labelKey.tr)),
+              ],
+            ),
+          ),
+        ],
+      ),
     ),
   );
 

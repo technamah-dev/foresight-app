@@ -8,6 +8,7 @@ import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/privacy_policy_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/services/theme_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/core/utils/view_state.dart';
 import 'package:foresight/data/models/account.dart';
@@ -18,7 +19,7 @@ import 'package:get/get.dart';
 
 /// Profile and settings, a tab (Sprint 5 spec §4): who the user is, Pro, the
 /// links to alerts, invites, reminders and account deletion, the app lock,
-/// and signing out.
+/// the theme (Sprint 24) and signing out.
 class ProfileViewModel extends GetxController {
   ProfileViewModel({
     required this._account,
@@ -29,6 +30,7 @@ class ProfileViewModel extends GetxController {
     required this._privacyPolicy,
     required this._dialog,
     required this._gate,
+    required this._theme,
   });
 
   final AccountRepository _account;
@@ -39,6 +41,32 @@ class ProfileViewModel extends GetxController {
   final PrivacyPolicyService _privacyPolicy;
   final DialogService _dialog;
   final RealMoneyGate _gate;
+  final ThemeService _theme;
+
+  /// The theme picked here; the app applies it at once.
+  Rx<ThemeChoice> get theme => _theme.choice;
+
+  /// The choices in the order shown, with their translation keys.
+  static const List<(ThemeChoice, String)> themeOptions =
+      <(ThemeChoice, String)>[
+        (ThemeChoice.system, 'profile.theme_system'),
+        (ThemeChoice.light, 'profile.theme_light'),
+        (ThemeChoice.dark, 'profile.theme_dark'),
+      ];
+
+  static String themeLabelKey(ThemeChoice choice) =>
+      themeOptions.firstWhere((option) => option.$1 == choice).$2;
+
+  /// Asks which theme to use and applies the answer.
+  Future<void> chooseTheme() async {
+    final picked = await _dialog.choose<ThemeChoice>(
+      titleKey: 'profile.theme',
+      options: themeOptions,
+      selected: _theme.choice.value,
+    );
+    if (_closed || picked == null) return;
+    await _theme.set(picked);
+  }
 
   final Rx<ViewState<Account>> state = Rx<ViewState<Account>>(
     const ViewLoading<Account>(),
