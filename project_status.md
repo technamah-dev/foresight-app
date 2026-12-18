@@ -1,6 +1,6 @@
 # Foresight: project status and handover
 
-Last updated 2026-12-18. **Sprints 0 to 25 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` fb21ccf (Sprint 25) is on staging. The same day the owner asked for a light and dark option in settings (Sprint 24); it and the Sprint 23 phone fix (#27) were merged. Then the [Kalshi data-handling record](docs/partners/kalshi/data-handling-record.md) (#30) and Sprint 25, which sends only the top of the order book (#31, backend #11), were merged and deployed; app `main` 92e6498. Later that day the owner approved Firestore for accounts and the practice ledger (launch decision A3); Sprint 26, accounts on Firestore, is in review (backend only). What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
+Last updated 2026-12-18. **Sprints 0 to 26 are merged.** On 2026-12-17 the owner asked for every app and backend PR to be merged; `main` passed the full `tool/check.sh`. On 2026-12-18 the owner applied for Kalshi's data licence and asked for its first two requirements (F1, F2) as Sprint 23, merged the same day; backend `main` fb21ccf (Sprint 25) is on staging. The same day the owner asked for a light and dark option in settings (Sprint 24); it and the Sprint 23 phone fix (#27) were merged. Then the [Kalshi data-handling record](docs/partners/kalshi/data-handling-record.md) (#30) and Sprint 25, which sends only the top of the order book (#31, backend #11), were merged and deployed; app `main` 92e6498. Later that day the owner approved Firestore for accounts and the practice ledger (launch decision A3); Sprint 26, accounts on Firestore, was merged the same day (backend #13, app docs #36); backend `main` e31f140 isn't deployed, since staging keeps the account routes closed. What's left waits on the owner: see [launch decisions](docs/OWNER_DECISIONS.md). Start with the [final handover](#final-handover-2026-12-17) below.
 
 > **If you are an AI agent or developer picking this up:** this file is the single source of truth. Do these in order:
 > 1. Read this file top to bottom.
@@ -238,7 +238,7 @@ Sprints 0–15 checked against GitHub on 2026-12-16. Sprints 16 to 22 added on 2
 | [23 · What the Kalshi data licence requires](docs/sprints/SPRINT23_SPEC.md) | Merged, with the phone fix [#27](https://github.com/technamah-dev/foresight-app/pull/27) | [#25](https://github.com/technamah-dev/foresight-app/pull/25) | [#10](https://github.com/technamah-dev/foresight-backend/pull/10) (merged) |
 | [24 · Theme setting](docs/sprints/SPRINT24_SPEC.md) | Merged | [#28](https://github.com/technamah-dev/foresight-app/pull/28) | — |
 | [25 · Top of the book only](docs/sprints/SPRINT25_SPEC.md) | Merged | [#31](https://github.com/technamah-dev/foresight-app/pull/31) | [#11](https://github.com/technamah-dev/foresight-backend/pull/11) (merged, on staging) |
-| [26 · Accounts on Firestore](docs/sprints/SPRINT26_SPEC.md) | In review | [#36](https://github.com/technamah-dev/foresight-app/pull/36) (docs) | [#13](https://github.com/technamah-dev/foresight-backend/pull/13) |
+| [26 · Accounts on Firestore](docs/sprints/SPRINT26_SPEC.md) | Merged | [#36](https://github.com/technamah-dev/foresight-app/pull/36) (docs) | [#13](https://github.com/technamah-dev/foresight-backend/pull/13) (merged; not deployed, nothing to change on staging) |
 
 ### Sprint 26 handover
 
@@ -733,7 +733,7 @@ Work through these in order. Commit and push after each, with `tool/check.sh` pa
 - [x] **AB0.** [Spec](docs/sprints/SPRINT26_SPEC.md).
 - [x] **AB1.** Backend: the account storage interface, the SQLite store behind it, and `FirestoreAccountRepo`.
 - [x] **AB2.** The account suite on both stores, including two servers sharing one store, concurrent sign-ins and refreshes, and nothing left after deletion; `tool/check.sh` runs it on the Firestore emulator.
-- [ ] **AB3.** Backend `tool/check.sh`: `All checks passed.`, 148 tests (the account suite on SQLite and the Firestore emulator), 96.9% of lines, `firestore-repo.ts` 100%. The app's loopback test passed against the branch. Waiting for owner review and merge of backend #13 and app #36.
+- [x] **AB3.** Backend `tool/check.sh`: `All checks passed.`, 148 tests (the account suite on SQLite and the Firestore emulator), 96.9% of lines, `firestore-repo.ts` 100%. The app's loopback test passed against the branch. Merged on 2026-12-18 at the owner's request: backend #13 (`main` e31f140, same tree as the checked branch), then app #36.
 - [ ] **AB4.** Sprint 27: the practice ledger on Firestore.
 - [ ] **AB5.** Sprint 28: watchlists, alerts, notifications and friends on Firestore, then retire the SQLite store.
 
