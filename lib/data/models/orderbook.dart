@@ -3,35 +3,15 @@ import 'package:foresight/data/models/json_reader.dart';
 import 'package:foresight/data/models/market.dart';
 import 'package:foresight/data/models/price.dart';
 
-/// One price level of the book: how many contracts are bid at a price.
-final class OrderbookLevel {
-  const OrderbookLevel({required this.price, required this.quantity});
-
-  factory OrderbookLevel.fromJson(Object? json, String field) {
-    final reader = JsonReader.of(json, field);
-    return OrderbookLevel(
-      price:
-          Price.fromJson(reader['price'], '$field price') ??
-          (throw FormatException('$field price is missing')),
-      quantity:
-          Quantity.fromJson(reader['quantity'], '$field quantity') ??
-          (throw FormatException('$field quantity is missing')),
-    );
-  }
-
-  final Price price;
-  final Quantity quantity;
-}
-
-/// `GET /markets/{ticker}/orderbook`. Kalshi's book holds bids only, so each
-/// side's ask is implied by the other side's best bid: Yes ask = 1 − best No
-/// bid (build prompt §6). The server computes the implied asks; the app shows
-/// them and never adjusts a price.
+/// `GET /markets/{ticker}/orderbook`: the top of the book only, what one
+/// contract of each side costs now. Our Kalshi licence is Basic Display Tier,
+/// Level 1 (top-of-book data), so the server sends no depth, levels or
+/// quantities (Sprint 25). Kalshi's book holds bids only, so each side's ask
+/// is implied by the other side's best bid: Yes ask = 1 − best No bid (build
+/// prompt §6). The app shows the asks and never adjusts a price.
 final class Orderbook {
   const Orderbook({
     required this.ticker,
-    required this.yesBids,
-    required this.noBids,
     this.impliedYesAsk,
     this.impliedNoAsk,
   });
@@ -44,8 +24,6 @@ final class Orderbook {
     }
     return Orderbook(
       ticker: ticker,
-      yesBids: _levels(reader['yesBids'], 'yesBids'),
-      noBids: _levels(reader['noBids'], 'noBids'),
       impliedYesAsk: Price.fromJson(reader['impliedYesAsk'], 'impliedYesAsk'),
       impliedNoAsk: Price.fromJson(reader['impliedNoAsk'], 'impliedNoAsk'),
     );
@@ -53,11 +31,7 @@ final class Orderbook {
 
   final String ticker;
 
-  /// Best (highest) first, as the server sends them.
-  final List<OrderbookLevel> yesBids;
-  final List<OrderbookLevel> noBids;
-
-  /// Null when the other side has no bids: nothing to buy at.
+  /// Null when no one sells that side: nothing to buy at.
   final Price? impliedYesAsk;
   final Price? impliedNoAsk;
 
@@ -66,13 +40,4 @@ final class Orderbook {
     MarketSide.yes => impliedYesAsk,
     MarketSide.no => impliedNoAsk,
   };
-
-  static List<OrderbookLevel> _levels(Object? json, String field) =>
-      switch (json) {
-        null => const <OrderbookLevel>[],
-        final List<Object?> list => List<OrderbookLevel>.unmodifiable(
-          list.map((level) => OrderbookLevel.fromJson(level, field)),
-        ),
-        _ => throw FormatException('$field is not a list'),
-      };
 }

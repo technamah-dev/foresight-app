@@ -67,10 +67,9 @@ void main() {
     expect(prices.live(<String, Object?>{'ticker': 7}), isNotNull);
   });
 
-  test('the book has three levels each side at the lowest price', () {
+  test('the book is the top of the book only, at the lowest price', () {
     final book = MockMarketPrices.orderbook(_cpi, MockMarketPrices.lowest);
-    expect(book['yesBids'], hasLength(1));
-    expect(book['noBids'], hasLength(3));
+    expect(book.keys, <String>{'ticker', 'impliedYesAsk', 'impliedNoAsk'});
     expect(book['impliedYesAsk'], '0.0300');
     expect(book['impliedNoAsk'], '0.9900');
   });

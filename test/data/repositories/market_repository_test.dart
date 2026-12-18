@@ -222,11 +222,7 @@ void main() {
   });
 
   test('the orderbook is never cached', () async {
-    api.respond = (_) => <String, Object?>{
-      'ticker': 'KX-1',
-      'yesBids': <Object?>[],
-      'noBids': <Object?>[],
-    };
+    api.respond = (_) => <String, Object?>{'ticker': 'KX-1'};
 
     _ok(await repository.orderbook('KX-1'));
     _ok(await repository.orderbook('KX-1'));

@@ -21,13 +21,8 @@ import '../../helpers/recording_analytics_service.dart';
 import '../market_detail/market_detail_view_model_test.dart'
     show detail, ticker;
 
-Orderbook book({Price? yesAsk, Price? noAsk}) => Orderbook(
-  ticker: ticker,
-  yesBids: const <OrderbookLevel>[],
-  noBids: const <OrderbookLevel>[],
-  impliedYesAsk: yesAsk,
-  impliedNoAsk: noAsk,
-);
+Orderbook book({Price? yesAsk, Price? noAsk}) =>
+    Orderbook(ticker: ticker, impliedYesAsk: yesAsk, impliedNoAsk: noAsk);
 
 /// Keys in order: key-1, key-2, …
 class CountingKeys implements IdempotencyKeys {

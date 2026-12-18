@@ -7,7 +7,7 @@
 | Licensee | TechNamah LLP |
 | Licence | Kalshi Data License Agreement, display and internal use. Applied for on 18 Dec 2026 (reference `INST_1797563233314_k7t0ni9kl`): Display Data Usage, Basic Display Tier, Level 1, live and historical data |
 | Why this record exists | §13: keep records of our access, storage and use of the data for 5 years, and for 24 months after the agreement ends. Kalshi may audit once a year with 90 days' notice |
-| Written | 18 Dec 2026, from the code at app `main` d22a693 and backend `main` a1d09c1 |
+| Written | 18 Dec 2026, from the code at app `main` d22a693 and backend `main` a1d09c1. Updated the same day for Sprint 25 (top of the book only) |
 | Status of the data | **Foresight does not show licensed Kalshi data yet.** Staging reads Kalshi's public **demo** API (`external-api.demo.kalshi.co`), and production isn't deployed. This record describes how the code will handle the data once it does |
 
 ## How to keep this record
@@ -24,11 +24,11 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 | --- | --- | --- |
 | `GET /events` (REST, with nested markets) | 200 events per page, by status | The market list |
 | `GET /events/{event}` | One event, without its markets | Category and titles on market detail |
-| `GET /markets/{ticker}` | One market | Market detail and its current prices |
-| `GET /markets/{ticker}/orderbook` | Depth 20 today (see Open item 1) | The best Yes and No asks on the trade sheet |
+| `GET /markets/{ticker}` | One market | Market detail and its current prices, and the best Yes and No asks on the trade sheet |
 | `GET /series/{series}/markets/{ticker}/candlesticks` | 1-minute, hourly or daily candles for 1D, 1W, 1M or all time | The "Price history" chart |
 | WebSocket `ticker` channel | Best bid, best ask, last price, volume and open interest for markets someone has open | Live prices. **Off** (`REALTIME_ENABLED=false`) until a production key exists |
 
+- We never call Kalshi's order book endpoint (`/markets/{ticker}/orderbook`). Our licence covers top-of-book data only, and the market record already holds the best bid and ask (Sprint 25). `KalshiClient` has no method for it.
 - The REST endpoints are Kalshi's public market data and need no key, so REST requests are not signed. The WebSocket always needs a key. When it is turned on, the key ID and private key come from GCP Secret Manager only (`KALSHI_API_KEY_ID`, `KALSHI_PRIVATE_KEY_PEM`). They are never in the app, git or chat.
 - Requests to Kalshi go through a token bucket, at most 10 a second by default (`KALSHI_MAX_RPS`, capped at 20), with backoff on 429 and 5xx.
 - One shared WebSocket connection serves every user. It subscribes only to markets someone has open, at most 50 per user (`WS_MAX_SUBSCRIPTIONS`), and unsubscribes when the last one leaves.
@@ -44,7 +44,7 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 | A list page | 10 s | 60 s more |
 | A market | 5 s | 60 s more |
 | An event | 5 min | 60 s more |
-| An order book | 2 s | 10 s more |
+| A market's best asks, for the trade sheet | 2 s | 10 s more |
 | Candles | 60 s | 60 s more |
 
 - Everything in it goes when the instance stops. This is the "only as reasonably necessary for display" caching that §3b allows.
@@ -55,7 +55,7 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 | --- | --- |
 | `GET /v1/markets` | At most 100 markets a page (50 by default): titles, category, status, times, best bid and ask, last price, volume, open interest |
 | `GET /v1/markets/{ticker}` | One market, with its rules and settlement sources |
-| `GET /v1/markets/{ticker}/orderbook` | The implied best Yes and No asks, **plus every bid level with its quantity** (see Open item 1) |
+| `GET /v1/markets/{ticker}/orderbook` | Exactly three fields: the ticker and the best Yes and No asks. No bid levels, depth or quantities (Sprint 25) |
 | `GET /v1/markets/{ticker}/candles` | Closing price, best bid, best ask, volume and open interest per candle |
 | `/v1/ws` | Live updates for the markets the app subscribes to. Answers "not enabled" while realtime is off |
 
@@ -67,7 +67,7 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 - **Memory only, never saved between launches.** The app keeps a list page for 30 s, a market for 15 s and candles for 60 s (`market_repository_impl.dart`). It writes no market data to disk; secure storage holds only sign-in tokens and settings.
 - Screens that show Kalshi data, each with the **"Powered by Kalshi Research"** credit (§7b, Sprint 23): Home, Markets (at the top of the list), market detail, trade sheet, order result, position, portfolio, Saved and Inbox in the library, and the AI brief.
 - The chart is labelled **"Price history"**, so historical data is marked as such.
-- The trade sheet shows only the implied best ask on each side. No screen shows order book depth.
+- The trade sheet shows only the best ask on each side. The app has no model for order book depth.
 - The development build uses invented data marked "[Sample]" (`assets/mocks`). No Kalshi data is copied into the repository.
 
 ## 5. Safeguards against bulk extraction and open access (§3e, §7a)
@@ -95,7 +95,7 @@ Only the backend (`foresight-backend`, Cloud Run, `us-central1`) talks to Kalshi
 
 | # | Item | Who | Why |
 | --- | --- | --- | --- |
-| 1 | **Cut the order book to the top of the book.** The backend asks Kalshi for 20 levels and sends every bid level, with quantities, to the app, though the app shows only the best asks. Basic Display Tier is top-of-book data only. Fix: ask Kalshi for depth 1 and send only the best bid and implied ask on each side. App and backend work, free | Developer | Level 1 licence; don't receive or pass on depth we aren't licensed for |
+| 1 | **Done in Sprint 25.** The backend used to fetch 20 order book levels and send them all, with quantities, to the app. It now never calls Kalshi's order book and sends only the best asks, taken from the market record | Developer | Level 1 licence: top-of-book data only |
 | 2 | **Turn on App Check enforcement on staging** after the console steps (question 7). Until then the staging market routes are open to anyone, though they serve Kalshi's demo data, not licensed data | Owner, then developer | §3e, §7a |
 | 3 | **Decide how long to keep logs.** 30 days is free. Keeping request logs for 5 years means a Cloud Logging bucket with longer retention or a sink to Cloud Storage, which costs money (check current pricing). Without it, this record, git history and the Cloud Run revision history are our records | Owner (costs money) | §13 |
 | 4 | Terms of Service that bind users to the data restrictions | Counsel (F3) | §3f |
