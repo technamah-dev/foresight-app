@@ -4,6 +4,7 @@ import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/privacy_policy_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/services/theme_service.dart';
 import 'package:foresight/data/repositories/account_repository.dart';
 import 'package:foresight/domain/real_money_gate.dart';
 import 'package:foresight/modules/profile/profile_view_model.dart';
@@ -22,6 +23,7 @@ class ProfileBinding extends Bindings {
         privacyPolicy: PrivacyPolicyService(dialog: Get.find<DialogService>()),
         dialog: Get.find<DialogService>(),
         gate: Get.find<RealMoneyGate>(),
+        theme: Get.find<ThemeService>(),
       ),
     );
   }

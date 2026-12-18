@@ -11,6 +11,7 @@ import 'package:foresight/core/security/secure_storage_service.dart';
 import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/services/theme_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
 
@@ -36,6 +37,7 @@ AppServices fakeAppServices({
   ScreenProtectionService? screenProtection,
   BiometricService? biometrics,
   AppLockService? appLock,
+  ThemeService? theme,
   RealtimeService? realtime,
   PushService? push,
   PurchasesService? purchases,
@@ -50,6 +52,7 @@ AppServices fakeAppServices({
   screenProtection: screenProtection ?? FakeScreenProtectionService(),
   biometrics: biometrics ?? FakeBiometricService(),
   appLock: appLock ?? FakeAppLockService(),
+  theme: theme ?? StoredThemeService(storage: FakeSecureStorageService()),
   realtime: realtime ?? FakeRealtimeService(),
   push: push ?? const UnavailablePushService(),
   purchases: purchases ?? const UnavailablePurchasesService(),

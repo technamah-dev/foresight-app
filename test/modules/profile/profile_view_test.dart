@@ -11,6 +11,7 @@ import 'package:foresight/core/services/dialog_service.dart';
 import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/privacy_policy_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/services/theme_service.dart';
 import 'package:foresight/core/utils/result.dart';
 import 'package:foresight/data/models/account.dart';
 import 'package:foresight/data/repositories/account_repository.dart';
@@ -25,6 +26,7 @@ import '../../helpers/fake_app_lock_service.dart';
 import '../../helpers/fake_biometric_service.dart';
 import '../../helpers/fake_dialog_service.dart';
 import '../../helpers/fake_navigation_service.dart';
+import '../../helpers/fake_secure_storage_service.dart';
 import '../../helpers/fake_session_manager.dart';
 import '../../helpers/real_money_gate.dart';
 import '../../helpers/screen_harness.dart';
@@ -51,6 +53,8 @@ void main() {
   late FakeBiometricService biometrics;
   late FakeNavigationService navigation;
   late FakeDialogService dialog;
+  late FakeSecureStorageService storage;
+  late StoredThemeService theme;
 
   setUp(() {
     account = _Account();
@@ -59,6 +63,8 @@ void main() {
     biometrics = FakeBiometricService();
     navigation = FakeNavigationService();
     dialog = FakeDialogService();
+    storage = FakeSecureStorageService();
+    theme = StoredThemeService(storage: storage);
     when(() => account.me()).thenAnswer((_) async => Ok<Account>(_sample()));
   });
 
@@ -79,6 +85,7 @@ void main() {
         privacyPolicy: PrivacyPolicyService(dialog: dialog, url: ''),
         dialog: dialog,
         gate: gate ?? realMoneyGate(flag: false),
+        theme: theme,
       ),
     );
     await pumpScreen(tester, const ProfileView(), textScale: textScale);
@@ -114,6 +121,28 @@ void main() {
     await expectAccessibleScreen(tester);
     handle.dispose();
   });
+
+  for (final scale in <double>[1, 2]) {
+    testWidgets('the theme row shows the choice and changes it at ${scale}x '
+        'text', (tester) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, textScale: scale);
+      final row = find.text('Theme');
+      await reveal(tester, row);
+      await tester.pumpAndSettle();
+      expect(find.text('Same as phone'), findsOneWidget);
+      await expectAccessibleScreen(tester);
+
+      dialog.chooseAnswer = ThemeChoice.dark;
+      await tester.tap(row);
+      await tester.pump();
+
+      expect(dialog.choices.single.selected, ThemeChoice.system);
+      expect(find.text('Dark'), findsOneWidget);
+      expect(theme.choice.value, ThemeChoice.dark);
+      handle.dispose();
+    });
+  }
 
   testWidgets('the privacy policy is reachable from Profile at 200% text', (
     tester,
@@ -181,6 +210,7 @@ void main() {
     expect(appLock.setEnabledCalls, <bool>[true]);
 
     await reveal(tester, find.text('Delete account'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete account'));
     await tester.tap(find.text('Sign out of all devices'));
     await tester.pump();
@@ -274,7 +304,8 @@ void main() {
       ..put<BiometricService>(biometrics)
       ..put<NavigationService>(navigation)
       ..put<DialogService>(dialog)
-      ..put<RealMoneyGate>(realMoneyGate(flag: false));
+      ..put<RealMoneyGate>(realMoneyGate(flag: false))
+      ..put<ThemeService>(theme);
     ProfileBinding().dependencies();
 
     expect(Get.find<ProfileViewModel>().busy.value, isFalse);

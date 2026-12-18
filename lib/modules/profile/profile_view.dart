@@ -155,6 +155,20 @@ class _Profile extends StatelessWidget {
                       )
                     : const SizedBox.shrink(),
               ),
+              Obx(
+                () => ListTile(
+                  leading: const IconTile(Icons.dark_mode_outlined),
+                  title: Text('profile.theme'.tr),
+                  subtitle: Text(
+                    ProfileViewModel.themeLabelKey(controller.theme.value).tr,
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  onTap: () => unawaited(controller.chooseTheme()),
+                ),
+              ),
               _Link(
                 icon: Icons.privacy_tip_outlined,
                 titleKey: 'privacy.policy',

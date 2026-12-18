@@ -22,6 +22,7 @@ import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/services/theme_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
@@ -70,6 +71,7 @@ class InitialBinding extends Bindings {
       ..put<ScreenProtectionService>(services.screenProtection, permanent: true)
       ..put<BiometricService>(services.biometrics, permanent: true)
       ..put<AppLockService>(services.appLock, permanent: true)
+      ..put<ThemeService>(services.theme, permanent: true)
       ..put<RealtimeService>(services.realtime, permanent: true)
       ..put<PushService>(services.push, permanent: true)
       ..put<PurchasesService>(services.purchases, permanent: true)

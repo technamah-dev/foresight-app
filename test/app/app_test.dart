@@ -12,6 +12,7 @@ import 'package:foresight/core/network/api_endpoints.dart';
 import 'package:foresight/core/network/connection_monitor.dart';
 import 'package:foresight/core/security/privacy_cover.dart';
 import 'package:foresight/core/security/rasp_service.dart';
+import 'package:foresight/core/services/theme_service.dart';
 import 'package:foresight/modules/app_lock/app_lock_view.dart';
 import 'package:foresight/modules/home/home_view.dart';
 import 'package:foresight/modules/offline/offline_banner_view_model.dart';
@@ -20,6 +21,7 @@ import 'package:get/get.dart';
 import '../helpers/fake_app_lock_service.dart';
 import '../helpers/fake_rasp_service.dart';
 import '../helpers/fake_screen_protection_service.dart';
+import '../helpers/fake_secure_storage_service.dart';
 import '../helpers/fake_servers.dart';
 import '../helpers/fake_session_manager.dart';
 import '../helpers/recording_api_client.dart';
@@ -179,6 +181,44 @@ void main() {
     theme = Theme.of(screenContext(tester));
     expect(theme.brightness, Brightness.light);
     expect(theme.colorScheme, AppTheme.light.colorScheme);
+  });
+
+  testWidgets('the theme picked in Profile wins over the phone', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final theme = StoredThemeService(storage: FakeSecureStorageService());
+    await theme.set(ThemeChoice.light);
+    await tester.pumpWidget(
+      ForesightApp(
+        initialBinding: TestInitialBinding(
+          session: session,
+          api: RecordingApiClient(onboardedServer),
+        ),
+        theme: theme,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(Theme.of(screenContext(tester)).brightness, Brightness.light);
+
+    await theme.set(ThemeChoice.dark);
+    await tester.pumpAndSettle();
+    expect(Theme.of(screenContext(tester)).brightness, Brightness.dark);
+    expect(SemanticColors.of(screenContext(tester)), SemanticColors.dark);
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await theme.set(ThemeChoice.system);
+    await tester.pumpAndSettle();
+    expect(Theme.of(screenContext(tester)).brightness, Brightness.light);
+  });
+
+  test('each choice maps to its theme mode', () {
+    expect(ThemeChoice.values.map(ForesightApp.modeFor), <ThemeMode>[
+      ThemeMode.system,
+      ThemeMode.light,
+      ThemeMode.dark,
+    ]);
   });
 
   testWidgets('it shows translated text, never raw keys', (tester) async {

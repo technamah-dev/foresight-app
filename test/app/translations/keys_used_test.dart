@@ -22,6 +22,7 @@ const Set<String> _notKeys = <String>{
   'auth.refresh_token',
   'settings.app_lock_enabled',
   'settings.app_lock_timeout_seconds',
+  'settings.theme_choice',
 };
 
 void main() {

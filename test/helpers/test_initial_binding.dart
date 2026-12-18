@@ -19,6 +19,7 @@ import 'package:foresight/core/services/navigation_service.dart';
 import 'package:foresight/core/services/purchases_service.dart';
 import 'package:foresight/core/services/push_service.dart';
 import 'package:foresight/core/services/session_service.dart';
+import 'package:foresight/core/services/theme_service.dart';
 import 'package:foresight/core/utils/logger.dart';
 import 'package:foresight/data/models/device.dart';
 import 'package:foresight/data/realtime/realtime_service.dart';
@@ -65,6 +66,7 @@ class TestInitialBinding extends Bindings {
     ScreenProtectionService? screenProtection,
     BiometricService? biometrics,
     AppLockService? appLock,
+    ThemeService? theme,
     DialogService? dialog,
     AnalyticsService? analytics,
     RealtimeService? realtime,
@@ -84,6 +86,7 @@ class TestInitialBinding extends Bindings {
        screenProtection = screenProtection ?? FakeScreenProtectionService(),
        biometrics = biometrics ?? FakeBiometricService(),
        appLock = appLock ?? FakeAppLockService(),
+       theme = theme ?? StoredThemeService(storage: FakeSecureStorageService()),
        dialog = dialog ?? FakeDialogService(),
        analytics = analytics ?? RecordingAnalyticsService(),
        realtime = realtime ?? FakeRealtimeService(),
@@ -104,6 +107,7 @@ class TestInitialBinding extends Bindings {
   final ScreenProtectionService screenProtection;
   final BiometricService biometrics;
   final AppLockService appLock;
+  final ThemeService theme;
   final DialogService dialog;
   final AnalyticsService analytics;
   final RealtimeService realtime;
@@ -136,6 +140,7 @@ class TestInitialBinding extends Bindings {
       ..put<ScreenProtectionService>(screenProtection)
       ..put<BiometricService>(biometrics)
       ..put<AppLockService>(appLock)
+      ..put<ThemeService>(theme)
       ..put<AppLockViewModel>(
         AppLockViewModel(
           lock: appLock,

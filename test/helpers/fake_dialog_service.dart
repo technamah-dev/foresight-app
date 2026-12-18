@@ -30,6 +30,11 @@ class FakeDialogService implements DialogService {
     })
   >
   confirms = [];
+
+  /// What every choice answers: one of the options, or null for a cancel.
+  Object? chooseAnswer;
+  final List<({String titleKey, List<Object?> options, Object? selected})>
+  choices = [];
   final List<String> messages = <String>[];
   final List<({String messageKey, String actionKey, void Function() onAction})>
   actions = [];
@@ -71,6 +76,20 @@ class FakeDialogService implements DialogService {
       maxLength: maxLength,
     ));
     return promptAnswer;
+  }
+
+  @override
+  Future<T?> choose<T>({
+    required String titleKey,
+    required List<(T, String)> options,
+    required T selected,
+  }) async {
+    choices.add((
+      titleKey: titleKey,
+      options: <Object?>[for (final (value, _) in options) value],
+      selected: selected,
+    ));
+    return chooseAnswer as T?;
   }
 
   @override
